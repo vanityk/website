@@ -1,0 +1,109 @@
+// 美食店家 API 路由
+const express = require('express');
+const router = express.Router();
+const { pool } = require('../db');
+
+// 取得所有店家
+router.get('/', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT * FROM restaurants ORDER BY created_at DESC'
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: '查詢店家失敗' });
+  }
+});
+
+// 取得單一店家
+router.get('/:id', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT * FROM restaurants WHERE id = ?',
+      [req.params.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: '找不到這個店家' });
+    }
+    res.json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: '查詢店家失敗' });
+  }
+});
+
+// 新增店家
+router.post('/', async (req, res) => {
+  const { name, city, address, cuisine_type, price_range, description, rating } = req.body;
+  if (!name) {
+    return res.status(400).json({ error: '店家名稱 (name) 為必填' });
+  }
+  try {
+    const [result] = await pool.query(
+      `INSERT INTO restaurants (name, city, address, cuisine_type, price_range, description, rating)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        name,
+        city || null,
+        address || null,
+        cuisine_type || null,
+        price_range || null,
+        description || null,
+        rating || 0,
+      ]
+    );
+    res.status(201).json({ id: result.insertId, message: '店家新增成功' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: '新增店家失敗' });
+  }
+});
+
+// 更新店家
+router.put('/:id', async (req, res) => {
+  const { name, city, address, cuisine_type, price_range, description, rating } = req.body;
+  try {
+    const [result] = await pool.query(
+      `UPDATE restaurants
+       SET name = ?, city = ?, address = ?, cuisine_type = ?, price_range = ?, description = ?, rating = ?
+       WHERE id = ?`,
+      [
+        name,
+        city || null,
+        address || null,
+        cuisine_type || null,
+        price_range || null,
+        description || null,
+        rating || 0,
+        req.params.id,
+      ]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: '找不到這個店家' });
+    }
+    res.json({ message: '店家更新成功' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: '更新店家失敗' });
+  }
+});
+
+// 刪除店家
+router.delete('/:id', async (req, res) => {
+  try {
+    const [result] = await pool.query(
+      'DELETE FROM restaurants WHERE id = ?',
+      [req.params.id]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: '找不到這個店家' });
+    }
+    res.json({ message: '店家刪除成功' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: '刪除店家失敗' });
+  }
+});
+
+module.exports = router;

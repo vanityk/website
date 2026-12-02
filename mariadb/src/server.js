@@ -1,0 +1,51 @@
+// 後端主程式：Express 伺服器
+require('dotenv').config();
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+const { testConnection } = require('./db');
+
+const attractionsRouter = require('./routes/attractions');
+const restaurantsRouter = require('./routes/restaurants');
+const authRouter = require('./routes/auth');
+const favoritesRouter = require('./routes/favorites');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// 解析 JSON 請求 body
+app.use(express.json());
+
+// Session 設定：登入後把使用者資訊存在伺服器端的 session，
+// 瀏覽器只持有一個 session cookie，不會接觸到資料庫帳密
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'please_change_this_secret',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,            // 禁止前端 JS 讀取 cookie，降低 XSS 風險
+      maxAge: 1000 * 60 * 60 * 24, // cookie 有效一天
+    },
+  })
+);
+
+// 提供前端靜態檔案（public 資料夾）
+app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// API 路由
+app.use('/api/auth', authRouter);            // 註冊 / 登入 / 登出
+app.use('/api/favorites', favoritesRouter);  // 個人收藏
+app.use('/api/attractions', attractionsRouter);
+app.use('/api/restaurants', restaurantsRouter);
+
+// 簡單的健康檢查端點
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+// 啟動伺服器
+app.listen(PORT, async () => {
+  console.log(`🚀 伺服器已啟動： http://localhost:${PORT}`);
+  await testConnection();
+});

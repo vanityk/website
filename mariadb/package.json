@@ -1,0 +1,25 @@
+{
+  "name": "travel-food-app",
+  "version": "1.0.0",
+  "description": "旅遊景點與美食店家管理系統 (Node.js + MariaDB)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "mariadb",
+    "express",
+    "travel",
+    "food"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "mysql2": "^3.11.0"
+  }
+}

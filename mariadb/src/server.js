@@ -49,3 +49,12 @@ app.listen(PORT, async () => {
   console.log(`🚀 伺服器已啟動： http://localhost:${PORT}`);
   await testConnection();
 });
+
+// 允許外層前端網頁跨來源存取 API
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});

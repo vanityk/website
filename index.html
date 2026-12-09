@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/font.css">
     <link rel="icon" href="favicon.ico">
     <link rel="stylesheet" href="css/weather.css?v=999">
+    <link rel="stylesheet" href="css/travel-food.css">
 
 </head>
 <body>
@@ -53,6 +54,8 @@
         <iframe style="width:90%; aspect-ratio: 16 / 9; display: block; margin: 0 auto;" src="https://www.youtube.com/embed/KWCDV6PWBCc?si=fKTRqzyh5CKHt_22" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         <!--天氣模組掛載點--><div id="weather-app"></div>
         
+        <!-- 景點與美食模組掛載點 -->
+        <div id="travel-food-app"></div>
     </main>
     
         
@@ -65,5 +68,6 @@
     <!-- 返回最上面--> <button onclick="window.scrollTo({top:0, behavior: 'smooth'})"  class="text-only-btn" 
      style="position: fixed; bottom: 20px; right: 20px; background: none; border: none; cursor: pointer;" ><img src="pic_assest/網頁/scroll-up.png" style="filter: invert(1); width: 60px; height: 60px;"></button>
     <footer style="background-color: rgba(0, 0, 0, 0.208); display: flex; justify-content: center; align-items: center; min-height: 110px; font-size: 20px; margin-top: auto;"><p>&copy; 2006-2026 版權所有 翻譯必究</p></footer>
+    <!-- 景點與美食 --><script src="js/travel-food.js" defer></script>
 </body>
 </html>

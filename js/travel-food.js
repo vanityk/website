@@ -1,112 +1,111 @@
-(() => {
-  // 若未來部署上線或改 Port，只需改這裡即可
-  const API_BASE = 'http://localhost:3000/api';
+const API_URL = '/db/data.json'; // 替換為實際後端 API 或 JSON 路徑
 
-  document.addEventListener('DOMContentLoaded', () => {
-    const root = document.getElementById('travel-food-app');
-    if (!root) return;
+function escapeHTML(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
-    // 1. 建立模組骨架（id="spot2" 剛好對應你導覽列的 Destinations 錨點）
-    root.innerHTML = `
-      <div id="spot2">
-        <section class="tf-section">
-          <h2 class="tf-title">漫遊景點</h2>
-          <div id="tf-attractions-grid" class="tf-grid">
-            <p class="tf-status">正在翻開旅遊手札...</p>
-          </div>
-        </section>
+function buildCard(item, isRestaurant) {
+  const name = escapeHTML(item.name);
+  const rating = item.rating ? `★ ${escapeHTML(item.rating)}` : '';
+  const address = escapeHTML(item.address || item.city || '');
+  const desc = escapeHTML(item.description || '');
 
-        <section class="tf-section">
-          <h2 class="tf-title">在地風味</h2>
-          <div id="tf-restaurants-grid" class="tf-grid">
-            <p class="tf-status">正在尋找在地美味...</p>
-          </div>
-        </section>
+  const badges = [];
+  if (item.city) badges.push(item.city);
+  if (isRestaurant) {
+    if (item.cuisine_type) badges.push(item.cuisine_type);
+    if (item.price_range) badges.push(item.price_range);
+  }
+
+  const badgesHTML = badges
+    .map(b => `<span class="tf-badge">${escapeHTML(b)}</span>`)
+    .join('');
+
+  const mapQuery = encodeURIComponent(`${item.name} ${item.address || ''}`.trim());
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+
+  return `
+    <article class="tf-card">
+      <div>
+        <div class="tf-card-header">
+          <h3>${name}</h3>
+          ${rating ? `<span class="tf-rating">${rating}</span>` : ''}
+        </div>
+        <div class="tf-tags">${badgesHTML}</div>
+        <p class="tf-address">
+          <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">
+            📍 ${address}
+          </a>
+        </p>
       </div>
+      <p class="tf-desc">${desc}</p>
+    </article>
+  `;
+}
+
+function renderSection(title, items, isRestaurant, statusText = '') {
+  const cardsHTML = Array.isArray(items) && items.length > 0
+    ? items.map(item => buildCard(item, isRestaurant)).join('')
+    : '';
+
+  const statusHTML = statusText
+    ? `<p class="tf-status">${escapeHTML(statusText)}</p>`
+    : '';
+
+  return `
+    <div class="tf-section">
+      <h2 class="tf-title">${escapeHTML(title)}</h2>
+      ${statusHTML}
+      <div class="tf-grid">${cardsHTML}</div>
+    </div>
+  `;
+}
+
+async function initTravelFoodApp() {
+  const mount = document.getElementById('travel-food-app');
+  if (!mount) return;
+
+  // 初始載入狀態
+  mount.innerHTML = `
+    <section id="spot2">
+      ${renderSection('精選景點', [], false, '資料載入中...')}
+      ${renderSection('在地美食', [], true, '資料載入中...')}
+    </section>
+  `;
+
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    const attractions = data.attractions || [];
+    const restaurants = data.restaurants || [];
+
+    mount.innerHTML = `
+      <section id="spot2">
+        ${renderSection('精選景點', attractions, false, attractions.length ? '' : '目前無景點資料')}
+        ${renderSection('在地美食', restaurants, true, restaurants.length ? '' : '目前無美食資料')}
+      </section>
     `;
-
-    // 2. 載入資料
-    loadAttractions();
-    loadRestaurants();
-  });
-
-  async function loadAttractions() {
-    const grid = document.getElementById('tf-attractions-grid');
-    try {
-      const res = await fetch(`${API_BASE}/attractions`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const list = Array.isArray(json) ? json : (json.data || []);
-
-      if (list.length === 0) {
-        grid.innerHTML = '<p class="tf-status">目前尚無景點紀錄。</p>';
-        return;
-      }
-
-      grid.innerHTML = list.map(item => `
-        <article class="tf-card">
-          <div>
-            <div class="tf-card-header">
-              <h3>${escapeHTML(item.name)}</h3>
-              <span class="tf-rating">★ ${item.rating ?? '0.0'}</span>
-            </div>
-            <div class="tf-tags">
-              ${item.city ? `<span class="tf-badge">${escapeHTML(item.city)}</span>` : ''}
-            </div>
-            <p class="tf-address">📍 ${escapeHTML(item.address || '地址待補')}</p>
-            <p class="tf-desc">${escapeHTML(item.description || '')}</p>
-          </div>
-        </article>
-      `).join('');
-    } catch (err) {
-      console.error('景點載入失敗:', err);
-      grid.innerHTML = `<p class="tf-status">無法取得景點資料（請確認 Node.js 伺服器已啟動）：${err.message}</p>`;
-    }
+  } catch (err) {
+    console.error('載入景點與美食失敗：', err);
+    mount.innerHTML = `
+      <section id="spot2">
+        ${renderSection('精選景點', [], false, '景點資料載入失敗')}
+        ${renderSection('在地美食', [], true, '美食資料載入失敗')}
+      </section>
+    `;
   }
+}
 
-  async function loadRestaurants() {
-    const grid = document.getElementById('tf-restaurants-grid');
-    try {
-      const res = await fetch(`${API_BASE}/restaurants`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const list = Array.isArray(json) ? json : (json.data || []);
-
-      if (list.length === 0) {
-        grid.innerHTML = '<p class="tf-status">目前尚無美食店家紀錄。</p>';
-        return;
-      }
-
-      grid.innerHTML = list.map(item => `
-        <article class="tf-card">
-          <div>
-            <div class="tf-card-header">
-              <h3>${escapeHTML(item.name)}</h3>
-              <span class="tf-rating">★ ${item.rating ?? '0.0'}</span>
-            </div>
-            <div class="tf-tags">
-              ${item.city ? `<span class="tf-badge">${escapeHTML(item.city)}</span>` : ''}
-              ${item.cuisine_type ? `<span class="tf-badge">${escapeHTML(item.cuisine_type)}</span>` : ''}
-              ${item.price_range ? `<span class="tf-badge">${escapeHTML(item.price_range)}</span>` : ''}
-            </div>
-            <p class="tf-address">📍 ${escapeHTML(item.address || '地址待補')}</p>
-            <p class="tf-desc">${escapeHTML(item.description || '')}</p>
-          </div>
-        </article>
-      `).join('');
-    } catch (err) {
-      console.error('美食載入失敗:', err);
-      grid.innerHTML = `<p class="tf-status">無法取得美食資料（請確認 Node.js 伺服器已啟動）：${err.message}</p>`;
-    }
-  }
-
-  function escapeHTML(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-})();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initTravelFoodApp);
+} else {
+  initTravelFoodApp();
+}

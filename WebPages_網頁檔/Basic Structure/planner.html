@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>路線規劃 - 竹崎半日遊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="brand"><img src="../images/logo-icon.png" alt="竹崎GO Logo" class="brand-logo">竹崎GO</a>
+    <div>
+      <a href="index.html">首頁</a>
+      <a href="zhuqi.html">竹崎市區</a>
+      <a href="fenqihu.html">奮起湖</a>
+      <a href="recommend.html">推薦行程</a>
+      <a href="railway.html">時光林鐵</a>
+    </div>
+  </nav>
+
+  <header class="page-banner page-banner--planner">
+    <h1>專屬路線規劃</h1>
+    <p>整理你挑選的竹崎景點與在地美食，自由調整造訪順序並一鍵開啟 Google Maps 導航</p>
+  </header>
+
+  <main class="section-container section-container--planner">
+    <!-- 尚無已選取地點時的空狀態提示 -->
+    <section class="planner-empty" id="plannerEmptyState" hidden>
+      <div class="planner-empty-icon" aria-hidden="true">🗺️</div>
+      <h2>尚未選取任何景點或美食</h2>
+      <p>先到「推薦行程」瀏覽竹崎與奮起湖精選地點並點選加入清單，即可在這裡排序並生成 Google Maps 路線。</p>
+      <a href="recommend.html" class="planner-btn-primary">前往挑選景點與美食 →</a>
+    </section>
+
+    <!-- 已選取地點主作業區（桌機版左右雙欄、手機版上下排列） -->
+    <section id="plannerWorkspace" hidden>
+      <div class="planner-layout">
+        <!-- 左側：已選取地點統整區 -->
+        <div class="planner-list-column">
+          <div class="planner-toolbar">
+            <div class="planner-toolbar-info">
+              <h2>已選行程清單</h2>
+              <p id="plannerSummary">共 0 個地點</p>
+            </div>
+            <div class="planner-toolbar-actions">
+              <a href="recommend.html" class="planner-btn-outline">＋ 繼續新增地點</a>
+              <button type="button" class="planner-btn-danger" id="clearAllBtn">清空全部</button>
+            </div>
+          </div>
+
+          <div class="planner-card-list" id="plannerList" aria-label="已選取地點清單"></div>
+
+          <div class="planner-bottom-back">
+            <a href="recommend.html" class="btn-back">← 返回推薦行程</a>
+          </div>
+        </div>
+
+        <!-- 右側：Google Maps 地點標示與導航（桌機 sticky） -->
+        <aside class="planner-map-column" aria-label="Google Maps 路線地圖">
+          <div class="planner-map-card">
+            <div class="planner-map-header">
+              <div class="planner-map-title-group">
+                <h3>Google Maps 路線地圖</h3>
+                <span class="planner-mode-badge" id="mapModeBadge">單點預覽模式</span>
+              </div>
+              <button type="button" class="planner-fit-btn" id="fitAllBtn" hidden>顯示全部標記</button>
+            </div>
+
+            <div class="planner-map-stage">
+              <div class="planner-gmap-canvas" id="gmapCanvas" hidden></div>
+              <div class="planner-embed-wrap" id="embedMapWrap" hidden>
+                <iframe
+                  id="embedMapFrame"
+                  title="Google Maps 地點預覽"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  allowfullscreen
+                ></iframe>
+              </div>
+            </div>
+
+            <div class="planner-map-focus">
+              <div class="planner-focus-meta">
+                <span class="planner-focus-order" id="focusOrderBadge">第 1 站</span>
+                <span class="planner-focus-cat" id="focusCategoryBadge">推薦景點</span>
+              </div>
+              <div class="planner-focus-row">
+                <div class="planner-focus-text">
+                  <h4 id="focusPlaceName">尚未選擇地點</h4>
+                  <p id="focusPlaceAddress"></p>
+                </div>
+                <a
+                  id="focusSingleMapLink"
+                  class="planner-single-link"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >在地圖查看 ↗</a>
+              </div>
+            </div>
+
+            <div class="planner-map-footer">
+              <a
+                id="openFullRouteBtn"
+                class="planner-route-cta"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+              >在 Google Maps 開啟完整多點路線 ↗</a>
+              <p class="planner-map-hint" id="mapModeHint"></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>竹崎GO小組</p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 【Google Maps JavaScript API Key 設定位置】
+    // 若要啟用 Google Maps 多點編號標記（Marker）、InfoWindow 與 fitBounds 自動縮放，
+    // 請將您的 API Key 填入下方引號內，例如：const GOOGLE_MAPS_API_KEY = "AIzaSy...";
+    // 保留空字串 "" 時，頁面會自動切換為免 API Key 的 Embed 預覽與完整多點路線導航模式。
+    // =========================================================================
+    const GOOGLE_MAPS_API_KEY = "";
+
+    (() => {
+      const STORAGE_KEY = "zhuqi_go_selected_places";
+
+      // 全部 18 個竹崎與奮起湖景點／美食的座標對照表（備援補齊用）
+      const PLACE_COORDS_LOOKUP = {
+        "zhuqi-water-park": { lat: 23.5243, lng: 120.5473 },
+        "zhuqi-tofu-pudding": { lat: 23.5214, lng: 120.5512 },
+        "fenqihu-old-street": { lat: 23.5050, lng: 120.6952 },
+        "fenqihu-bento": { lat: 23.5051, lng: 120.6953 },
+        "zhuqi-zhenwu-temple": { lat: 23.5178, lng: 120.5491 },
+        "flower-fairy-trail": { lat: 23.5248, lng: 120.5484 },
+        "yahu-bento": { lat: 23.5045, lng: 120.6944 },
+        "fenqihu-donut": { lat: 23.5042, lng: 120.6959 },
+        "shanmo-rihe": { lat: 23.5036, lng: 120.6949 },
+        "zhuqi-waisheng-noodles": { lat: 23.5221, lng: 120.5483 },
+        "zhuqi-crystal-dumpling": { lat: 23.5183, lng: 120.5493 },
+        "lumachan-station": { lat: 23.5042, lng: 120.5315 },
+        "guanyin-waterfall": { lat: 23.5075, lng: 120.6191 },
+        "zhuqi-duck-soup": { lat: 23.5181, lng: 120.5491 },
+        "jinyangxin-coffee": { lat: 23.5172, lng: 120.5939 },
+        "xingqian-bridge": { lat: 23.5256, lng: 120.5472 },
+        "century-incense-cedar": { lat: 23.5041, lng: 120.6956 },
+        "cedar-forest-trail": { lat: 23.5034, lng: 120.6939 }
+      };
+
+      const emptyStateEl = document.getElementById("plannerEmptyState");
+      const workspaceEl = document.getElementById("plannerWorkspace");
+      const plannerSummaryEl = document.getElementById("plannerSummary");
+      const plannerListEl = document.getElementById("plannerList");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+
+      const mapModeBadge = document.getElementById("mapModeBadge");
+      const fitAllBtn = document.getElementById("fitAllBtn");
+      const gmapCanvas = document.getElementById("gmapCanvas");
+      const embedMapWrap = document.getElementById("embedMapWrap");
+      const embedMapFrame = document.getElementById("embedMapFrame");
+
+      const focusOrderBadge = document.getElementById("focusOrderBadge");
+      const focusCategoryBadge = document.getElementById("focusCategoryBadge");
+      const focusPlaceName = document.getElementById("focusPlaceName");
+      const focusPlaceAddress = document.getElementById("focusPlaceAddress");
+      const focusSingleMapLink = document.getElementById("focusSingleMapLink");
+      const openFullRouteBtn = document.getElementById("openFullRouteBtn");
+      const mapModeHint = document.getElementById("mapModeHint");
+
+      let selectedPlaces = loadSelectedPlaces();
+      let focusedId = selectedPlaces.length > 0 ? selectedPlaces[0].id : null;
+      let lastEmbedQuery = "";
+
+      // Google Maps JS API 狀態
+      let useApiMode = Boolean(GOOGLE_MAPS_API_KEY && GOOGLE_MAPS_API_KEY.trim() !== "");
+      let googleMap = null;
+      let sharedInfoWindow = null;
+      let mapMarkers = [];
+      let routePolyline = null;
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizePlace(item) {
+        if (!item || typeof item.id !== "string" || item.id.trim() === "") return null;
+        const fallback = PLACE_COORDS_LOOKUP[item.id];
+        const lat = Number.isFinite(Number(item.lat)) && Number(item.lat) !== 0
+          ? Number(item.lat)
+          : (fallback ? fallback.lat : 23.5243);
+        const lng = Number.isFinite(Number(item.lng)) && Number(item.lng) !== 0
+          ? Number(item.lng)
+          : (fallback ? fallback.lng : 120.5473);
+        const category = item.category === "food" ? "food" : "spot";
+
+        return {
+          id: item.id,
+          name: item.name || "竹崎精選地點",
+          category,
+          categoryLabel: item.categoryLabel || (category === "food" ? "推薦美食" : "推薦景點"),
+          image: item.image || "../images/photo - 31.jpg",
+          desc: item.desc || "",
+          address: item.address || "嘉義縣竹崎鄉",
+          lat,
+          lng
+        };
+      }
+
+      function loadSelectedPlaces() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.map(normalizePlace).filter(Boolean);
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveSelectedPlaces() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedPlaces));
+        } catch (err) {
+          // 忽略儲存空間受限或隱私模式錯誤
+        }
+      }
+
+      function buildSinglePlaceUrl(place) {
+        const coord = `${place.lat},${place.lng}`;
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coord)}`;
+      }
+
+      function buildMultiStopRouteUrl(list) {
+        if (!list || list.length === 0) return "#";
+        if (list.length === 1) {
+          const onlyCoord = `${list[0].lat},${list[0].lng}`;
+          return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(onlyCoord)}`;
+        }
+        const waypoints = list.map((p) => encodeURIComponent(`${p.lat},${p.lng}`)).join("/");
+        return `https://www.google.com/maps/dir/${waypoints}`;
+      }
+
+      function updateMapModeChrome() {
+        const isApiReady = useApiMode && googleMap !== null;
+        if (useApiMode) {
+          mapModeBadge.textContent = "多點標記模式";
+          mapModeBadge.classList.add("is-api");
+          gmapCanvas.hidden = false;
+          embedMapWrap.hidden = true;
+          fitAllBtn.hidden = !isApiReady;
+          mapModeHint.textContent = "點擊地圖標記或左側卡片可查看地點詳情與導航；拖曳或點擊「顯示全部標記」可重新調整視野。";
+        } else {
+          mapModeBadge.textContent = "單點預覽模式";
+          mapModeBadge.classList.remove("is-api");
+          gmapCanvas.hidden = true;
+          embedMapWrap.hidden = false;
+          fitAllBtn.hidden = true;
+          mapModeHint.textContent = "點擊左側不同地點卡片可切換上方地圖預覽；點擊按鈕可直接開啟依清單順序排列的完整 Google Maps 多點路線。";
+        }
+      }
+
+      function updateFocusPanel() {
+        if (selectedPlaces.length === 0) return;
+        let idx = selectedPlaces.findIndex((p) => p.id === focusedId);
+        if (idx < 0) {
+          idx = 0;
+          focusedId = selectedPlaces[0].id;
+        }
+        const place = selectedPlaces[idx];
+
+        focusOrderBadge.textContent = `第 ${idx + 1} 站`;
+        focusCategoryBadge.textContent = place.categoryLabel;
+        focusCategoryBadge.className = `planner-focus-cat ${place.category === "food" ? "planner-focus-cat--food" : "planner-focus-cat--spot"}`;
+        focusPlaceName.textContent = place.name;
+        focusPlaceAddress.textContent = place.address;
+        focusSingleMapLink.href = buildSinglePlaceUrl(place);
+
+        if (selectedPlaces.length === 1) {
+          openFullRouteBtn.textContent = "在 Google Maps 開啟此地點導航 ↗";
+        } else {
+          openFullRouteBtn.textContent = `在 Google Maps 開啟完整多點路線 (${selectedPlaces.length} 站) ↗`;
+        }
+        openFullRouteBtn.href = buildMultiStopRouteUrl(selectedPlaces);
+
+        if (!useApiMode) {
+          const coordQuery = `${place.lat},${place.lng}`;
+          if (coordQuery !== lastEmbedQuery) {
+            lastEmbedQuery = coordQuery;
+            embedMapFrame.src = `https://www.google.com/maps?q=${encodeURIComponent(coordQuery)}&hl=zh-TW&z=16&output=embed`;
+          }
+        }
+      }
+
+      function buildMarkerIcon(place, isFocused) {
+        const fillColor = isFocused
+          ? "#d94f2b"
+          : (place.category === "food" ? "#c96827" : "#2f5d3a");
+        return {
+          path: google.maps.SymbolPath.CIRCLE,
+          scale: isFocused ? 17 : 14,
+          fillColor,
+          fillOpacity: 1,
+          strokeColor: "#ffffff",
+          strokeWeight: 2.5
+        };
+      }
+
+      function fitAllMarkers() {
+        if (!googleMap || mapMarkers.length === 0) return;
+        if (mapMarkers.length === 1) {
+          googleMap.setCenter(mapMarkers[0].getPosition());
+          googleMap.setZoom(16);
+          return;
+        }
+        const bounds = new google.maps.LatLngBounds();
+        mapMarkers.forEach((marker) => bounds.extend(marker.getPosition()));
+        googleMap.fitBounds(bounds, { top: 44, right: 44, bottom: 44, left: 44 });
+        google.maps.event.addListenerOnce(googleMap, "idle", () => {
+          if (googleMap.getZoom() > 16) {
+            googleMap.setZoom(16);
+          }
+        });
+      }
+
+      function openMarkerInfoWindow(marker, place, orderNum) {
+        if (!sharedInfoWindow || !googleMap) return;
+        const html = `
+          <div class="planner-info-window">
+            <span class="planner-iw-badge">第 ${orderNum} 站 · ${escapeHtml(place.categoryLabel)}</span>
+            <h4>${escapeHtml(place.name)}</h4>
+            <p>${escapeHtml(place.address)}</p>
+            <a href="${escapeHtml(buildSinglePlaceUrl(place))}" target="_blank" rel="noopener noreferrer">在 Google Maps 查看 ↗</a>
+          </div>
+        `;
+        sharedInfoWindow.setContent(html);
+        sharedInfoWindow.open({ anchor: marker, map: googleMap });
+      }
+
+      function renderGoogleMapMarkers({ shouldFitBounds = true } = {}) {
+        if (!useApiMode || !googleMap) return;
+
+        mapMarkers.forEach((m) => m.setMap(null));
+        mapMarkers = [];
+        if (routePolyline) {
+          routePolyline.setMap(null);
+          routePolyline = null;
+        }
+        if (sharedInfoWindow) {
+          sharedInfoWindow.close();
+        }
+
+        if (selectedPlaces.length === 0) return;
+
+        const pathCoords = [];
+        selectedPlaces.forEach((place, index) => {
+          const orderNum = index + 1;
+          const pos = { lat: place.lat, lng: place.lng };
+          pathCoords.push(pos);
+
+          const isFocused = place.id === focusedId;
+          const marker = new google.maps.Marker({
+            position: pos,
+            map: googleMap,
+            title: `${orderNum}. ${place.name}`,
+            icon: buildMarkerIcon(place, isFocused),
+            label: {
+              text: String(orderNum),
+              color: "#ffffff",
+              fontSize: "12px",
+              fontWeight: "700"
+            },
+            zIndex: isFocused ? 999 : orderNum
+          });
+
+          marker.addListener("click", () => {
+            focusedId = place.id;
+            syncActiveCardStyles();
+            updateMarkerIcons();
+            updateFocusPanel();
+            openMarkerInfoWindow(marker, place, orderNum);
+          });
+
+          mapMarkers.push(marker);
+        });
+
+        if (pathCoords.length >= 2) {
+          routePolyline = new google.maps.Polyline({
+            path: pathCoords,
+            geodesic: true,
+            strokeColor: "#2f5d3a",
+            strokeOpacity: 0.78,
+            strokeWeight: 3.5,
+            map: googleMap
+          });
+        }
+
+        if (shouldFitBounds) {
+          fitAllMarkers();
+        }
+      }
+
+      function updateMarkerIcons() {
+        if (!useApiMode || !googleMap) return;
+        mapMarkers.forEach((marker, index) => {
+          const place = selectedPlaces[index];
+          if (!place) return;
+          const isFocused = place.id === focusedId;
+          marker.setIcon(buildMarkerIcon(place, isFocused));
+          marker.setZIndex(isFocused ? 999 : index + 1);
+        });
+      }
+
+      function syncActiveCardStyles() {
+        const cards = plannerListEl.querySelectorAll(".planner-item-card");
+        cards.forEach((card) => {
+          const isActive = card.dataset.id === focusedId;
+          card.classList.toggle("is-active", isActive);
+        });
+      }
+
+      function focusPlace(placeId, { panMap = true } = {}) {
+        const idx = selectedPlaces.findIndex((p) => p.id === placeId);
+        if (idx < 0) return;
+
+        focusedId = placeId;
+        syncActiveCardStyles();
+        updateFocusPanel();
+
+        if (useApiMode && googleMap && mapMarkers[idx]) {
+          updateMarkerIcons();
+          if (panMap) {
+            googleMap.panTo(mapMarkers[idx].getPosition());
+            if (googleMap.getZoom() < 15) {
+              googleMap.setZoom(15);
+            }
+          }
+          openMarkerInfoWindow(mapMarkers[idx], selectedPlaces[idx], idx + 1);
+        }
+      }
+
+      function renderList({ fitMap = true } = {}) {
+        if (selectedPlaces.length === 0) {
+          emptyStateEl.hidden = false;
+          workspaceEl.hidden = true;
+          lastEmbedQuery = "";
+          if (useApiMode && googleMap) {
+            renderGoogleMapMarkers({ shouldFitBounds: false });
+          }
+          return;
+        }
+
+        emptyStateEl.hidden = true;
+        workspaceEl.hidden = false;
+
+        if (!selectedPlaces.some((p) => p.id === focusedId)) {
+          focusedId = selectedPlaces[0].id;
+        }
+
+        const spotCount = selectedPlaces.filter((p) => p.category === "spot").length;
+        const foodCount = selectedPlaces.filter((p) => p.category === "food").length;
+        plannerSummaryEl.textContent = `共 ${selectedPlaces.length} 個地點（景點 ${spotCount}・美食 ${foodCount}）`;
+
+        plannerListEl.innerHTML = selectedPlaces.map((place, index) => {
+          const isFirst = index === 0;
+          const isLast = index === selectedPlaces.length - 1;
+          const isActive = place.id === focusedId;
+          const tagClass = place.category === "food" ? "place-tag--food" : "place-tag--spot";
+          const orderClass = place.category === "food" ? "planner-order-badge--food" : "planner-order-badge--spot";
+
+          return `
+            <article class="planner-item-card ${isActive ? "is-active" : ""}" data-id="${escapeHtml(place.id)}" tabindex="0">
+              <div class="planner-order-badge ${orderClass}" aria-label="第 ${index + 1} 站">${index + 1}</div>
+              <div class="planner-item-thumb">
+                <img src="${escapeHtml(place.image)}" alt="${escapeHtml(place.name)}">
+              </div>
+              <div class="planner-item-body">
+                <div class="planner-item-top">
+                  <span class="place-tag ${tagClass}">${escapeHtml(place.categoryLabel)}</span>
+                </div>
+                <h3>${escapeHtml(place.name)}</h3>
+                <p class="planner-item-address">📍 ${escapeHtml(place.address)}</p>
+                <p class="planner-item-desc">${escapeHtml(place.desc)}</p>
+                <div class="planner-item-actions">
+                  <button
+                    type="button"
+                    class="planner-action-btn"
+                    data-action="up"
+                    data-index="${index}"
+                    ${isFirst ? "disabled" : ""}
+                    aria-label="將 ${escapeHtml(place.name)} 往上移動"
+                  >↑ 上移</button>
+                  <button
+                    type="button"
+                    class="planner-action-btn"
+                    data-action="down"
+                    data-index="${index}"
+                    ${isLast ? "disabled" : ""}
+                    aria-label="將 ${escapeHtml(place.name)} 往下移動"
+                  >↓ 下移</button>
+                  <button
+                    type="button"
+                    class="planner-action-btn planner-action-btn--remove"
+                    data-action="remove"
+                    data-index="${index}"
+                    aria-label="移除 ${escapeHtml(place.name)}"
+                  >移除</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        updateMapModeChrome();
+        updateFocusPanel();
+
+        if (useApiMode && googleMap) {
+          renderGoogleMapMarkers({ shouldFitBounds: fitMap });
+        }
+      }
+
+      // 列表事件委派：處理排序、移除與點擊聚焦
+      plannerListEl.addEventListener("click", (event) => {
+        const actionBtn = event.target.closest(".planner-action-btn");
+        if (actionBtn) {
+          event.stopPropagation();
+          const index = Number(actionBtn.dataset.index);
+          const action = actionBtn.dataset.action;
+          if (!Number.isInteger(index) || index < 0 || index >= selectedPlaces.length) return;
+
+          if (action === "up" && index > 0) {
+            const targetId = selectedPlaces[index].id;
+            [selectedPlaces[index - 1], selectedPlaces[index]] = [selectedPlaces[index], selectedPlaces[index - 1]];
+            focusedId = targetId;
+            saveSelectedPlaces();
+            renderList({ fitMap: true });
+          } else if (action === "down" && index < selectedPlaces.length - 1) {
+            const targetId = selectedPlaces[index].id;
+            [selectedPlaces[index + 1], selectedPlaces[index]] = [selectedPlaces[index], selectedPlaces[index + 1]];
+            focusedId = targetId;
+            saveSelectedPlaces();
+            renderList({ fitMap: true });
+          } else if (action === "remove") {
+            const removed = selectedPlaces.splice(index, 1)[0];
+            if (removed && focusedId === removed.id) {
+              focusedId = selectedPlaces.length > 0 ? selectedPlaces[Math.min(index, selectedPlaces.length - 1)].id : null;
+            }
+            saveSelectedPlaces();
+            renderList({ fitMap: true });
+          }
+          return;
+        }
+
+        const card = event.target.closest(".planner-item-card");
+        if (card && card.dataset.id) {
+          focusPlace(card.dataset.id, { panMap: true });
+        }
+      });
+
+      plannerListEl.addEventListener("keydown", (event) => {
+        if (event.target.closest(".planner-action-btn")) return;
+        const card = event.target.closest(".planner-item-card");
+        if (card && card.dataset.id && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          focusPlace(card.dataset.id, { panMap: true });
+        }
+      });
+
+      clearAllBtn.addEventListener("click", () => {
+        if (selectedPlaces.length === 0) return;
+        selectedPlaces = [];
+        focusedId = null;
+        saveSelectedPlaces();
+        renderList({ fitMap: false });
+      });
+
+      fitAllBtn.addEventListener("click", () => {
+        if (sharedInfoWindow) {
+          sharedInfoWindow.close();
+        }
+        fitAllMarkers();
+      });
+
+      // 降級為免 API Key 備援模式（金鑰無效或載入失敗時自動觸發，避免白屏）
+      function fallbackToEmbedMode() {
+        useApiMode = false;
+        googleMap = null;
+        lastEmbedQuery = "";
+        updateMapModeChrome();
+        updateFocusPanel();
+      }
+
+      function initGoogleMapsApi() {
+        window.gm_authFailure = () => {
+          fallbackToEmbedMode();
+        };
+
+        window.__initZhuqiPlannerMap = () => {
+          try {
+            const initialCenter = selectedPlaces.length > 0
+              ? { lat: selectedPlaces[0].lat, lng: selectedPlaces[0].lng }
+              : { lat: 23.5243, lng: 120.5473 };
+
+            googleMap = new google.maps.Map(gmapCanvas, {
+              center: initialCenter,
+              zoom: 13,
+              mapTypeControl: false,
+              streetViewControl: false,
+              fullscreenControl: true
+            });
+            sharedInfoWindow = new google.maps.InfoWindow();
+            updateMapModeChrome();
+            renderGoogleMapMarkers({ shouldFitBounds: true });
+          } catch (err) {
+            fallbackToEmbedMode();
+          }
+        };
+
+        const script = document.createElement("script");
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(GOOGLE_MAPS_API_KEY.trim())}&language=zh-TW&callback=__initZhuqiPlannerMap`;
+        script.async = true;
+        script.defer = true;
+        script.onerror = () => {
+          fallbackToEmbedMode();
+        };
+        document.head.appendChild(script);
+      }
+
+      // 初始化渲染
+      renderList({ fitMap: true });
+      if (useApiMode) {
+        initGoogleMapsApi();
+      }
+    })();
+  </script>
+</body>
+</html>

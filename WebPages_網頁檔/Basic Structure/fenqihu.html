@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>奮起湖路線 - 竹崎半日遊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="brand"><img src="../images/logo-icon.png" alt="竹崎GO Logo" class="brand-logo">竹崎GO</a>
+    <div>
+      <a href="index.html">首頁</a>
+      <a href="zhuqi.html">竹崎市區</a>
+      <a href="fenqihu.html" aria-current="page">奮起湖</a>
+      <a href="recommend.html">推薦行程</a>
+      <a href="railway.html">時光林鐵</a>
+    </div>
+  </nav>
+
+  <!-- 路線頂部主圖區（背景照片可於 style.css 的 .page-banner--fenqihu 修改路徑） -->
+  <header class="page-banner page-banner--fenqihu">
+    <h1>奮起湖</h1>
+    <p>雲霧繚繞的南台灣九份，探訪鐵道車庫與百年老街</p>
+  </header>
+
+  <main class="section-container section-container--zhuqi">
+    <!-- 路線導覽總覽列 -->
+    <div class="zhuqi-intro-bar">
+      <div class="zhuqi-intro-text">
+        <h2>奮起湖山城半日遊・互動地圖</h2>
+        <p>將滑鼠移入或點擊右側各站行程卡片，左側奮起湖插畫地圖上的對應地標圖釘將同步放大跳動。</p>
+      </div>
+      <div class="zhuqi-quick-stats" aria-label="行程概覽">
+        <span class="zhuqi-stat-chip">⏱ 建議時長：3.5小時</span>
+        <span class="zhuqi-stat-chip">📍 精選 7 個行程</span>
+        <span class="zhuqi-stat-chip">💰 預估花費 NT$ 250</span>
+      </div>
+    </div>
+
+    <!-- CSS Grid 左右兩欄（左側 40% 固定地圖、右側 60% 各站行程卡片） -->
+    <div class="zhuqi-route-layout">
+      <!-- 左欄 40%：position: sticky 互動地圖 -->
+      <aside class="zhuqi-map-column" aria-label="奮起湖互動路線地圖">
+        <div class="zhuqi-map-card">
+          <div class="zhuqi-map-header">
+            <div class="zhuqi-map-title-group">
+              <h3>奮起湖山城路線圖</h3>
+            </div>
+            <div class="zhuqi-map-switcher" role="tablist" aria-label="地圖顯示模式">
+              <button type="button" class="zhuqi-map-tab is-active" id="tabIllustrated" role="tab" aria-selected="true" aria-controls="illustratedMapPanel">插畫路線</button>
+              <button type="button" class="zhuqi-map-tab" id="tabGoogleMap" role="tab" aria-selected="false" aria-controls="googleMapPanel">實景地圖</button>
+            </div>
+          </div>
+
+          <div class="zhuqi-map-stage">
+            <!-- 分頁 1：自製奮起湖插畫互動路線圖 -->
+            <div class="zhuqi-map-panel" id="illustratedMapPanel" role="tabpanel" aria-labelledby="tabIllustrated">
+              <svg class="zhuqi-svg-map" viewBox="0 0 480 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="參照奮起湖實際地理位置繪製之自製插畫路線圖，標示奮起湖車庫、雅湖鐵路便當、奮起湖現烤甜甜圈、百年肖楠林、奮起湖肖楠木公園、奮起湖街仔尾阿嬤草仔粿與杉林棧道">
+                <defs>
+                  <linearGradient id="fqMapBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#dff1e3"/>
+                    <stop offset="100%" stop-color="#d2ebd7"/>
+                  </linearGradient>
+                  <linearGradient id="fqCedarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#c0e4c3"/>
+                    <stop offset="100%" stop-color="#a8d7ac"/>
+                  </linearGradient>
+                  <linearGradient id="fqTrailForestGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#b4deb8"/>
+                    <stop offset="100%" stop-color="#cae8cc"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- 地圖底色（柔和阿里山林間綠意） -->
+                <rect width="480" height="440" fill="url(#fqMapBg)"/>
+
+                <!-- 山城等高線紋理（呼應奮起湖三面環山的盆地地形） -->
+                <g fill="none" stroke="#b9dbc0" stroke-width="1.6" stroke-linecap="round" opacity="0.72">
+                  <path d="M -10 108 Q 36 86 64 56 T 118 -6"/>
+                  <path d="M -8 206 Q 28 190 48 160"/>
+                  <path d="M 358 -8 Q 402 24 446 36 T 492 42"/>
+                  <path d="M 412 292 Q 446 270 490 258"/>
+                  <path d="M 88 446 Q 134 402 186 420 T 274 448"/>
+                </g>
+
+                <!-- 奮起湖山城聚落淺色底塊（對應實際街道與老街建築範圍） -->
+                <path
+                  d="M 262 20 C 296 18 326 42 346 84 C 362 114 398 128 468 158 L 444 212 C 422 232 396 244 374 252 L 386 314 C 378 362 344 408 302 422 C 254 416 196 382 146 346 L 82 302 C 80 264 88 214 106 164 C 122 118 152 72 200 42 C 222 28 242 21 262 20 Z"
+                  fill="#f5f7f3"
+                  stroke="#d9e5dc"
+                  stroke-width="1.2"
+                />
+
+                <!-- 四方竹林綠帶（聚落西北側） -->
+                <path
+                  d="M 136 96 Q 166 82 194 94 C 204 104 198 122 180 128 C 158 134 132 126 128 112 C 126 104 130 99 136 96 Z"
+                  fill="url(#fqCedarGrad)"
+                  stroke="#99ca9c"
+                  stroke-width="1"
+                  opacity="0.72"
+                />
+
+                <!-- 百年肖楠林與肖楠木公園綠帶（聚落中南側林區） -->
+                <path
+                  d="M 254 202 C 282 186 322 198 334 232 C 344 266 326 306 304 344 C 288 372 266 396 238 394 C 216 392 206 372 214 346 C 224 316 248 292 250 258 C 252 234 242 214 254 202 Z"
+                  fill="url(#fqCedarGrad)"
+                  stroke="#97c89b"
+                  stroke-width="1.1"
+                  opacity="0.88"
+                />
+                <!-- 肖楠林與公園樹冠意象 -->
+                <g opacity="0.86" aria-hidden="true">
+                  <circle cx="312" cy="214" r="8" fill="#81bc85"/>
+                  <circle cx="322" cy="228" r="6.5" fill="#6eab72"/>
+                  <circle cx="272" cy="212" r="7" fill="#89c28c"/>
+                  <circle cx="308" cy="288" r="7.5" fill="#7cb880"/>
+                  <circle cx="276" cy="354" r="8" fill="#81bc85"/>
+                  <circle cx="262" cy="368" r="6.5" fill="#6eab72"/>
+                  <circle cx="222" cy="376" r="7" fill="#89c28c"/>
+                </g>
+
+                <!-- 杉林棧道綠帶（西南側濃密柳杉林） -->
+                <path
+                  d="M 8 298 C 40 282 88 286 112 314 C 132 338 124 384 94 416 C 64 438 22 442 -4 432 L -4 314 Z"
+                  fill="url(#fqTrailForestGrad)"
+                  stroke="#95c799"
+                  stroke-width="1.1"
+                  opacity="0.86"
+                />
+                <!-- 杉林棧道林間樹冠與木棧道虛線 -->
+                <g opacity="0.9" aria-hidden="true">
+                  <circle cx="32" cy="338" r="8.5" fill="#77b57a"/>
+                  <circle cx="48" cy="364" r="7.5" fill="#88c18b"/>
+                  <circle cx="96" cy="358" r="7" fill="#7ab67d"/>
+                  <circle cx="24" cy="388" r="8" fill="#6ca970"/>
+                  <path d="M 72 326 Q 48 358 34 388 T 8 432" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+                  <path d="M 72 326 Q 48 358 34 388 T 8 432" fill="none" stroke="#759f79" stroke-width="1.2" stroke-dasharray="3 3" stroke-linecap="round"/>
+                </g>
+
+                <!-- 奮起湖老街與聚落建築意象方塊 -->
+                <g fill="#e6ebe7" stroke="#d5dfd7" stroke-width="0.8" opacity="0.9" aria-hidden="true">
+                  <rect x="216" y="70" width="22" height="10" rx="2" transform="rotate(-40 227 75)"/>
+                  <rect x="236" y="88" width="24" height="10" rx="2" transform="rotate(-40 248 93)"/>
+                  <rect x="192" y="138" width="22" height="10" rx="2" transform="rotate(-40 203 143)"/>
+                  <rect x="252" y="138" width="24" height="11" rx="2" transform="rotate(34 264 143)"/>
+                  <rect x="230" y="162" width="22" height="11" rx="2" transform="rotate(-42 241 167)"/>
+                  <rect x="206" y="198" width="22" height="11" rx="2" transform="rotate(-38 217 203)"/>
+                  <rect x="142" y="194" width="20" height="10" rx="2" transform="rotate(-44 152 199)"/>
+                  <rect x="104" y="252" width="22" height="11" rx="2" transform="rotate(-46 115 257)"/>
+                  <rect x="292" y="330" width="14" height="18" rx="2" transform="rotate(8 299 339)"/>
+                  <rect x="310" y="84" width="22" height="14" rx="2" transform="rotate(-8 321 91)"/>
+                  <rect x="374" y="176" width="20" height="11" rx="2" transform="rotate(-12 384 181)"/>
+                </g>
+
+                <!-- 聚落內部細街格與老街巷弄（對應實景地圖中蜿蜒山城巷道） -->
+                <g fill="none" stroke="#ced9d1" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- 車庫 → 老街 → 雅湖便當 -->
+                  <path d="M 294 52 Q 282 88 274 114 Q 308 110 332 108 Q 344 128 318 148 Q 278 188 228 232 Q 198 232 174 218"/>
+                  <path d="M 274 114 Q 238 118 206 146 L 168 178 Q 176 202 174 218"/>
+                  <!-- 雅湖便當南下 → 分岔至阿嬤草仔粿＆現烤甜甜圈 -->
+                  <path d="M 174 218 Q 148 242 154 258 Q 126 286 106 300 Q 86 310 72 326"/>
+                  <path d="M 174 218 Q 186 248 204 268 L 224 294"/>
+                  <!-- 現烤甜甜圈 ↔ 百年肖楠林 ↔ 肖楠木公園 -->
+                  <path d="M 224 294 Q 254 272 294 232"/>
+                  <path d="M 224 294 Q 256 314 294 358 Q 332 320 368 316 Q 386 318 394 334"/>
+                  <path d="M 224 294 Q 214 338 208 362 Q 222 372 242 378"/>
+                  <path d="M 294 358 Q 296 404 308 446"/>
+                  <!-- 老街東側往 169 線聯絡巷道 -->
+                  <path d="M 332 108 Q 338 144 354 176"/>
+                  <path d="M 358 182 Q 406 174 446 192 L 466 156"/>
+                  <!-- 杉林棧道南側分岔步道 -->
+                  <path d="M 56 350 Q 98 396 148 408 Q 204 416 266 446"/>
+                </g>
+                <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 294 52 Q 282 88 274 114 Q 308 110 332 108 Q 344 128 318 148 Q 278 188 228 232 Q 198 232 174 218"/>
+                  <path d="M 274 114 Q 238 118 206 146 L 168 178 Q 176 202 174 218"/>
+                  <path d="M 174 218 Q 148 242 154 258 Q 126 286 106 300 Q 86 310 72 326"/>
+                  <path d="M 174 218 Q 186 248 204 268 L 224 294"/>
+                  <path d="M 224 294 Q 254 272 294 232"/>
+                  <path d="M 224 294 Q 256 314 294 358 Q 332 320 368 316 Q 386 318 394 334"/>
+                  <path d="M 224 294 Q 214 338 208 362 Q 222 372 242 378"/>
+                  <path d="M 294 358 Q 296 404 308 446"/>
+                  <path d="M 332 108 Q 338 144 354 176"/>
+                  <path d="M 358 182 Q 406 174 446 192 L 466 156"/>
+                  <path d="M 56 350 Q 98 396 148 408 Q 204 416 266 446"/>
+                </g>
+
+                <!-- 奮瑞古道 / 西側山林聯絡道路（串聯 169 西側 → 福德宮 → 杉林棧道 → 左下） -->
+                <g fill="none" stroke="#859cad" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 68 152 Q 48 196 48 242 Q 48 264 62 268 Q 66 282 40 306 Q 60 300 72 326 Q 48 378 4 446"/>
+                </g>
+                <g fill="none" stroke="#e4edf4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 68 152 Q 48 196 48 242 Q 48 264 62 268 Q 66 282 40 306 Q 60 300 72 326 Q 48 378 4 446"/>
+                </g>
+
+                <!-- 縣道 169 ＆ 阿里山公路中和支線（北側環繞山城、東側南下往石棹與中和） -->
+                <g fill="none" stroke="#5f7c96" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- 北側 169 支線與中和支線主弧 -->
+                  <path d="M 122 -6 Q 108 58 92 98 Q 70 130 62 146 Q 68 164 98 134 Q 134 98 172 60 Q 222 22 274 22 Q 312 24 342 78 Q 358 110 388 122 Q 434 134 488 174"/>
+                  <!-- 東側 169 南下往石棹 -->
+                  <path d="M 358 108 Q 354 176 368 244 Q 388 314 416 364 Q 442 396 442 446"/>
+                  <!-- 右下天主堂支線 -->
+                  <path d="M 416 364 Q 442 394 486 396"/>
+                </g>
+                <g fill="none" stroke="#eef4f9" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 122 -6 Q 108 58 92 98 Q 70 130 62 146 Q 68 164 98 134 Q 134 98 172 60 Q 222 22 274 22 Q 312 24 342 78 Q 358 110 388 122 Q 434 134 488 174"/>
+                  <path d="M 358 108 Q 354 176 368 244 Q 388 314 416 364 Q 442 396 442 446"/>
+                  <path d="M 416 364 Q 442 394 486 396"/>
+                </g>
+
+                <!-- 阿里山林業鐵路軌道（左下往竹崎 → 繞過杉林棧道北側 → 經雅湖便當與老街 → 奮起湖車庫 → 往阿里山） -->
+                <g aria-hidden="true">
+                  <path
+                    d="M -6 382 Q 46 342 78 296 Q 108 248 116 218 L 118 180 Q 146 176 168 164 Q 208 118 268 58 C 292 34 314 24 334 42 C 354 60 370 84 394 94 C 424 104 456 92 486 76"
+                    fill="none"
+                    stroke="#6f4e3c"
+                    stroke-width="7"
+                    stroke-dasharray="2 6.5"
+                    opacity="0.62"
+                  />
+                  <path
+                    d="M -6 382 Q 46 342 78 296 Q 108 248 116 218 L 118 180 Q 146 176 168 164 Q 208 118 268 58 C 292 34 314 24 334 42 C 354 60 370 84 394 94 C 424 104 456 92 486 76"
+                    fill="none"
+                    stroke="#7d5640"
+                    stroke-width="2.1"
+                  />
+
+                  <!-- 林鐵方向標示 -->
+                  <rect x="398" y="12" width="76" height="17" rx="8.5" fill="#fdf6f0" stroke="#c9a892" stroke-width="1"/>
+                  <text x="436" y="23.5" text-anchor="middle" fill="#6f4730" font-size="7.8" font-weight="700">林鐵 ▸ 阿里山</text>
+
+                  <!-- 紅色阿里山林鐵小火車（行駛於奮起湖車庫東側山線軌道） -->
+                  <g transform="translate(426, 97) rotate(-12)">
+                    <rect x="-10.5" y="-5.5" width="21" height="11" rx="2.8" fill="#c94432" stroke="#ffffff" stroke-width="1.2"/>
+                    <rect x="-6.5" y="-3" width="4.8" height="3.6" rx="0.8" fill="#fce9d4"/>
+                    <rect x="1" y="-3" width="5.6" height="3.6" rx="0.8" fill="#fce9d4"/>
+                    <circle cx="-5.5" cy="6" r="1.8" fill="#463329"/>
+                    <circle cx="5.5" cy="6" r="1.8" fill="#463329"/>
+                  </g>
+                </g>
+
+                <!-- 建議遊玩順序動線（1 奮起湖車庫 → 2 雅湖鐵路便當 → 3 現烤甜甜圈 → 4 百年肖楠林 → 5 肖楠木公園 → 6 阿嬤草仔粿 → 7 杉林棧道） -->
+                <path
+                  d="M 268 78 Q 222 126 168 178 Q 186 236 224 294 Q 264 270 294 232 Q 308 318 242 378 Q 190 338 154 258 Q 116 300 72 326"
+                  fill="none"
+                  stroke="#2f5d3a"
+                  stroke-width="3"
+                  stroke-dasharray="7 6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  opacity="0.84"
+                />
+
+                <!-- 公路標誌與在地聚落地名（對照實際奮起湖地圖標註） -->
+                <g aria-hidden="true">
+                  <!-- 縣道 169 標示（西北側 & 東側） -->
+                  <g transform="translate(113, 30)">
+                    <rect x="-14" y="-8" width="28" height="16" rx="3.5" fill="#ffffff" stroke="#5f7486" stroke-width="1.2"/>
+                    <text x="0" y="3.2" text-anchor="middle" fill="#3a4c5c" font-size="8.5" font-weight="700">169</text>
+                  </g>
+                  <g transform="translate(352, 92)">
+                    <rect x="-14" y="-8" width="28" height="16" rx="3.5" fill="#ffffff" stroke="#5f7486" stroke-width="1.2"/>
+                    <text x="0" y="3.2" text-anchor="middle" fill="#3a4c5c" font-size="8.5" font-weight="700">169</text>
+                  </g>
+
+                  <!-- 道路與周邊自然／聚落地名 -->
+                  <text x="242" y="13" text-anchor="middle" fill="#466075" font-size="8" font-weight="700">阿里山公路中和支線</text>
+                  <text x="438" y="160" text-anchor="middle" fill="#4e687e" font-size="7.6" font-weight="700" transform="rotate(26 438 160)">中和支線</text>
+                  <text x="166" y="114" text-anchor="middle" fill="#2d6e47" font-size="8.6" font-weight="700">四方竹林</text>
+                  <text x="256" y="136" text-anchor="middle" fill="#6a4d80" font-size="8.6" font-weight="700">奮起湖老街</text>
+                  <text x="40" y="138" text-anchor="middle" fill="#2d6e47" font-size="8.4" font-weight="700">奮瑞古道</text>
+                  <text x="28" y="294" text-anchor="middle" fill="#526857" font-size="8.2" font-weight="600">福德宮</text>
+                  <text x="414" y="248" text-anchor="middle" fill="#5e6b75" font-size="8.2" font-weight="600">林間艸台</text>
+                  <text x="412" y="424" text-anchor="middle" fill="#5e6b75" font-size="8" font-weight="600">奮起湖天主堂</text>
+                </g>
+
+                <!-- 左上角指北針 -->
+                <g transform="translate(34, 34)" aria-hidden="true">
+                  <circle cx="0" cy="0" r="17" fill="rgba(255,255,255,0.92)" stroke="#c4d7c8" stroke-width="1.2"/>
+                  <polygon points="0,-11 3.8,0 0,-2 -3.8,0" fill="#d94f2b"/>
+                  <polygon points="0,11 3.8,0 0,2 -3.8,0" fill="#6b8270"/>
+                  <text x="0" y="-12.5" text-anchor="middle" fill="#23472c" font-size="7.2" font-weight="800">N</text>
+                </g>
+
+                <!-- ==================== 互動地標圖釘層（對應實際奮起湖方位；滑鼠移入/點擊右側卡片同步放大跳動） ==================== -->
+                <g id="mapPinsLayer">
+                  <!-- 第 1 站：奮起湖車庫（北側・阿里山林鐵旁） -->
+                  <g class="map-pin" data-stop="stop-1" transform="translate(268, 78)" tabindex="0" role="button" aria-label="第 1 站：奮起湖車庫">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">1</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-37" y="8" width="74" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">奮起湖車庫</text>
+                  </g>
+
+                  <!-- 第 2 站：雅湖鐵路便當（中段・老街與鐵道旁） -->
+                  <g class="map-pin map-pin--food" data-stop="stop-2" transform="translate(168, 178)" tabindex="0" role="button" aria-label="第 2 站：雅湖鐵路便當">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">2</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-42" y="8" width="84" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">雅湖鐵路便當</text>
+                  </g>
+
+                  <!-- 第 3 站：奮起湖現烤甜甜圈（老街下方・百年檜木甜甜圈） -->
+                  <g class="map-pin map-pin--food" data-stop="stop-3" transform="translate(224, 294)" tabindex="0" role="button" aria-label="第 3 站：奮起湖現烤甜甜圈">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">3</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-37" y="8" width="74" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">現烤甜甜圈</text>
+                  </g>
+
+                  <!-- 第 4 站：百年肖楠林（甜甜圈東北側・百年母樹林） -->
+                  <g class="map-pin" data-stop="stop-4" transform="translate(294, 232)" tabindex="0" role="button" aria-label="第 4 站：百年肖楠林">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">4</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-37" y="8" width="74" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">百年肖楠林</text>
+                  </g>
+
+                  <!-- 第 5 站：奮起湖肖楠木公園（南側・觀景平台與森林公園） -->
+                  <g class="map-pin" data-stop="stop-5" transform="translate(242, 378)" tabindex="0" role="button" aria-label="第 5 站：奮起湖肖楠木公園">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">5</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-37" y="8" width="74" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">肖楠木公園</text>
+                  </g>
+
+                  <!-- 第 6 站：奮起湖街仔尾阿嬤草仔粿（西側街仔尾） -->
+                  <g class="map-pin map-pin--food" data-stop="stop-6" transform="translate(154, 258)" tabindex="0" role="button" aria-label="第 6 站：奮起湖街仔尾阿嬤草仔粿">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">6</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-37" y="8" width="74" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">阿嬤草仔粿</text>
+                  </g>
+
+                  <!-- 第 7 站：杉林棧道（西南側・福德宮旁森林木棧道） -->
+                  <g class="map-pin" data-stop="stop-7" transform="translate(72, 326)" tabindex="0" role="button" aria-label="第 7 站：杉林棧道">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">7</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-32" y="8" width="64" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">杉林棧道</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 分頁 2：Google 實景地圖（會同步切換至目前選中的景點） -->
+            <div class="zhuqi-map-panel" id="googleMapPanel" role="tabpanel" aria-labelledby="tabGoogleMap" hidden>
+              <div class="zhuqi-gmap-wrap">
+                <iframe
+                  id="fenqihuGoogleMapFrame"
+                  title="奮起湖 Google 實景地圖"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="about:blank"
+                ></iframe>
+              </div>
+            </div>
+          </div>
+
+          <!-- 左側地圖底部：目前焦點景點即時同步資訊 -->
+          <div class="zhuqi-map-focus" aria-live="polite">
+            <div class="zhuqi-map-focus-top">
+              <span class="zhuqi-focus-badge" id="focusStopBadge">第 1 站・鐵道古蹟</span>
+              <span class="zhuqi-focus-time" id="focusStopTime">11:00 – 11:25 · 約 25 分鐘</span>
+            </div>
+            <div class="zhuqi-focus-row">
+              <div class="zhuqi-focus-info">
+                <h4 id="focusStopTitle">奮起湖車庫</h4>
+                <p id="focusStopAddress">嘉義縣竹崎鄉中和村奮起湖 166 號（奮起湖車站旁）</p>
+              </div>
+              <a
+                id="focusNavLink"
+                class="zhuqi-focus-nav-btn"
+                href="https://www.google.com/maps/search/?api=1&query=奮起湖車庫"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                開啟導航 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- 圖例說明 -->
+          <div class="zhuqi-map-legend" aria-label="地圖圖例">
+            <span class="zhuqi-legend-item"><i class="zhuqi-legend-dot zhuqi-legend-dot--spot"></i>必訪景點</span>
+            <span class="zhuqi-legend-item"><i class="zhuqi-legend-dot zhuqi-legend-dot--food"></i>在地美食</span>
+            <span class="zhuqi-legend-item"><i class="zhuqi-legend-dot zhuqi-legend-dot--active"></i>目前焦點</span>
+            <span class="zhuqi-legend-item"><i class="zhuqi-legend-line"></i>建議動線</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右欄 60%：各站行程卡片列表 -->
+      <section class="zhuqi-stops-column" id="fenqihuStopsList" aria-label="奮起湖各站行程列表">
+        <!-- 第 1 站：奮起湖車庫 -->
+        <article
+          class="zhuqi-stop-card is-selected is-active"
+          id="card-stop-1"
+          data-stop="stop-1"
+          data-badge="第 1 站・鐵道古蹟"
+          data-title="奮起湖車庫"
+          data-time="11:00 – 11:25 · 約 25 分鐘"
+          data-address="嘉義縣竹崎鄉中和村奮起湖 166 號（奮起湖車站旁）"
+          data-map-query="奮起湖車庫 嘉義縣竹崎鄉"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 28.jpeg" alt="木造奮起湖車庫外觀與館內展示的 18 號蒸汽老火車頭">
+            <span class="zhuqi-stop-num">STOP 01</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--spot">鐵道古蹟</span>
+              <span class="zhuqi-stop-time">11:00 – 11:25 · 約 25 分鐘</span>
+            </div>
+            <h3>奮起湖車庫</h3>
+            <p class="zhuqi-stop-desc">
+              阿里山林業鐵路僅存的百年檜木造車庫，昔日為蒸汽火車加水、添煤與檢修調度的重要基地。館內免費開放參觀，常設展示退役的 18 號與 29 號蒸汽老火車頭，以及「山行記憶」互動鐵道特展。
+            </p>
+            <div class="zhuqi-stop-tip">
+              🚂 推薦亮點：每日 08:00–17:00 免費入館，近距離與經典黑色蒸汽火車頭合影，為奮起湖山城之旅揭開序幕。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉中和村奮起湖 166 號</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=奮起湖車庫+嘉義縣竹崎鄉" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🚶 穿過奮起湖老街步行約 4 分鐘享用鐵路便當</div>
+
+        <!-- 第 2 站：雅湖鐵路便當 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-2"
+          data-stop="stop-2"
+          data-badge="第 2 站・在地美食"
+          data-title="雅湖鐵路便當（雅湖山莊）"
+          data-time="11:30 – 12:15 · 約 45 分鐘"
+          data-address="嘉義縣竹崎鄉中和村奮起湖 112-1 號"
+          data-map-query="雅湖鐵路便當 嘉義縣竹崎鄉中和村奮起湖112-1號"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 20.jpeg" alt="雅湖鐵路便當招牌滷雞腿與排骨便當，搭配滿滿高山龍鬚菜與紅豆枝">
+            <span class="zhuqi-stop-num">STOP 02</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--food">在地美食</span>
+              <span class="zhuqi-stop-time">11:30 – 12:15 · 約 45 分鐘</span>
+            </div>
+            <h3>雅湖鐵路便當（雅湖山莊）</h3>
+            <p class="zhuqi-stop-desc">
+              傳承多年的奮起湖古早味鐵路便當老店，招牌滷雞腿與香酥排骨滷香入味，搭配鋪得滿滿的高山龍鬚菜、高麗菜、脆筍干與經典紅豆枝，每一口都是懷舊道地的山城滋味。
+            </p>
+            <div class="zhuqi-stop-tip">
+              🍱 必點清單：排骨便當／雞腿便當（NT$ 120）或雙拼便當（NT$ 160），再來碗熱騰騰竹筍湯或清涼野生愛玉更對味。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉中和村奮起湖 112-1 號</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=雅湖鐵路便當+嘉義縣竹崎鄉中和村奮起湖112-1號" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🚶 沿老街巷弄往下步行約 3 分鐘品嚐人氣甜點</div>
+
+        <!-- 第 3 站：奮起湖現烤甜甜圈・百年檜木甜甜圈 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-3"
+          data-stop="stop-3"
+          data-badge="第 3 站・排隊甜點"
+          data-title="奮起湖現烤甜甜圈・百年檜木甜甜圈"
+          data-time="12:20 – 12:35 · 約 15 分鐘"
+          data-address="嘉義縣竹崎鄉中和村奮起湖 50-2 號"
+          data-map-query="奮起湖現烤甜甜圈 百年檜木甜甜圈"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 39.jpg" alt="剛出爐擺放在竹篩上的金黃酥脆奮起湖現烤甜甜圈" style="object-position: center 75%;">
+            <span class="zhuqi-stop-num">STOP 03</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--food">排隊甜點</span>
+              <span class="zhuqi-stop-time">12:20 – 12:35 · 約 15 分鐘</span>
+            </div>
+            <h3>奮起湖現烤甜甜圈・百年檜木甜甜圈</h3>
+            <p class="zhuqi-stop-desc">
+              隱身於老街下方靜謐林畔的超人氣排隊點心！跳脫傳統油炸做法，以特調丹麥酥皮麵糰現場烘烤出爐，遠遠就能聞到濃郁奶香，外皮金黃酥脆、內裡鬆軟香甜，趁熱享用最令人難忘。
+            </p>
+            <div class="zhuqi-stop-tip">
+              🍩 必點清單：剛出爐原味現烤甜甜圈（約 NT$ 25／顆），熱騰騰咬下外酥內軟，放涼後也依然保有香氣與嚼勁。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉中和村奮起湖 50-2 號</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=奮起湖現烤甜甜圈+百年檜木甜甜圈" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🚶 沿林間小徑步行約 2 分鐘步入百年巨木群</div>
+
+        <!-- 第 4 站：百年肖楠林 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-4"
+          data-stop="stop-4"
+          data-badge="第 4 站・自然步道"
+          data-title="百年肖楠林（肖楠母樹林）"
+          data-time="12:40 – 13:00 · 約 20 分鐘"
+          data-address="嘉義縣竹崎鄉中和村奮起湖 117-1 號旁"
+          data-map-query="奮起湖百年肖楠林"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 46.jpg" alt="陽光穿過高聳百年台灣肖楠林灑落在高架木棧道上">
+            <span class="zhuqi-stop-num">STOP 04</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--spot">自然步道</span>
+              <span class="zhuqi-stop-time">12:40 – 13:00 · 約 20 分鐘</span>
+            </div>
+            <h3>百年肖楠林（肖楠母樹林）</h3>
+            <p class="zhuqi-stop-desc">
+              栽植於西元 1911 年日治時期的珍貴台灣肖楠母樹林，數十株編號列管的百年巨木筆直參天。從熱鬧街巷轉個彎踏上高架木棧道，便瞬間沉浸在靜謐翠綠的山林光影之中。
+            </p>
+            <div class="zhuqi-stop-tip">
+              🌲 推薦亮點：高架木棧道平緩輕鬆、免費參觀，陽光斜灑於筆直肖楠樹幹間，隨手一拍都是療癒的森林系風景。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉中和村奮起湖 117-1 號旁</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=奮起湖百年肖楠林" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🚶 順著木棧道往南漫步約 3 分鐘進入森林公園</div>
+
+        <!-- 第 5 站：奮起湖肖楠木公園 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-5"
+          data-stop="stop-5"
+          data-badge="第 5 站・森林公園"
+          data-title="奮起湖肖楠木公園"
+          data-time="13:05 – 13:25 · 約 20 分鐘"
+          data-address="嘉義縣竹崎鄉中和村奮起湖（肖楠母樹林南側）"
+          data-map-query="奮起湖肖楠木公園"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 27.jpeg" alt="奮起湖肖楠木公園木造觀景平台與高聳杉木樹海">
+            <span class="zhuqi-stop-num">STOP 05</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--spot">森林公園</span>
+              <span class="zhuqi-stop-time">13:05 – 13:25 · 約 20 分鐘</span>
+            </div>
+            <h3>奮起湖肖楠木公園</h3>
+            <p class="zhuqi-stop-desc">
+              銜接百年肖楠林南側的幽靜森林公園，園內建有寬敞木造觀景平台與休憩座椅，四周高聳肖楠與竹林環抱。走累了不妨在此稍作歇腳，大口深呼吸海拔 1,400 公尺的清新芬多精。
+            </p>
+            <div class="zhuqi-stop-tip">
+              ✨ 推薦亮點：林間觀景平台視野開闊且坡度平緩，春夏與秋冬夜晚更是觀賞阿里山螢火蟲的絕佳據點。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉中和村奮起湖（肖楠林南側）</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=奮起湖肖楠木公園" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🚶 往西北走回老街街仔尾步行約 4 分鐘</div>
+
+        <!-- 第 6 站：奮起湖街仔尾阿嬤草仔粿 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-6"
+          data-stop="stop-6"
+          data-badge="第 6 站・古早味小吃"
+          data-title="奮起湖街仔尾阿嬤草仔粿"
+          data-time="13:30 – 13:40 · 約 10 分鐘"
+          data-address="嘉義縣竹崎鄉中和村奮起湖 80 號"
+          data-map-query="奮起湖街仔尾阿嬤草仔粿"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 47.jpg" alt="通往奮起湖街仔尾阿嬤草仔粿的懷舊山城老街石階巷弄">
+            <span class="zhuqi-stop-num">STOP 06</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--food">古早味小吃</span>
+              <span class="zhuqi-stop-time">13:30 – 13:40 · 約 10 分鐘</span>
+            </div>
+            <h3>奮起湖街仔尾阿嬤草仔粿</h3>
+            <p class="zhuqi-stop-desc">
+              藏身奮起湖老街尾端的人氣手工老攤，每日堅持現包現蒸，總是吸引滿滿旅人循香排隊。以鼠麴草揉製的翠綠糯米外皮軟糯 Q 彈，包入飽滿鹹香或清甜內餡，每一顆都充滿樸實古早味。
+            </p>
+            <div class="zhuqi-stop-tip">
+              🍡 必點清單：原味菜脯草仔粿、芋粿巧、竹筍與紅豆口味（均一價 NT$ 40／顆），現蒸出爐常常秒殺，適合午後解饞或外帶伴手禮！
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉中和村奮起湖 80 號</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=奮起湖街仔尾阿嬤草仔粿" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🚶 沿村道往福德宮方向步行約 4 分鐘漫遊杉林</div>
+
+        <!-- 第 7 站：杉林棧道 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-7"
+          data-stop="stop-7"
+          data-badge="第 7 站・森林步道"
+          data-title="杉林棧道"
+          data-time="13:50 – 14:30 · 約 40 分鐘"
+          data-address="嘉義縣竹崎鄉中和村奮起湖（福德宮旁出入口）"
+          data-map-query="奮起湖杉林棧道"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 49.jpg" alt="筆直柳杉林包圍的奮起湖杉林棧道木棧道與林間涼亭">
+            <span class="zhuqi-stop-num">STOP 07</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--spot">森林步道</span>
+              <span class="zhuqi-stop-time">13:50 – 14:30 · 約 40 分鐘</span>
+            </div>
+            <h3>杉林棧道</h3>
+            <p class="zhuqi-stop-desc">
+              緊鄰奮起湖福德宮的親子級森林木棧道，沿途筆直高聳的柳杉與台灣杉遮天蔽日，串聯木橋、小溪與雅致林間涼亭。在沁涼微風與滿滿負離子陪伴下悠閒漫步，為奮起湖半日遊畫下療癒句點。
+            </p>
+            <div class="zhuqi-stop-tip">
+              📸 推薦亮點：走上覆滿青苔的林間木棧道與涼亭取景最有意境，山區午後常起薄霧，建議攜帶薄外套感受迷霧山城魅力。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉中和村奮起湖（福德宮旁）</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=奮起湖杉林棧道" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <div class="zhuqi-bottom-actions">
+      <a href="index.html" class="btn-back">← 返回首頁</a>
+      <a href="zhuqi.html" class="zhuqi-next-btn">探索平地小鎮：前往竹崎市區路線 →</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>竹崎GO小組</p>
+  </footer>
+
+  <script>
+    (() => {
+      const stopsList = document.getElementById("fenqihuStopsList");
+      const stopCards = Array.from(document.querySelectorAll(".zhuqi-stop-card"));
+      const mapPins = Array.from(document.querySelectorAll(".map-pin"));
+      const mapPinsLayer = document.getElementById("mapPinsLayer");
+
+      // 地圖底部即時焦點資訊元素
+      const focusStopBadge = document.getElementById("focusStopBadge");
+      const focusStopTime = document.getElementById("focusStopTime");
+      const focusStopTitle = document.getElementById("focusStopTitle");
+      const focusStopAddress = document.getElementById("focusStopAddress");
+      const focusNavLink = document.getElementById("focusNavLink");
+
+      // 插畫路線圖 / Google 實景地圖 分頁切換元素
+      const tabIllustrated = document.getElementById("tabIllustrated");
+      const tabGoogleMap = document.getElementById("tabGoogleMap");
+      const illustratedMapPanel = document.getElementById("illustratedMapPanel");
+      const googleMapPanel = document.getElementById("googleMapPanel");
+      const googleMapFrame = document.getElementById("fenqihuGoogleMapFrame");
+
+      let selectedStopId = "stop-1";
+      let currentMapMode = "illustrated";
+      let lastGoogleQuery = "";
+
+      function getCardByStop(stopId) {
+        return stopCards.find((card) => card.dataset.stop === stopId);
+      }
+
+      function getPinByStop(stopId) {
+        return mapPins.find((pin) => pin.dataset.stop === stopId);
+      }
+
+      function updateGoogleMap(query) {
+        if (!query || query === lastGoogleQuery) return;
+        lastGoogleQuery = query;
+        googleMapFrame.src = `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+      }
+
+      function updateFocusPanel(card) {
+        if (!card) return;
+        focusStopBadge.textContent = card.dataset.badge || "";
+        focusStopTime.textContent = card.dataset.time || "";
+        focusStopTitle.textContent = card.dataset.title || "";
+        focusStopAddress.textContent = card.dataset.address || "";
+        const mapQuery = card.dataset.mapQuery || card.dataset.title || "奮起湖車庫";
+        focusNavLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+        if (currentMapMode === "google") {
+          updateGoogleMap(mapQuery);
+        }
+      }
+
+      // 重新觸發地圖圖釘的跳動與放大動畫
+      function triggerPinBounce(pin) {
+        if (!pin) return;
+        pin.classList.remove("is-bouncing");
+        // 強制重繪，讓連續移入或點擊同一張卡片時可再次跳動
+        void pin.getBoundingClientRect();
+        pin.classList.add("is-bouncing");
+      }
+
+      // 同步高亮左側地圖圖釘與右側行程卡片
+      function highlightStop(stopId, { bounce = true, lock = false } = {}) {
+        const targetCard = getCardByStop(stopId);
+        const targetPin = getPinByStop(stopId);
+        if (!targetCard || !targetPin) return;
+
+        if (lock) {
+          selectedStopId = stopId;
+        }
+
+        // 更新右側卡片狀態
+        stopCards.forEach((card) => {
+          const isCurrent = card.dataset.stop === stopId;
+          const isLocked = card.dataset.stop === selectedStopId;
+          card.classList.toggle("is-active", isCurrent);
+          card.classList.toggle("is-selected", isLocked);
+          const hintEl = card.querySelector(".zhuqi-pin-hint");
+          if (hintEl) {
+            hintEl.textContent = isLocked ? "地圖同步中" : "點擊鎖定地圖";
+          }
+        });
+
+        // 更新左側地圖圖釘狀態，並將目標圖釘移至 SVG 最上層避免被遮擋
+        mapPins.forEach((pin) => {
+          const isCurrent = pin.dataset.stop === stopId;
+          pin.classList.toggle("is-active", isCurrent);
+          if (!isCurrent) {
+            pin.classList.remove("is-bouncing");
+          }
+        });
+
+        if (mapPinsLayer && targetPin.parentNode === mapPinsLayer && mapPinsLayer.lastElementChild !== targetPin) {
+          mapPinsLayer.appendChild(targetPin);
+        }
+
+        if (bounce) {
+          triggerPinBounce(targetPin);
+        }
+
+        updateFocusPanel(targetCard);
+      }
+
+      // 右側行程卡片事件：mouseenter 與 click 同步放大並跳動左側圖釘
+      stopCards.forEach((card) => {
+        const stopId = card.dataset.stop;
+
+        card.addEventListener("mouseenter", () => {
+          highlightStop(stopId, { bounce: true, lock: false });
+        });
+
+        card.addEventListener("focus", () => {
+          highlightStop(stopId, { bounce: true, lock: false });
+        });
+
+        card.addEventListener("click", (event) => {
+          // 若點擊的是外部導航連結，仍同步標記但不阻擋開啟分頁
+          highlightStop(stopId, { bounce: true, lock: true });
+          if (event.target.closest("a")) return;
+        });
+
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            if (event.target.closest("a")) return;
+            event.preventDefault();
+            highlightStop(stopId, { bounce: true, lock: true });
+          }
+        });
+      });
+
+      // 滑鼠離開整個卡片清單後，回到使用者最後鎖定的景點
+      stopsList.addEventListener("mouseleave", () => {
+        highlightStop(selectedStopId, { bounce: false, lock: false });
+      });
+
+      // 雙向互動：移入或點擊左側插畫地圖上的圖釘，也可同步高亮並捲動至右側卡片
+      mapPins.forEach((pin) => {
+        const stopId = pin.dataset.stop;
+
+        pin.addEventListener("mouseenter", () => {
+          highlightStop(stopId, { bounce: true, lock: false });
+        });
+
+        pin.addEventListener("click", () => {
+          highlightStop(stopId, { bounce: true, lock: true });
+          const targetCard = getCardByStop(stopId);
+          if (targetCard) {
+            targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
+
+        pin.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            highlightStop(stopId, { bounce: true, lock: true });
+            const targetCard = getCardByStop(stopId);
+            if (targetCard) {
+              targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }
+        });
+      });
+
+      // 滑鼠離開整個插畫地圖後，回到使用者最後鎖定的景點
+      const svgMapEl = document.querySelector(".zhuqi-svg-map");
+      if (svgMapEl) {
+        svgMapEl.addEventListener("mouseleave", () => {
+          highlightStop(selectedStopId, { bounce: false, lock: false });
+        });
+      }
+
+      // 切換「插畫路線」與「實景地圖」分頁
+      function switchMapMode(mode) {
+        currentMapMode = mode;
+        const isIllustrated = mode === "illustrated";
+
+        tabIllustrated.classList.toggle("is-active", isIllustrated);
+        tabIllustrated.setAttribute("aria-selected", isIllustrated ? "true" : "false");
+        tabGoogleMap.classList.toggle("is-active", !isIllustrated);
+        tabGoogleMap.setAttribute("aria-selected", !isIllustrated ? "true" : "false");
+
+        illustratedMapPanel.hidden = !isIllustrated;
+        googleMapPanel.hidden = isIllustrated;
+
+        if (!isIllustrated) {
+          const activeCard = getCardByStop(selectedStopId);
+          if (activeCard) {
+            updateGoogleMap(activeCard.dataset.mapQuery || activeCard.dataset.title);
+          }
+        }
+      }
+
+      tabIllustrated.addEventListener("click", () => switchMapMode("illustrated"));
+      tabGoogleMap.addEventListener("click", () => switchMapMode("google"));
+
+      // 初始化預設聚焦第 1 站（奮起湖車庫）
+      highlightStop(selectedStopId, { bounce: false, lock: true });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head> 
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>竹崎半日遊 - 首頁</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="brand"><img src="../images/logo-icon.png" alt="竹崎GO Logo" class="brand-logo">竹崎GO</a>
+    <div>
+      <a href="index.html">首頁</a>
+      <a href="zhuqi.html">竹崎市區</a>
+      <a href="fenqihu.html">奮起湖</a>
+      <a href="recommend.html">推薦行程</a>
+      <a href="railway.html">時光林鐵</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>竹崎鄉</h1>
+    <p>走進嘉義竹崎的鐵道與林間秘境，感受鐵路歷史和綠林美景</p>
+  </header>
+
+  <!-- 1. 選擇半日遊路線：兩張完全等寬等高的卡片 -->
+  <main id="routes" class="home-bg-section home-bg-section--routes">
+    <div class="section-container">
+      <div class="section-head">
+        <h2 class="section-title">探索竹崎鄉 - 平地或者山林</h2>
+        <p class="section-sub">依你的旅遊節奏挑選平地小鎮或山城路線</p>
+      </div>
+
+      <div class="routes-equal-grid">
+        <a href="zhuqi.html" class="route-equal-card">
+          <img src="../images/photo - 6.jpeg" alt="竹崎市區封面照" class="route-equal-bg">
+          <div class="route-equal-body">
+            <h3>竹崎市區</h3>
+            <p>親水公園天空走廊、竹崎車站與在地老街美食巡禮</p>
+            <span class="route-overlay-btn">前往竹崎市區路線 →</span>
+          </div>
+        </a>
+
+        <a href="fenqihu.html" class="route-equal-card">
+          <img src="../images/photo - 33.jpeg" alt="奮起湖封面照" class="route-equal-bg">
+          <div class="route-equal-body">
+            <h3>奮起湖</h3>
+            <p>懷舊老街便當、百年肖楠母樹林與阿里山林鐵風情</p>
+            <span class="route-overlay-btn">前往奮起湖路線 →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- 2. 推薦行程：左側精選主卡 + 右側三張橫向導覽卡 -->
+  <section id="recommend" class="home-bg-section home-bg-section--recommend">
+    <div class="section-container">
+      <div class="section-head">
+        <h2 class="section-title">推薦行程</h2>
+      </div>
+
+      <div class="recommend-bento-grid">
+        <!-- 左側：精選推薦主卡 -->
+        <a href="recommend.html" class="recommend-main-card">
+          <div class="recommend-main-photo">
+            <img src="../images/photo - 14.jpeg" alt="竹崎推薦行程封面照">
+          </div>
+          <div class="recommend-main-body">
+            <span class="recommend-pill recommend-pill--warm">經典一日遊 · 精華推薦</span>
+            <h3>不知道怎麼安排？看看我們的推薦行程</h3>
+            <span class="recommend-main-btn">查看完整推薦行程 <span class="recommend-arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <!-- 右側：三張橫向導覽卡片 -->
+        <div class="recommend-side-stack">
+          <a href="planner.html" class="recommend-side-card">
+            <div class="recommend-side-text">
+              <span class="recommend-pill recommend-pill--green">工具</span>
+              <h3>路線規劃</h3>
+              <p class="recommend-side-action">自選景點與預算試算 <span class="recommend-arrow" aria-hidden="true">→</span></p>
+            </div>
+            <!--帶有導航路線與兩個地標（起點和終點）的迷你地圖圖示-->
+            <div class="recommend-side-media recommend-side-media--map" aria-hidden="true">
+              <svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <rect width="120" height="120" fill="#f3f4ef"/>
+                <polygon points="18,-2 62,-2 75,26 32,44" fill="#dfecdd"/>
+                <polygon points="60,55 90,41 104,67 74,82" fill="#e2efe0"/>
+                <path d="M56 126 Q72 86 126 64" fill="none" stroke="#b9d8e5" stroke-width="11" stroke-linecap="round"/>
+                <path d="M10 -4 L64 126" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round"/>
+                <path d="M58 -4 L106 126" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M-4 54 L126 -2" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+                <path d="M-4 90 L126 34" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+                <path d="M40 124 L126 84" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+                <circle cx="24" cy="96" r="5" fill="#d3d4cd"/>
+                <circle cx="96" cy="40" r="5" fill="#d3d4cd"/>
+                <path d="M24 96 L43 86 L62 92 L77 84 L62 55 L96 40" fill="none" stroke="#42614d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M24 96 C24 96 13 83 13 75 A11 11 0 1 1 35 75 C35 83 24 96 24 96 Z" fill="#df762a"/>
+                <circle cx="24" cy="75" r="4" fill="#ffffff"/>
+                <path d="M96 40 C96 40 85 27 85 19 A11 11 0 1 1 107 19 C107 27 96 40 96 40 Z" fill="#3a6149"/>
+                <circle cx="96" cy="19" r="4" fill="#ffffff"/>
+              </svg>
+            </div>
+          </a>
+
+          <a href="schedule.html" class="recommend-side-card">
+            <div class="recommend-side-text">
+              <span class="recommend-pill recommend-pill--warm">交通</span>
+              <h3>火車和公車班表</h3>
+              <p class="recommend-side-action">林鐵時刻與公車路線 <span class="recommend-arrow" aria-hidden="true">→</span></p>
+            </div>
+            <div class="recommend-side-media recommend-side-media--transit" aria-hidden="true">
+              <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <path d="M36 80 L25 95" stroke="#183d25" stroke-width="6" stroke-linecap="round"/>
+                <path d="M30 89 H59" stroke="#183d25" stroke-width="4.5" stroke-linecap="round"/>
+                <rect x="22" y="23" width="50" height="58" rx="13" fill="#183d25"/>
+                <rect x="38" y="29" width="18" height="3.8" rx="1.9" fill="#ffffff"/>
+                <rect x="28" y="38" width="17" height="17" rx="3.5" fill="#ffffff"/>
+                <rect x="49" y="38" width="17" height="17" rx="3.5" fill="#ffffff"/>
+                <circle cx="33" cy="67" r="4" fill="#ffffff"/>
+                <circle cx="61" cy="67" r="4" fill="#ffffff"/>
+                <circle cx="79" cy="79" r="22.5" fill="#fdfdf9"/>
+                <circle cx="79" cy="79" r="17.5" fill="#ffffff" stroke="#cb6d2c" stroke-width="4.5"/>
+                <path d="M79 69 V79 L85.5 84" fill="none" stroke="#cb6d2c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </a>
+
+          <button type="button" class="recommend-side-card recommend-side-card--video" id="openVideoBtn" aria-haspopup="dialog" aria-controls="videoModal">
+            <div class="recommend-side-text">
+              <span class="recommend-pill recommend-pill--green">影音</span>
+              <h3>遊玩紀錄片</h3>
+              <p class="recommend-side-action">達人行程與精彩影片紀錄 <span class="recommend-arrow" aria-hidden="true">→</span></p>
+            </div>
+            <div class="recommend-side-media recommend-side-media--video" aria-hidden="true">
+              <video
+                class="recommend-video-cover"
+                src="../video/12月13日.mp4#t=0.001"
+                preload="metadata"
+                muted
+                playsinline
+                disablepictureinpicture
+                tabindex="-1"
+              ></video>
+              <span class="recommend-play-btn">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M9.5 6.8 C9.5 6 10.4 5.5 11.1 5.9 L18.4 10.6 C19.1 11 19.1 12 18.4 12.4 L11.1 17.1 C10.4 17.5 9.5 17 9.5 16.2 Z" fill="#1d3d27"/>
+                </svg>
+              </span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 時光林鐵：雙欄今昔對照 + 底部鐵道橫幅 -->
+  <section id="railway" class="home-bg-section home-bg-section--railway">
+    <div class="section-container">
+      <div class="section-head">
+        <h2 class="section-title">時光林鐵</h2>
+      </div>
+
+      <div class="railway-panel">
+        <div class="railway-lead">
+          <h3>循著阿里山林鐵軌跡，竹崎與奮起湖的山城歲月</h3>
+        </div>
+
+        <a href="railway.html" class="railway-banner-link">
+          <img src="../images/photo - 28.jpeg" alt="時光林鐵封面照">
+          <div class="railway-banner-content">
+            <strong>走進竹崎車站與奮起湖車庫的百年鐵道故事</strong>
+            <span class="railway-banner-btn">探索時光林鐵故事 →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 遊玩紀錄片彈出式播放器（點擊直接於本頁播放，不跳轉頁面） -->
+  <div class="video-modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle" hidden>
+    <div class="video-modal-backdrop" data-close-video></div>
+    <div class="video-modal-dialog">
+      <div class="video-modal-header">
+        <div class="video-modal-heading">
+          <span class="recommend-pill recommend-pill--green">影音</span>
+          <h3 id="videoModalTitle">遊玩紀錄片</h3>
+        </div>
+        <button type="button" class="video-modal-close" id="closeVideoBtn" aria-label="關閉影片">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="video-modal-player">
+        <video id="docVideoPlayer" controls playsinline preload="metadata">
+          <source src="../video/12月13日.mp4" type="video/mp4">
+          您的瀏覽器不支援影片播放功能。
+        </video>
+      </div>
+    </div>
+  </div>
+
+  <footer id="contact" class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-grid">
+        <div class="site-footer-brand">
+          <a href="index.html" class="site-footer-logo">
+            <img src="../images/logo-icon.png" alt="竹崎GO Logo" class="brand-logo">
+            <span>竹崎GO</span>
+          </a>
+          <p class="site-footer-desc">
+            由竹崎GO小組製作，帶你走進嘉義竹崎的鐵道歷史、在地美食與山林秘境。
+          </p>
+        </div>
+
+        <div class="site-footer-col">
+          <h2 class="site-footer-heading">網站導覽</h2>
+          <ul class="site-footer-nav">
+            <li><a href="index.html">首頁</a></li>
+            <li><a href="zhuqi.html">竹崎市區</a></li>
+            <li><a href="fenqihu.html">奮起湖</a></li>
+            <li><a href="recommend.html">推薦行程</a></li>
+            <li><a href="railway.html">時光林鐵</a></li>
+          </ul>
+        </div>
+
+        <div class="site-footer-col site-footer-contact">
+          <h2 class="site-footer-heading">聯絡我們</h2>
+          <p class="site-footer-team">竹崎GO小組</p>
+          <a href="mailto:zhuqigo.team@example.com" class="site-footer-mail">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+              <path d="M4 7 L12 13 L20 7"></path>
+            </svg>
+            <span>zhuqigo.team@example.com</span>
+          </a>
+          <p class="site-footer-note">若有任何網站建議或合作交流，歡迎透過電子信箱聯繫我們。</p>
+        </div>
+      </div>
+
+      <div class="site-footer-bottom">
+        <p>© 2026 竹崎GO小組</p>
+        <a href="#" class="site-footer-top">回到頂部 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const openVideoBtn = document.getElementById("openVideoBtn");
+    const videoModal = document.getElementById("videoModal");
+    const closeVideoBtn = document.getElementById("closeVideoBtn");
+    const docVideoPlayer = document.getElementById("docVideoPlayer");
+    const videoCover = document.querySelector(".recommend-video-cover");
+    const closeTriggers = videoModal.querySelectorAll("[data-close-video]");
+    let closeTimer = null;
+
+    if (videoCover) {
+      videoCover.addEventListener("loadedmetadata", () => {
+        if (videoCover.currentTime === 0) {
+          videoCover.currentTime = 0.01;
+        }
+      }, { once: true });
+    }
+
+    function openVideoModal() {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      videoModal.hidden = false;
+      requestAnimationFrame(() => {
+        videoModal.classList.add("is-open");
+      });
+      document.body.style.overflow = "hidden";
+      docVideoPlayer.play().catch(() => {});
+      closeVideoBtn.focus();
+    }
+
+    function closeVideoModal() {
+      if (videoModal.hidden) return;
+      docVideoPlayer.pause();
+      videoModal.classList.remove("is-open");
+      document.body.style.overflow = "";
+      closeTimer = window.setTimeout(() => {
+        if (!videoModal.classList.contains("is-open")) {
+          videoModal.hidden = true;
+        }
+        closeTimer = null;
+      }, 220);
+      openVideoBtn.focus();
+    }
+
+    openVideoBtn.addEventListener("click", openVideoModal);
+    closeVideoBtn.addEventListener("click", closeVideoModal);
+    closeTriggers.forEach((el) => el.addEventListener("click", closeVideoModal));
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !videoModal.hidden) {
+        closeVideoModal();
+      }
+    });
+  </script>
+</body>
+</html>

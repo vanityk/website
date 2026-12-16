@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>時光林鐵 - 竹崎半日遊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="railway-page era-past">
+  <nav class="navbar">
+    <a href="index.html" class="brand"><img src="../images/logo-icon.png" alt="竹崎GO Logo" class="brand-logo">竹崎GO</a>
+    <div>
+      <a href="index.html">首頁</a>
+      <a href="zhuqi.html">竹崎市區</a>
+      <a href="fenqihu.html">奮起湖</a>
+      <a href="recommend.html">推薦行程</a>
+      <a href="railway.html">時光林鐵</a>
+    </div>
+  </nav>
+
+  <!-- 頂部主圖橫幅（會隨「以前／現代」切換氛圍與標題） -->
+  <header class="page-banner page-banner--railway">
+    <h1 id="railwayBannerTitle">時光林鐵・以前</h1>
+    <p id="railwayBannerSubtitle">走進百年前蒸氣鳴笛與林業運材的懷舊鐵道歲月</p>
+  </header>
+
+  <main class="section-container">
+    <!-- 以前 / 現代 互動時間軸切換器 -->
+    <section class="era-timeline-section" aria-label="時代切換時間軸">
+      <div class="era-timeline" id="eraTimeline" role="tablist" aria-label="選擇時代">
+        <div class="era-timeline-track" aria-hidden="true">
+          <div class="era-timeline-progress"></div>
+        </div>
+
+        <button
+          type="button"
+          class="era-node is-active"
+          data-era="past"
+          role="tab"
+          aria-selected="true"
+          aria-controls="eraPastPanel"
+        >
+          <span class="era-node-dot" aria-hidden="true"></span>
+          <span class="era-node-label">以前</span>
+          <span class="era-node-sub">昔日林鐵記憶</span>
+        </button>
+
+        <button
+          type="button"
+          class="era-node"
+          data-era="modern"
+          role="tab"
+          aria-selected="false"
+          aria-controls="eraModernPanel"
+        >
+          <span class="era-node-dot" aria-hidden="true"></span>
+          <span class="era-node-label">現代</span>
+          <span class="era-node-sub">今日林鐵風貌</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 「以前」頁面內容（仿雜誌／旅遊專欄單欄圖文排版，之後可直接替換文字與照片） ==================== -->
+    <section id="eraPastPanel" class="era-panel is-active" role="tabpanel" aria-label="以前的時光林鐵">
+      <article class="era-article">
+        <div class="railway-era-card era-intro-card">
+          <h4>以前的林鐵歲月</h4>
+          <p>承載林業運輸與山城補給往來，蒸汽火車停靠與木造站房構築出早期鐵道聚落記憶。</p>
+        </div>
+
+        <figure class="era-article-photo era-article-photo--map">
+          <img src="../images/photo - 37.jpg" alt="昔日阿里山林鐵路線圖">
+          <figcaption class="era-photo-caption">
+            <span class="era-photo-desc">昔日阿里山林鐵路線</span>
+            <span class="era-photo-credit">圖片來源：阿里山林業鐵路及文化資產管理處</span>
+          </figcaption>
+        </figure>
+
+        <h2 class="era-article-heading">詳細內容</h2>
+
+        <p>
+          阿里山林業鐵路興建於日治時期，最初肩負著將阿里山珍貴紅檜與扁柏運下山的重任。1912 年全線通車後，位於海拔約 127 公尺的竹崎車站成為平地段與登山段的重要轉折點，列車在此由平地型蒸汽機車更換為馬力更強的直立式汽缸登山機車，緩緩鳴笛啟程，正式展開蜿蜒爬升的山林之旅。
+        </p>
+
+        <!-- 單張滿寬大圖 -->
+        <figure class="era-article-photo">
+          <img src="../images/photo-old-1.jpg" alt="昔日竹崎車站全景與阿里山林鐵軌道">
+          <figcaption class="era-photo-caption">
+            <span class="era-photo-desc">昔日竹崎車站全景與多股軌道調度場，列車停靠於山腳站區準備銜接登山路段。</span>
+            <span class="era-photo-credit">圖片來源：臺灣國定古蹟編纂研究小組（National Historic Monuments of Taiwan）</span>
+          </figcaption>
+        </figure>
+
+        <p>
+          沿著鐵道一路盤山而上，來到海拔約 1,403 公尺的奮起湖車站。由於早期蒸汽火車爬坡耗水耗煤，列車行駛至此必須停靠加水、添煤並檢修調度，使奮起湖成為林鐵沿線規模最大的中繼站。一旁的木造車庫更是當年停放與保養蒸汽火車頭的核心基地，空氣中總瀰漫著煤煙、木頭與山霧交織的獨特氣息。
+        </p>
+
+        <!-- 連續兩張滿寬大圖 -->
+        <figure class="era-article-photo">
+          <img src="../images/photo-old-3.jpg" alt="昔日 21 號蒸汽火車行經阿里山巨木旁">
+          <figcaption class="era-photo-caption">
+            <span class="era-photo-desc">昔日編號 21 號蒸汽火車頭冒著白煙，緩緩駛過高聳的阿里山巨木與軌道旁。</span>
+            <span class="era-photo-credit">圖片來源：臺灣國定古蹟編纂研究小組（National Historic Monuments of Taiwan）</span>
+          </figcaption>
+        </figure>
+        <figure class="era-article-photo">
+          <img src="../images/photo-old-2.jpg" alt="昔日冒著蒸氣煙霧的林鐵車庫與運材原木列車">
+          <figcaption class="era-photo-caption">
+            <span class="era-photo-desc">早期林鐵木造車庫煙囪白煙裊裊，前方鐵道上滿載著準備運下山的大型原木。</span>
+            <span class="era-photo-credit">圖片來源：臺灣國定古蹟編纂研究小組（National Historic Monuments of Taiwan）</span>
+          </figcaption>
+        </figure>
+
+        <p>
+          也因為火車會在奮起湖停留較長時間，鄰近車站的石階街巷逐漸聚集旅人與林業工作人員，帶動了山城聚落的繁榮。當地店家順勢推出熱騰騰的鐵路便當與點心，讓奔波於山林之間的乘客填飽肚子，也為竹崎與奮起湖留下深厚而溫暖的百年鐵道記憶。
+        </p>
+
+        <figure class="era-article-photo">
+          <img src="../images/photo-old-6.jpg" alt="昔日依山而建的懷舊木造山城聚落">
+          <figcaption class="era-photo-caption">
+            <span class="era-photo-desc">昔日奮起湖舊照：依山勢而建的懷舊木造民宅與石階聚落，見證昔日因林業與鐵道聚集而成的山城聚落。</span>
+            <span class="era-photo-credit">圖片來源：Roger W.(https://www.flickr.com/photos/rogermfw/)
+
+</span>
+          </figcaption>
+        </figure>
+      </article>
+    </section>
+
+    <!-- ==================== 「現代」頁面內容（仿雜誌／旅遊專欄單欄圖文排版，之後可直接替換文字與照片） ==================== -->
+    <section id="eraModernPanel" class="era-panel" role="tabpanel" aria-label="現代的時光林鐵">
+      <article class="era-article">
+        <div class="railway-era-card era-intro-card">
+          <h4>現代的山城鐵道</h4>
+          <p>轉型為觀光與文化體驗路線，讓旅人放慢腳步走讀車站、車庫與周邊山林景緻。</p>
+        </div>
+
+        <h2 class="era-article-heading">詳細內容</h2>
+
+        <p>
+          隨著伐木時代落幕，昔日載運巨木的阿里山林業鐵路華麗轉身，成為結合自然生態與百年工藝的觀光登山鐵道。走進今日的竹崎，經過細心修復的竹崎車站以標誌性的蒂芬妮藍日式木造站房與黑瓦屋頂重新亮相，站前廣場寬敞明亮，總吸引旅人在階梯前合影留念，成為探訪山城鐵道最具代表性的起點。
+        </p>
+
+        <!-- 單張滿寬大圖 -->
+        <figure class="era-article-photo">
+          <img src="../images/photo - 34.jpeg" alt="蒂芬妮藍日式木造竹崎車站外觀與站前廣場">
+          <figcaption class="era-photo-caption">
+            <span class="era-photo-desc">保留完整的蒂芬妮藍日式木造竹崎車站，站前廣場寬敞明亮，後方月台仍可見紅色林鐵列車停靠。</span>
+            <span class="era-photo-credit">圖片來源：阿里山林業鐵路及文化資產管理處(https://afrch.forest.gov.tw/0000084)</span>
+          </figcaption>
+        </figure>
+
+        <p>
+          走出車站步入竹崎市區，熱鬧的街道與傳統早市仍保有純樸厚實的日常人情味，林立的老字號商行與攤販交織出充滿生命力的小鎮風景。繼續沿著鐵道一路蜿蜒上山來到奮起湖車站，兩列鮮紅色阿里山林鐵列車在青山藍天下並排停靠月台，旅人紛紛下車漫步拍照，為百年山城站場注入嶄新的觀光活力。
+        </p>
+
+        <!-- 連續兩張滿寬大圖 -->
+        <figure class="era-article-photo">
+          <img src="../images/photo - 36.jpg" alt="白天熱鬧的竹崎市區街景與傳統早市">
+          <figcaption class="era-photo-caption">
+            <span class="era-photo-desc">白天熱鬧非凡的竹崎市區街景，沿街老店招牌與早市攤販交織出純樸親切的小鎮日常。</span>
+            <span class="era-photo-credit">圖片來源：微笑台灣 - 用深度旅遊體驗鄉鎮魅力</span>
+          </figcaption>
+        </figure>
+        <figure class="era-article-photo">
+          <img src="../images/photo - 35.jpg" alt="奮起湖車站月台停靠的兩列紅色阿里山林鐵列車">
+          <figcaption class="era-photo-caption">
+            <span class="era-photo-desc">現奮起湖車站：停靠在奮起湖車站月台的兩列紅色阿里山林業鐵路列車。</span>
+            <span class="era-photo-credit">圖片來源：阿里山林業鐵路及文化資產管理處</span>
+          </figcaption>
+        </figure>
+
+        <p>
+          離開月台轉進依山而建的奮起湖老街，狹長巷弄裡掛起溫暖紅燈籠，古色古香的木造店面販售著鐵路便當、手工點心與在地伴手禮。從百年前的運材動脈到今日深受旅人喜愛的觀光小鎮，阿里山林鐵串聯起竹崎與奮起湖的今昔風景，讓每一位來訪者在悠閒步調中細細品味山城魅力。
+        </p>
+
+        <figure class="era-article-photo">
+          <img src="../images/photo - 16.jpeg" alt="掛著紅燈籠、遊客漫步其中的奮起湖老街巷弄">
+          <figcaption class="era-photo-caption">
+            <span class="era-photo-desc">現奮起湖老街：懷舊木屋店鋪與川流不息的旅人交織出熱鬧迷人的山城小莊。</span>
+            <span class="era-photo-credit">圖片來源：實地拍攝</span>
+          </figcaption>
+        </figure>
+      </article>
+    </section>
+
+    <div class="era-back-wrap">
+      <a href="index.html" class="btn-back">← 返回首頁</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>竹崎GO小組</p>
+  </footer>
+
+  <script>
+    const eraConfig = {
+      past: {
+        title: "時光林鐵・以前",
+        subtitle: "走進百年前蒸氣鳴笛與林業運材的懷舊鐵道歲月"
+      },
+      modern: {
+        title: "時光林鐵・現代",
+        subtitle: "感受今日穿梭雲霧與山林之間的阿里山觀光鐵道風采"
+      }
+    };
+
+    const bodyEl = document.body;
+    const timelineEl = document.getElementById("eraTimeline");
+    const bannerTitle = document.getElementById("railwayBannerTitle");
+    const bannerSubtitle = document.getElementById("railwayBannerSubtitle");
+    const eraNodes = document.querySelectorAll(".era-node");
+    const pastPanel = document.getElementById("eraPastPanel");
+    const modernPanel = document.getElementById("eraModernPanel");
+
+    function switchEra(era) {
+      const isModern = era === "modern";
+
+      // 切換整頁視覺主題（以前：復古暖棕／現代：清新林綠）
+      bodyEl.classList.toggle("era-past", !isModern);
+      bodyEl.classList.toggle("era-modern", isModern);
+      timelineEl.classList.toggle("is-modern", isModern);
+
+      // 更新橫幅文字
+      bannerTitle.textContent = eraConfig[era].title;
+      bannerSubtitle.textContent = eraConfig[era].subtitle;
+
+      // 更新時間軸節點狀態
+      eraNodes.forEach((node) => {
+        const active = node.dataset.era === era;
+        node.classList.toggle("is-active", active);
+        node.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      // 切換顯示對應時代內容
+      pastPanel.classList.toggle("is-active", !isModern);
+      modernPanel.classList.toggle("is-active", isModern);
+    }
+
+    eraNodes.forEach((node) => {
+      node.addEventListener("click", () => {
+        switchEra(node.dataset.era);
+      });
+    });
+  </script>
+</body>
+</html>
+

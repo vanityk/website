@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>推薦行程 - 竹崎半日遊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="brand"><img src="../images/logo-icon.png" alt="竹崎GO Logo" class="brand-logo">竹崎GO</a>
+    <div>
+      <a href="index.html">首頁</a>
+      <a href="zhuqi.html">竹崎市區</a>
+      <a href="fenqihu.html">奮起湖</a>
+      <a href="recommend.html">推薦行程</a>
+      <a href="railway.html">時光林鐵</a>
+    </div>
+  </nav>
+
+  <!-- 頂部主圖橫幅（背景照片可於 style.css 的 .page-banner--recommend 修改路徑） -->
+  <header class="page-banner page-banner--recommend">
+    <h1>精選推薦行程</h1>
+    <p>跟著我們規劃好的順遊動線，輕鬆暢玩竹崎市區與奮起湖山城</p>
+  </header>
+
+  <!-- 推薦景點和美食（每個 article 為單一地點卡片，data-category 可設為 spot 或 food） -->
+  <main class="section-container">
+    <h2 class="section-title">推薦景點和美食</h2>
+
+    <!-- 分類篩選按鈕 -->
+    <div class="place-filters" role="group" aria-label="地點分類篩選">
+      <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" class="filter-btn" data-filter="spot" aria-pressed="false">推薦景點</button>
+      <button type="button" class="filter-btn" data-filter="food" aria-pressed="false">推薦美食</button>
+    </div>
+
+    <p class="place-helper-hint">點選卡片即可加入行程清單；點擊卡片右上角箭頭可收合／展開詳細介紹</p>
+
+    <div class="place-grid">
+      <!-- 單一地點卡片 1：竹崎親水公園 -->
+      <article class="place-card is-collapsed" data-id="zhuqi-water-park" data-category="spot" data-lat="23.5243" data-lng="120.5473" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 31.jpg" alt="推薦景點範例照片 1">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--spot">推薦景點</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>竹崎親水公園</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">設有清涼安全的兒童戲水區，是全家夏季消暑玩水首選。於每年 5 月至 10 月的週末及國定假日 08:00 – 17:00 開放（一般平日不開放；如遇雨天、颱風或限水則暫停）。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中華路</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 2：竹崎老街豆花 -->
+      <article class="place-card is-collapsed" data-id="zhuqi-tofu-pudding" data-category="food" data-lat="23.5214" data-lng="120.5512" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 11.jpeg" alt="推薦美食範例照片 1">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--food">推薦美食</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>竹崎老街豆花</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">走訪竹崎老街千萬別錯過這碗豆花！入口即化的豆花配上清甜糖水，無論消暑或解饞都是逛街歇腳的最佳選擇。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉竹崎村中山路130號</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 3：奮起湖老街 -->
+      <article class="place-card is-collapsed" data-id="fenqihu-old-street" data-category="spot" data-lat="23.5050" data-lng="120.6952" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 21.jpeg" alt="推薦景點範例照片 2">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--spot">推薦景點</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>奮起湖老街</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">緊鄰奮起湖聚落的靜謐木棧道，高聳台灣肖楠成林，坡度平緩好走、充滿山間芬多精。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中和村奮起湖</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 4：奮起湖老街便當 -->
+      <article class="place-card is-collapsed" data-id="fenqihu-bento" data-category="food" data-lat="23.5051" data-lng="120.6953" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 32.jpg" alt="推薦美食範例照片 2">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--food">推薦美食</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>奮起湖老街便當</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">經典懷舊鐵路便當，是造訪奮起湖必嚐的招牌風味。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中和村178-1號</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 5：竹崎真武廟 -->
+      <article class="place-card is-collapsed" data-id="zhuqi-zhenwu-temple" data-category="spot" data-lat="23.5178" data-lng="120.5491" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 7.jpeg" alt="竹崎真武廟外觀">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--spot">推薦景點</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>竹崎真武廟</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">創建於清康熙年間的三百年古廟，主祀北極玄天上帝，屋脊剪黏雕刻華麗莊嚴，是竹崎在地香火鼎盛的重要信仰中心。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉和平村坑仔坪139號</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 6：花仙子步道 -->
+      <article class="place-card is-collapsed" data-id="flower-fairy-trail" data-category="spot" data-lat="23.5248" data-lng="120.5484" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 2.jpeg" alt="竹崎花仙子步道">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--spot">推薦景點</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>花仙子步道</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">全長約 400 公尺的白色無障礙木棧道，沿著樹林蜿蜒延伸並串聯野薑花與杜鵑花區，坡度平緩好走、老少咸宜。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中華路（竹崎親水公園內）</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 7：雅湖山莊 -->
+      <article class="place-card is-collapsed" data-id="yahu-bento" data-category="food" data-lat="23.5045" data-lng="120.6944" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 20.jpeg" alt="雅湖山莊鐵路便當">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--food">推薦美食</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>雅湖山莊・鐵路便當</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">奮起湖傳承多年的古早味鐵路便當老店，招牌滷雞腿與香酥排骨搭配滿滿高山龍鬚菜、高麗菜、筍干與紅豆枝，份量十足。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中和村奮起湖112-1號</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 8：奮起湖現烤甜甜圈 -->
+      <article class="place-card is-collapsed" data-id="fenqihu-donut" data-category="food" data-lat="23.5042" data-lng="120.6959" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 39.jpg" alt="奮起湖現烤甜甜圈" style="object-position: center 75%;">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--food">推薦美食</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>奮起湖現烤甜甜圈</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">奮起湖超人氣排隊點心，不同於傳統油炸做法，以特調麵糰現場烘烤出爐，外皮金黃酥脆、內裡鬆軟香甜並散發濃郁奶香，趁熱品嚐最對味。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中和村奮起湖50-2號</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 9：杉墨日禾餐廳 -->
+      <article class="place-card is-collapsed" data-id="shanmo-rihe" data-category="food" data-lat="23.5036" data-lng="120.6949" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 40.jpeg" alt="杉墨日禾餐廳">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--food">推薦美食</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>杉墨日禾餐廳</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">隱身奮起湖杉林木棧道旁的黑燒杉木屋空間，融合日式禪意與山林景致，提供手沖咖啡、阿里山茶、手工甜點與特色霜淇淋，適合漫步山城時悠閒歇腳。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中和村奮起湖49-2號</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 10：竹崎外省麵 -->
+      <article class="place-card is-collapsed" data-id="zhuqi-waisheng-noodles" data-category="food" data-lat="23.5221" data-lng="120.5483" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 41.jpeg" alt="竹崎外省麵" style="object-position: center 28%;">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--food">推薦美食</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>竹崎外省麵</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">鄰近竹崎親水公園的在地人氣麵店，以份量十足、平價實惠聞名，招牌麻醬麵、沙茶乾麵香氣濃郁，再切上一盤豐富入味的現切滷味更是經典必點。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中華路176號</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 11：竹崎廟口手工水晶餃 -->
+      <article class="place-card is-collapsed" data-id="zhuqi-crystal-dumpling" data-category="food" data-lat="23.5183" data-lng="120.5493" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 42.jpeg" alt="竹崎廟口手工水晶餃">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--food">推薦美食</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>竹崎廟口手工水晶餃</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">位於竹崎真武廟口旁的在地老字號小吃，堅持每日純手工現包現蒸，半透明外皮晶瑩Q彈，包入飽滿豬肉、脆筍丁與油蔥酥，鹹香夠味且極具嚼勁。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉和平村坑仔坪135號</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 12：阿里山森林鐵路鹿麻產車站 -->
+      <article class="place-card is-collapsed" data-id="lumachan-station" data-category="spot" data-lat="23.5042" data-lng="120.5315" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 43.jpeg" alt="阿里山森林鐵路鹿麻產車站" style="object-position: center 25%;">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--spot">推薦景點</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>阿里山森林鐵路鹿麻產車站</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">阿里山林業鐵路平地段的懷舊車站，全檜木大阪式木造站體散發濃郁日式風情，周邊環繞寧靜田園與菸業歷史文化，是旅人與鐵道迷散步拍照的秘境。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉鹿滿村下溪心61-3號</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 13：觀音瀑布 -->
+      <article class="place-card is-collapsed" data-id="guanyin-waterfall" data-category="spot" data-lat="23.5075" data-lng="120.6191" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 51.jpeg" alt="觀音瀑布">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--spot">推薦景點</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>觀音瀑布</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">昔日嘉義八景之一，沿著溪谷步道前行即可近距離欣賞飛瀑傾瀉而下，感受清涼水霧與滿滿負離子，是夏日避暑與森呼吸的絕佳秘境。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉文峯村</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 14：竹崎廟口鴨肉羹 -->
+      <article class="place-card is-collapsed" data-id="zhuqi-duck-soup" data-category="food" data-lat="23.5181" data-lng="120.5491" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 48.jpg" alt="竹崎廟口鴨肉羹">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--food">推薦美食</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>竹崎廟口鴨肉羹</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">緊鄰真武廟的古早味小吃，大火快炒的鮮嫩鴨肉帶著迷人鑊氣，融入清甜滑順的筍絲羹湯中，撒點辣椒粉提味更是讓人回味無窮。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉和平村坑仔坪141號</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 15：晉揚欣・金用心茶食所&咖啡莊園 -->
+      <article class="place-card is-collapsed" data-id="jinyangxin-coffee" data-category="food" data-lat="23.5172" data-lng="120.5939" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 50.jpg" alt="晉揚欣・金用心茶食所&咖啡">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--food">推薦美食</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>晉揚欣・金用心茶食所&咖啡莊園</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">座落於文峰遊客中心內的茶咖空間，結合嘉義精品咖啡、阿里山高山茶與特色茶點，非常適合安排在前往觀音瀑布前後悠閒小憩。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉文峯村22號1樓</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 16：行千吊橋 -->
+      <article class="place-card is-collapsed" data-id="xingqian-bridge" data-category="spot" data-lat="23.5256" data-lng="120.5472" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 52.jpg" alt="行千吊橋" style="object-position: center 40%;">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--spot">推薦景點</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>行千吊橋</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">位於竹崎親水公園內的景觀吊橋，原名千禧橋，經何明德行善團整修後更名啟用。全長約 125 公尺並橫跨牛稠溪，漫步橋上可盡覽青山綠水與公園景致。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中華路（竹崎親水公園內）</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 17：百年肖楠林 -->
+      <article class="place-card is-collapsed" data-id="century-incense-cedar" data-category="spot" data-lat="23.5041" data-lng="120.6956" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 46.jpg" alt="百年肖楠林">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--spot">推薦景點</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>百年肖楠林</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">栽植於西元 1911 年的珍貴台灣肖楠母樹林，數十株百年巨木筆直參天。漫步平緩的高架木棧道，能近距離欣賞青苔林景與滿滿山間芬多精，清幽宜人。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中和村奮起湖117-1號旁</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 單一地點卡片 18：杉林棧道 -->
+      <article class="place-card is-collapsed" data-id="cedar-forest-trail" data-category="spot" data-lat="23.5034" data-lng="120.6939" tabindex="0">
+        <span class="place-selected-badge" aria-hidden="true">✓ 已選取</span>
+        <img src="../images/photo - 49.jpg" alt="杉林棧道">
+        <div class="place-card-body">
+          <div class="place-card-head">
+            <span class="place-tag place-tag--spot">推薦景點</span>
+            <button type="button" class="place-toggle-btn" aria-expanded="false" aria-label="展開詳細介紹" title="收合／展開詳細介紹">
+              <svg class="place-toggle-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path d="M5.5 7.5 L10 12 L14.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <h3>杉林棧道</h3>
+          <div class="place-desc-wrap">
+            <div class="place-desc-inner">
+              <p class="place-desc">緊鄰奮起湖福德宮的親子級森林木棧道，沿途筆直高聳的柳杉與台灣杉遮天蔽日，串聯木橋、小溪與林間涼亭，漫步其中盡享沁涼微風與滿滿負離子。</p>
+              <p class="place-meta">地點：嘉義縣竹崎鄉中和村奮起湖（福德宮旁）</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="recommend-bottom-actions">
+      <a href="index.html" class="btn-back">← 返回首頁</a>
+      <button type="button" class="btn-go-planner" id="goPlannerBtn">
+        前往規劃路線 (<span id="selectedCount">0</span>) →
+      </button>
+    </div>
+  </main>
+
+  <div class="planner-toast" id="plannerToast" role="status" aria-live="polite" hidden></div>
+
+  <footer>
+    <p>竹崎GO小組</p>
+  </footer>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "zhuqi_go_selected_places";
+      const filterButtons = document.querySelectorAll(".filter-btn");
+      const placeCards = Array.from(document.querySelectorAll(".place-card"));
+      const selectedCountEl = document.getElementById("selectedCount");
+      const goPlannerBtn = document.getElementById("goPlannerBtn");
+      const plannerToast = document.getElementById("plannerToast");
+      let toastTimer = null;
+
+      // 既有分類篩選功能
+      filterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const selected = button.dataset.filter;
+
+          filterButtons.forEach((btn) => {
+            const active = btn === button;
+            btn.classList.toggle("is-active", active);
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+
+          placeCards.forEach((card) => {
+            const match = selected === "all" || card.dataset.category === selected;
+            card.classList.toggle("is-hidden", !match);
+          });
+        });
+      });
+
+      function extractPlaceData(card) {
+        const category = card.dataset.category || "spot";
+        const tagEl = card.querySelector(".place-tag");
+        const imgEl = card.querySelector("img");
+        const titleEl = card.querySelector("h3");
+        const descEl = card.querySelector(".place-desc");
+        const metaEl = card.querySelector(".place-meta");
+
+        return {
+          id: card.dataset.id,
+          name: titleEl ? titleEl.textContent.trim() : "",
+          category,
+          categoryLabel: tagEl ? tagEl.textContent.trim() : (category === "food" ? "推薦美食" : "推薦景點"),
+          image: imgEl ? (imgEl.getAttribute("src") || "") : "",
+          desc: descEl ? descEl.textContent.trim() : "",
+          address: metaEl ? metaEl.textContent.replace(/^地點：/, "").trim() : "",
+          lat: Number(card.dataset.lat),
+          lng: Number(card.dataset.lng)
+        };
+      }
+
+      const cardDataMap = new Map();
+      placeCards.forEach((card) => {
+        if (card.dataset.id) {
+          cardDataMap.set(card.dataset.id, extractPlaceData(card));
+        }
+      });
+
+      function loadSelectedPlaces() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter((item) => item && typeof item.id === "string" && item.id.trim() !== "")
+            .map((item) => {
+              const domData = cardDataMap.get(item.id);
+              return domData ? { ...domData } : item;
+            });
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveSelectedPlaces(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          // 忽略儲存空間受限或隱私模式錯誤
+        }
+      }
+
+      let selectedPlaces = loadSelectedPlaces();
+      // 若有從 DOM 補齊欄位，回寫一次維持資料結構完整
+      if (selectedPlaces.length > 0) {
+        saveSelectedPlaces(selectedPlaces);
+      }
+
+      function syncSelectionUI() {
+        const selectedIds = new Set(selectedPlaces.map((item) => item.id));
+        placeCards.forEach((card) => {
+          const isSelected = selectedIds.has(card.dataset.id);
+          card.classList.toggle("is-selected", isSelected);
+          card.setAttribute("aria-selected", isSelected ? "true" : "false");
+        });
+        if (selectedCountEl) {
+          selectedCountEl.textContent = String(selectedPlaces.length);
+        }
+      }
+
+      function toggleCardSelection(card) {
+        const id = card.dataset.id;
+        if (!id) return;
+
+        const existingIndex = selectedPlaces.findIndex((item) => item.id === id);
+        if (existingIndex >= 0) {
+          selectedPlaces.splice(existingIndex, 1);
+        } else {
+          selectedPlaces.push(extractPlaceData(card));
+        }
+
+        saveSelectedPlaces(selectedPlaces);
+        syncSelectionUI();
+      }
+
+      function showToast(message) {
+        if (!plannerToast) return;
+        plannerToast.textContent = message;
+        plannerToast.hidden = false;
+        void plannerToast.offsetWidth;
+        plannerToast.classList.add("is-visible");
+
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+        toastTimer = setTimeout(() => {
+          plannerToast.classList.remove("is-visible");
+          setTimeout(() => {
+            if (!plannerToast.classList.contains("is-visible")) {
+              plannerToast.hidden = true;
+            }
+          }, 220);
+        }, 2800);
+      }
+
+      // 每張卡片右上角「收合／展開」按鈕
+      placeCards.forEach((card) => {
+        const toggleBtn = card.querySelector(".place-toggle-btn");
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const isCollapsed = card.classList.toggle("is-collapsed");
+            toggleBtn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+            toggleBtn.setAttribute("aria-label", isCollapsed ? "展開詳細介紹" : "收合詳細介紹");
+          });
+
+          toggleBtn.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.stopPropagation();
+            }
+          });
+        }
+
+        // 點選卡片切換「已選取 / 未選取」
+        card.addEventListener("click", (event) => {
+          if (event.target.closest(".place-toggle-btn")) return;
+          toggleCardSelection(card);
+        });
+
+        card.addEventListener("keydown", (event) => {
+          if (event.target.closest(".place-toggle-btn")) return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleCardSelection(card);
+          }
+        });
+      });
+
+      if (goPlannerBtn) {
+        goPlannerBtn.addEventListener("click", () => {
+          if (selectedPlaces.length === 0) {
+            showToast("請至少選擇 1 個景點或美食，再前往規劃路線！");
+            return;
+          }
+          window.location.href = "planner.html";
+        });
+      }
+
+      syncSelectionUI();
+    })();
+  </script>
+</body>
+</html>

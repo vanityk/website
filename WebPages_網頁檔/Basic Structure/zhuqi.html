@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>竹崎市區路線 - 竹崎半日遊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="brand"><img src="../images/logo-icon.png" alt="竹崎GO Logo" class="brand-logo">竹崎GO</a>
+    <div>
+      <a href="index.html">首頁</a>
+      <a href="zhuqi.html" aria-current="page">竹崎市區</a>
+      <a href="fenqihu.html">奮起湖</a>
+      <a href="recommend.html">推薦行程</a>
+      <a href="railway.html">時光林鐵</a>
+    </div>
+  </nav>
+
+  <!-- 路線頂部主圖區（背景照片可於 style.css 的 .page-banner--zhuqi 修改路徑） -->
+  <header class="page-banner page-banner--zhuqi">
+    <h1>竹崎市區</h1>
+    <p>漫步百年木造車站與天空走廊，體驗悠閒山城步調</p>
+  </header>
+
+  <main class="section-container section-container--zhuqi">
+    <!-- 路線導覽總覽列 -->
+    <div class="zhuqi-intro-bar">
+      <div class="zhuqi-intro-text">
+        <h2>竹崎市區半日遊・互動地圖</h2>
+        <p>將滑鼠移入或點擊右側各站行程卡片，左側竹崎插畫地圖上的對應地標圖釘將同步放大跳動。</p>
+      </div>
+      <div class="zhuqi-quick-stats" aria-label="行程概覽">
+        <span class="zhuqi-stat-chip">⏱ 建議時長：3小時</span>
+        <span class="zhuqi-stat-chip">📍 精選 6 個行程</span>
+        <span class="zhuqi-stat-chip">💰 預估花費 NT$ 200</span>
+      </div>
+    </div>
+
+    <!-- CSS Grid 左右兩欄（左側 40% 固定地圖、右側 60% 各站行程卡片） -->
+    <div class="zhuqi-route-layout">
+      <!-- 左欄 40%：position: sticky 互動地圖 -->
+      <aside class="zhuqi-map-column" aria-label="竹崎市區互動路線地圖">
+        <div class="zhuqi-map-card">
+          <div class="zhuqi-map-header">
+            <div class="zhuqi-map-title-group">
+              <h3>竹崎市區路線圖</h3>
+            </div>
+            <div class="zhuqi-map-switcher" role="tablist" aria-label="地圖顯示模式">
+              <button type="button" class="zhuqi-map-tab is-active" id="tabIllustrated" role="tab" aria-selected="true" aria-controls="illustratedMapPanel">插畫路線</button>
+              <button type="button" class="zhuqi-map-tab" id="tabGoogleMap" role="tab" aria-selected="false" aria-controls="googleMapPanel">實景地圖</button>
+            </div>
+          </div>
+
+          <div class="zhuqi-map-stage">
+            <!-- 分頁 1：自製竹崎市區插畫互動路線圖 -->
+            <div class="zhuqi-map-panel" id="illustratedMapPanel" role="tabpanel" aria-labelledby="tabIllustrated">
+              <svg class="zhuqi-svg-map" viewBox="0 0 480 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="參照竹崎實際地理位置繪製之自製插畫路線圖，標示竹崎車站、竹崎公園天空走廊、竹崎外省麵、竹崎老街豆花、竹崎真武廟與鹿麻產車站">
+                <defs>
+                  <linearGradient id="zqMapBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#e3f3e6"/>
+                    <stop offset="100%" stop-color="#d7eddc"/>
+                  </linearGradient>
+                  <linearGradient id="zqRiverGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#84c9e2"/>
+                    <stop offset="50%" stop-color="#96d4ea"/>
+                    <stop offset="100%" stop-color="#7ec3dd"/>
+                  </linearGradient>
+                  <linearGradient id="zqParkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#c3e5c5"/>
+                    <stop offset="100%" stop-color="#aedbb1"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- 地圖底色（柔和山城綠意） -->
+                <rect width="480" height="440" fill="url(#zqMapBg)"/>
+
+                <!-- 背景地形與支流淡色紋理（呼應實際竹崎周邊山谷水系） -->
+                <g fill="none" stroke="#b3dce8" stroke-width="2" stroke-linecap="round" opacity="0.72">
+                  <path d="M -8 74 Q 44 92 78 68 T 144 44"/>
+                  <path d="M 88 148 Q 108 188 134 214 T 156 264"/>
+                  <path d="M 276 410 Q 324 416 376 436"/>
+                  <path d="M 412 108 Q 438 82 472 70"/>
+                </g>
+
+                <!-- 竹崎市區聚落淺色底塊（沿台3線、中山路與車站展開） -->
+                <path
+                  d="M 392 72 C 414 96 422 146 414 196 C 434 202 456 204 476 202 L 476 232 C 446 234 418 230 398 226 C 378 268 344 316 300 356 L 244 374 C 218 356 206 324 204 282 C 194 246 196 206 208 172 C 232 138 286 102 346 72 Z"
+                  fill="#f5f7f3"
+                  stroke="#d9e5dc"
+                  stroke-width="1.2"
+                />
+
+                <!-- 竹崎親水公園綠帶（緊貼牛稠溪南岸、竹崎車站與天空走廊之間） -->
+                <path
+                  d="M 196 112 Q 248 76 312 76 C 334 78 344 98 330 118 C 310 138 258 144 212 136 C 194 132 188 122 196 112 Z"
+                  fill="url(#zqParkGrad)"
+                  stroke="#99ca9c"
+                  stroke-width="1.1"
+                />
+                <!-- 親水公園白色天空走廊曲線與樹叢意象 -->
+                <g opacity="0.92">
+                  <circle cx="256" cy="96" r="8" fill="#8bc28e"/>
+                  <circle cx="270" cy="92" r="7" fill="#77b57a"/>
+                  <circle cx="302" cy="108" r="8" fill="#89c18c"/>
+                  <path d="M 218 110 Q 254 90 282 106 T 320 100" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M 218 110 Q 254 90 282 106 T 320 100" fill="none" stroke="#78ab7d" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/>
+                </g>
+
+                <!-- 市區內部細街格（外省麵、豆花、真武廟之間的生活街區） -->
+                <g fill="none" stroke="#dde5df" stroke-width="2.4" stroke-linecap="round">
+                  <path d="M 238 188 L 352 194"/>
+                  <path d="M 230 244 L 346 254"/>
+                  <path d="M 264 166 L 254 282"/>
+                  <path d="M 304 150 L 292 286"/>
+                  <path d="M 358 112 L 328 286"/>
+                  <path d="M 232 276 L 318 286"/>
+                </g>
+
+                <!-- 牛稠溪（忠實呈現：由東南來 → 繞過竹崎車站與天空走廊北側 → 向西南蜿蜒至左下） -->
+                <path
+                  d="M 492 146 C 446 118 408 66 356 64 C 296 62 232 76 196 124 C 166 164 176 226 160 274 C 142 326 84 352 44 374 C 22 386 14 412 12 448"
+                  fill="none"
+                  stroke="url(#zqRiverGrad)"
+                  stroke-width="20"
+                  stroke-linecap="round"
+                />
+                <!-- 溪流柔和波紋 -->
+                <g fill="none" stroke="#daf2fa" stroke-width="1.8" stroke-linecap="round" opacity="0.85">
+                  <path d="M 456 122 Q 410 80 356 66"/>
+                  <path d="M 304 66 Q 244 78 206 114"/>
+                  <path d="M 176 176 Q 172 228 158 274"/>
+                  <path d="M 116 332 Q 74 358 38 380"/>
+                </g>
+                <text x="442" y="132" fill="#2c6f87" font-size="9.5" font-weight="700" transform="rotate(30 442 132)">牛稠溪</text>
+                <text x="148" y="256" fill="#2c6f87" font-size="9.5" font-weight="700" transform="rotate(-74 148 256)">牛稠溪</text>
+
+                <!-- 附屬次要道路（民生路、市道172乙線、嘉113、白樹腳聯絡道） -->
+                <g fill="none" stroke="#c3d3c8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- 民生路 -->
+                  <path d="M 198 258 Q 144 302 92 332"/>
+                  <!-- 市道 172乙線 -->
+                  <path d="M 224 378 Q 272 406 346 446"/>
+                  <!-- 嘉 113（鹿麻產車站南側） -->
+                  <path d="M 32 346 Q 68 370 88 386 L 118 446"/>
+                  <!-- 白樹腳往北 -->
+                  <path d="M 396 206 L 404 92 Q 418 42 444 -4"/>
+                </g>
+                <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 198 258 Q 144 302 92 332"/>
+                  <path d="M 224 378 Q 272 406 346 446"/>
+                  <path d="M 32 346 Q 68 370 88 386 L 118 446"/>
+                  <path d="M 396 206 L 404 92 Q 418 42 444 -4"/>
+                </g>
+
+                <!-- 縣道 166（東側義崎 → 市區東南側 → 匯入台3線 → 西北跨牛稠溪往西延伸） -->
+                <g fill="none" stroke="#758ca0" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 488 196 Q 436 204 396 206 Q 368 272 308 326 Q 274 352 246 364"/>
+                  <path d="M 218 384 Q 168 338 96 334 Q 44 344 -8 358"/>
+                </g>
+                <g fill="none" stroke="#dbe5ee" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 488 196 Q 436 204 396 206 Q 368 272 308 326 Q 274 352 246 364"/>
+                  <path d="M 218 384 Q 168 338 96 334 Q 44 344 -8 358"/>
+                </g>
+
+                <!-- 台 3 線（北側溪湖 → 跨牛稠溪經天空走廊西側 → 竹崎外省麵 → 竹崎真武廟 → 中山路往西南） -->
+                <g fill="none" stroke="#5f7c96" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 278 -6 Q 268 24 236 38 Q 192 54 196 112 Q 204 166 214 212 Q 214 268 272 326 Q 250 364 218 386 L 160 448"/>
+                </g>
+                <g fill="none" stroke="#eef4f9" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 278 -6 Q 268 24 236 38 Q 192 54 196 112 Q 204 166 214 212 Q 214 268 272 326 Q 250 364 218 386 L 160 448"/>
+                </g>
+
+                <!-- 竹崎市區中山路（串聯外省麵 ↔ 竹崎豆花 ↔ 竹崎車站） -->
+                <g fill="none" stroke="#d2ddd5" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 214 212 L 338 218 Q 354 156 376 86"/>
+                  <path d="M 338 218 Q 312 276 272 326"/>
+                </g>
+                <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M 214 212 L 338 218 Q 354 156 376 86"/>
+                  <path d="M 338 218 Q 312 276 272 326"/>
+                </g>
+
+                <!-- 阿里山林業鐵路軌道（左下鹿麻產車站 → 對角往東北穿越竹崎市區 → 竹崎車站 → 往奮起湖） -->
+                <g aria-hidden="true">
+                  <path d="M 48 446 L 88 386 C 142 346 196 318 242 278 C 276 248 278 164 376 86 L 454 -6" fill="none" stroke="#6f4e3c" stroke-width="7" stroke-dasharray="2 6.5" opacity="0.62"/>
+                  <path d="M 48 446 L 88 386 C 142 346 196 318 242 278 C 276 248 278 164 376 86 L 454 -6" fill="none" stroke="#7d5640" stroke-width="2.1"/>
+
+                  <!-- 林鐵方向標示 -->
+                  <rect x="398" y="10" width="76" height="17" rx="8.5" fill="#fdf6f0" stroke="#c9a892" stroke-width="1"/>
+                  <text x="436" y="21.5" text-anchor="middle" fill="#6f4730" font-size="7.8" font-weight="700">林鐵 ▸ 奮起湖</text>
+
+                  <!-- 紅色阿里山林鐵小火車（行駛於鹿麻產 ↔ 竹崎段） -->
+                  <g transform="translate(152, 342) rotate(-36)">
+                    <rect x="-10.5" y="-5.5" width="21" height="11" rx="2.8" fill="#c94432" stroke="#ffffff" stroke-width="1.2"/>
+                    <rect x="-6.5" y="-3" width="4.8" height="3.6" rx="0.8" fill="#fce9d4"/>
+                    <rect x="1" y="-3" width="5.6" height="3.6" rx="0.8" fill="#fce9d4"/>
+                    <circle cx="-5.5" cy="6" r="1.8" fill="#463329"/>
+                    <circle cx="5.5" cy="6" r="1.8" fill="#463329"/>
+                  </g>
+                </g>
+
+                <!-- 建議遊玩順序動線（1 竹崎車站 → 2 天空走廊 → 3 外省麵 → 4 豆花 → 5 真武廟，再延伸 6 鹿麻產車站） -->
+                <path
+                  d="M 376 86 Q 302 82 224 102 Q 204 156 214 212 Q 276 210 338 218 Q 312 276 272 326"
+                  fill="none"
+                  stroke="#2f5d3a"
+                  stroke-width="3"
+                  stroke-dasharray="7 6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  opacity="0.82"
+                />
+                <path
+                  d="M 272 326 Q 194 374 88 386"
+                  fill="none"
+                  stroke="#c96827"
+                  stroke-width="2.5"
+                  stroke-dasharray="5 6"
+                  stroke-linecap="round"
+                  opacity="0.76"
+                />
+
+                <!-- 公路盾牌與在地聚落地名（對照實際地圖標註） -->
+                <g aria-hidden="true">
+                  <!-- 台 3 線盾牌（北側 & 南側） -->
+                  <g transform="translate(260, 22)">
+                    <path d="M -9 -8 L 9 -8 L 9 1 C 9 6 4 9 0 11 C -4 9 -9 6 -9 1 Z" fill="#2c6eb5" stroke="#ffffff" stroke-width="1.3"/>
+                    <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">3</text>
+                  </g>
+                  <g transform="translate(230, 376)">
+                    <path d="M -9 -8 L 9 -8 L 9 1 C 9 6 4 9 0 11 C -4 9 -9 6 -9 1 Z" fill="#2c6eb5" stroke="#ffffff" stroke-width="1.3"/>
+                    <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">3</text>
+                  </g>
+
+                  <!-- 縣道 166 標示（東側 & 西側） -->
+                  <g transform="translate(332, 298)">
+                    <rect x="-14" y="-8" width="28" height="16" rx="3.5" fill="#ffffff" stroke="#5f7486" stroke-width="1.2"/>
+                    <text x="0" y="3.2" text-anchor="middle" fill="#3a4c5c" font-size="8.5" font-weight="700">166</text>
+                  </g>
+                  <g transform="translate(46, 344)">
+                    <rect x="-14" y="-8" width="28" height="16" rx="3.5" fill="#ffffff" stroke="#5f7486" stroke-width="1.2"/>
+                    <text x="0" y="3.2" text-anchor="middle" fill="#3a4c5c" font-size="8.5" font-weight="700">166</text>
+                  </g>
+
+                  <!-- 嘉 113 標示 -->
+                  <g transform="translate(132, 424)">
+                    <rect x="-17" y="-8" width="34" height="16" rx="3.5" fill="#ffffff" stroke="#76897b" stroke-width="1.1"/>
+                    <text x="0" y="3.2" text-anchor="middle" fill="#46584a" font-size="8" font-weight="700">嘉113</text>
+                  </g>
+
+                  <!-- 道路與周邊聚落地名 -->
+                  <text x="196" y="28" text-anchor="middle" fill="#4f6755" font-size="9" font-weight="600">溪湖</text>
+                  <text x="436" y="48" text-anchor="middle" fill="#4f6755" font-size="9" font-weight="600">白樹腳</text>
+                  <text x="446" y="218" text-anchor="middle" fill="#4f6755" font-size="9" font-weight="600">義崎</text>
+                  <text x="176" y="302" text-anchor="middle" fill="#4f6755" font-size="8.8" font-weight="600">田寮</text>
+                  <text x="184" y="418" text-anchor="middle" fill="#4e687e" font-size="8.5" font-weight="700" transform="rotate(-44 184 418)">中山路</text>
+                  <text x="128" y="304" text-anchor="middle" fill="#5e7263" font-size="8" font-weight="600" transform="rotate(-32 128 304)">民生路</text>
+                  <text x="292" y="410" text-anchor="middle" fill="#5e7263" font-size="7.8" font-weight="600" transform="rotate(28 292 410)">市道172乙線</text>
+
+                  <!-- 花旗木秘境小標記（呼應原圖右下角特色地標） -->
+                  <g transform="translate(364, 412)">
+                    <circle cx="-38" cy="0" r="7" fill="#2e8b57"/>
+                    <circle cx="-38" cy="0" r="2.6" fill="#ffffff"/>
+                    <text x="10" y="3.2" text-anchor="middle" fill="#266d45" font-size="8.5" font-weight="700">竹崎花旗木秘境</text>
+                  </g>
+                </g>
+
+                <!-- 左上角指北針 -->
+                <g transform="translate(34, 34)" aria-hidden="true">
+                  <circle cx="0" cy="0" r="17" fill="rgba(255,255,255,0.92)" stroke="#c4d7c8" stroke-width="1.2"/>
+                  <polygon points="0,-11 3.8,0 0,-2 -3.8,0" fill="#d94f2b"/>
+                  <polygon points="0,11 3.8,0 0,2 -3.8,0" fill="#6b8270"/>
+                  <text x="0" y="-12.5" text-anchor="middle" fill="#23472c" font-size="7.2" font-weight="800">N</text>
+                </g>
+
+                <!-- ==================== 互動地標圖釘層（對應實際竹崎方位；滑鼠移入/點擊右側卡片同步放大跳動） ==================== -->
+                <g id="mapPinsLayer">
+                  <!-- 第 1 站：竹崎車站（東北側・牛稠溪南岸） -->
+                  <g class="map-pin" data-stop="stop-1" transform="translate(376, 86)" tabindex="0" role="button" aria-label="第 1 站：竹崎車站">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">1</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-32" y="8" width="64" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">竹崎車站</text>
+                  </g>
+
+                  <!-- 第 2 站：竹崎公園天空走廊（竹崎車站西側・牛稠溪彎道內） -->
+                  <g class="map-pin" data-stop="stop-2" transform="translate(224, 102)" tabindex="0" role="button" aria-label="第 2 站：竹崎親水公園與天空走廊">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">2</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-52" y="8" width="104" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">竹崎公園天空走廊</text>
+                  </g>
+
+                  <!-- 第 3 站：竹崎外省麵（天空走廊正南・台3線旁） -->
+                  <g class="map-pin map-pin--food" data-stop="stop-3" transform="translate(214, 212)" tabindex="0" role="button" aria-label="第 3 站：竹崎外省麵">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">3</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-37" y="8" width="74" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">竹崎外省麵</text>
+                  </g>
+
+                  <!-- 第 4 站：竹崎老街豆花（竹崎外省麵正東・市區老街內） -->
+                  <g class="map-pin map-pin--food" data-stop="stop-4" transform="translate(338, 218)" tabindex="0" role="button" aria-label="第 4 站：竹崎老街豆花">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">4</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-42" y="8" width="84" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">竹崎老街豆花</text>
+                  </g>
+
+                  <!-- 第 5 站：嘉義竹崎真武廟（外省麵與豆花南側・台3線旁） -->
+                  <g class="map-pin" data-stop="stop-5" transform="translate(272, 326)" tabindex="0" role="button" aria-label="第 5 站：竹崎真武廟與廟口水晶餃">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">5</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-47" y="8" width="94" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">真武廟・水晶餃</text>
+                  </g>
+
+                  <!-- 第 6 站：鹿麻產車站（西南側・阿里山林鐵沿線） -->
+                  <g class="map-pin" data-stop="stop-6" transform="translate(88, 386)" tabindex="0" role="button" aria-label="第 6 站：鹿麻產車站">
+                    <ellipse class="pin-shadow" cx="0" cy="2" rx="9" ry="3.5"/>
+                    <circle class="pin-pulse" cx="0" cy="0" r="8"/>
+                    <g class="pin-motion">
+                      <path class="pin-body" d="M 0 0 C -5 -7 -14 -16 -14 -25 A 14 14 0 1 1 14 -25 C 14 -16 5 -7 0 0 Z"/>
+                      <text class="pin-number" x="0" y="-25">6</text>
+                    </g>
+                    <rect class="pin-label-bg" x="-37" y="8" width="74" height="20" rx="10"/>
+                    <text class="pin-label-text" x="0" y="18">鹿麻產車站</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 分頁 2：Google 實景地圖（會同步切換至目前選中的景點） -->
+            <div class="zhuqi-map-panel" id="googleMapPanel" role="tabpanel" aria-labelledby="tabGoogleMap" hidden>
+              <div class="zhuqi-gmap-wrap">
+                <iframe
+                  id="zhuqiGoogleMapFrame"
+                  title="竹崎市區 Google 實景地圖"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="about:blank"
+                ></iframe>
+              </div>
+            </div>
+          </div>
+
+          <!-- 左側地圖底部：目前焦點景點即時同步資訊 -->
+          <div class="zhuqi-map-focus" aria-live="polite">
+            <div class="zhuqi-map-focus-top">
+              <span class="zhuqi-focus-badge" id="focusStopBadge">第 1 站・鐵道地標</span>
+              <span class="zhuqi-focus-time" id="focusStopTime">09:30 – 10:15</span>
+            </div>
+            <div class="zhuqi-focus-row">
+              <div class="zhuqi-focus-info">
+                <h4 id="focusStopTitle">竹崎車站</h4>
+                <p id="focusStopAddress">嘉義縣竹崎鄉竹崎村舊車站 11 號</p>
+              </div>
+              <a
+                id="focusNavLink"
+                class="zhuqi-focus-nav-btn"
+                href="https://www.google.com/maps/search/?api=1&query=嘉義縣竹崎鄉竹崎車站"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                開啟導航 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- 圖例說明 -->
+          <div class="zhuqi-map-legend" aria-label="地圖圖例">
+            <span class="zhuqi-legend-item"><i class="zhuqi-legend-dot zhuqi-legend-dot--spot"></i>必訪景點</span>
+            <span class="zhuqi-legend-item"><i class="zhuqi-legend-dot zhuqi-legend-dot--food"></i>在地美食</span>
+            <span class="zhuqi-legend-item"><i class="zhuqi-legend-dot zhuqi-legend-dot--active"></i>目前焦點</span>
+            <span class="zhuqi-legend-item"><i class="zhuqi-legend-line"></i>建議動線</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右欄 60%：各站行程卡片列表 -->
+      <section class="zhuqi-stops-column" id="zhuqiStopsList" aria-label="竹崎市區各站行程列表">
+        <!-- 第 1 站：竹崎車站 -->
+        <article
+          class="zhuqi-stop-card is-selected is-active"
+          id="card-stop-1"
+          data-stop="stop-1"
+          data-badge="第 1 站・鐵道地標"
+          data-title="竹崎車站"
+          data-time="09:30 – 10:00（約 30 分鐘）"
+          data-address="嘉義縣竹崎鄉竹崎村舊車站 11 號"
+          data-map-query="嘉義縣竹崎鄉竹崎車站"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 34.jpeg" alt="蒂芬妮藍日式木造竹崎車站外觀與站前廣場">
+            <span class="zhuqi-stop-num">STOP 01</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--spot">鐵道地標</span>
+              <span class="zhuqi-stop-time">09:30 – 10:00（約 30 分鐘）</span>
+            </div>
+            <h3>竹崎車站</h3>
+            <p class="zhuqi-stop-desc">
+              阿里山林業鐵路平地線終點與登山線起點，保留典雅的蒂芬妮藍全木造日式站房與寬敞廣場。在這裡迎著晨光拍下經典林鐵合照，悠閒開啟竹崎小鎮半日遊。
+            </p>
+            <div class="zhuqi-stop-tip">
+              ✨ 推薦亮點：站前石階與蒂芬妮藍木屋最上鏡，幸運的話還能遇見鮮紅色林鐵列車進站停靠。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉竹崎村舊車站 11 號</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=嘉義縣竹崎鄉竹崎車站" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🚶 步行約 8 分鐘（或騎車 2 分鐘）前往下一站</div>
+
+        <!-- 第 2 站：竹崎親水公園 & 天空走廊 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-2"
+          data-stop="stop-2"
+          data-badge="第 2 站・自然步道"
+          data-title="竹崎親水公園・天空走廊＆花仙子步道"
+          data-time="10:00 – 10:40 · 約 40 分鐘"
+          data-address="嘉義縣竹崎鄉中華路（台3線朴子溪畔）"
+          data-map-query="竹崎親水公園天空走廊"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 2.jpeg" alt="蜿蜒於樹林間的白色竹崎天空走廊與花仙子步道">
+            <span class="zhuqi-stop-num">STOP 02</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--spot">自然步道</span>
+              <span class="zhuqi-stop-time">10:00 – 10:40 · 約 40 分鐘</span>
+            </div>
+            <h3>竹崎親水公園・天空走廊＆花仙子步道</h3>
+            <p class="zhuqi-stop-desc">
+              沿著朴子溪畔展開的廣闊綠意園區，必走穿梭於樹冠層間的白色「天空走廊」與平緩好走的「花仙子無障礙木棧道」，還能順遊千禧吊橋吹風賞景。
+            </p>
+            <div class="zhuqi-stop-tip">
+              ✨ 推薦亮點：免費入園！每年 5–10 月週末另開放清涼兒童戲水區，春季則能賞浪漫花旗木。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉中華路（朴子溪畔）</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=竹崎親水公園天空走廊" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🚶 沿中華路步行約 5 分鐘享用在地午餐</div>
+
+        <!-- 第 3 站：竹崎外省麵 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-3"
+          data-stop="stop-3"
+          data-badge="第 3 站・在地美食"
+          data-title="竹崎外省麵"
+          data-time="10:50 – 11:30 · 約 40 分鐘"
+          data-address="嘉義縣竹崎鄉中華路 176 號"
+          data-map-query="竹崎外省麵 嘉義縣竹崎鄉中華路176號"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 5.jpeg" alt="竹崎外省麵木造招牌店面與排隊人潮">
+            <span class="zhuqi-stop-num">STOP 03</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--food">在地美食</span>
+              <span class="zhuqi-stop-time">10:50 – 11:30 · 約 40 分鐘</span>
+            </div>
+            <h3>竹崎外省麵</h3>
+            <p class="zhuqi-stop-desc">
+              緊鄰竹崎親水公園的超人氣麵店，深受嘉大學生與在地鄉親喜愛。麵條 Q 彈份量十足、價格親民，招牌麻醬麵與沙茶乾麵香氣撲鼻，配上一盤現切滷味最過癮。
+            </p>
+            <div class="zhuqi-stop-tip">
+              🍜 必點清單：招牌麻醬乾麵、沙茶麵＋綜合現切滷味拼盤，正午時段建議提早到場避開人潮。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉中華路 176 號</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=竹崎外省麵+嘉義縣竹崎鄉中華路176號" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🚶 轉入中山路老街步行約 6 分鐘</div>
+
+        <!-- 第 4 站：竹崎老街豆花 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-4"
+          data-stop="stop-4"
+          data-badge="第 4 站・老街甜品"
+          data-title="竹崎老街・古早味豆花"
+          data-time="11:35 – 11:50 · 約 15 分鐘"
+          data-address="嘉義縣竹崎鄉竹崎村中山路 130 號"
+          data-map-query="嘉義縣竹崎鄉竹崎村中山路130號 竹崎老街豆花"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 11.jpeg" alt="鋪滿紅豆、綠豆與軟花生的竹崎老街古早味豆花" style="object-position: center 58%;">
+            <span class="zhuqi-stop-num">STOP 04</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--food">老街甜品</span>
+              <span class="zhuqi-stop-time">11:35 – 11:50 · 約 15 分鐘</span>
+            </div>
+            <h3>竹崎老街・古早味豆花</h3>
+            <p class="zhuqi-stop-desc">
+              吃飽飯後漫步進入中山路竹崎老街，感受純樸親切的小鎮日常。轉角來一碗手工傳統豆花，滑嫩豆香搭配慢火熬煮的紅豆、綠豆與鬆軟花生，清爽解膩又消暑。
+            </p>
+            <div class="zhuqi-stop-tip">
+              🍧 必點清單：綜合三色配料冰豆花（紅豆＋綠豆＋花生），銅板價即可享受滿滿古早味。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉竹崎村中山路 130 號</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=嘉義縣竹崎鄉中山路130號" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🚶 沿中山路步行約 6 分鐘抵達廟口商圈</div>
+
+        <!-- 第 5 站：竹崎真武廟 & 廟口手工水晶餃 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-5"
+          data-stop="stop-5"
+          data-badge="第 5 站・百年古廟＆小吃"
+          data-title="竹崎真武廟 & 廟口手工水晶餃"
+          data-time="12:00 – 12:30 · 約 30 分鐘"
+          data-address="嘉義縣竹崎鄉和平村坑仔坪 139 號"
+          data-map-query="竹崎真武廟 嘉義縣竹崎鄉"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 7.jpeg" alt="香火鼎盛的三百年古廟竹崎真武廟外觀">
+            <span class="zhuqi-stop-num">STOP 05</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--spot">古廟巡禮</span>
+              <span class="zhuqi-stop-time">12:00 – 12:30 · 約 30 分鐘</span>
+            </div>
+            <h3>竹崎真武廟 & 廟口手工水晶餃</h3>
+            <p class="zhuqi-stop-desc">
+              創建於清康熙年間的三百年信仰中心，主祀北極玄天上帝，屋脊剪黏交趾陶工藝華麗壯觀。參拜完別忘了在廟口老字號攤位買盒現蒸「竹崎廟口手工水晶餃」，晶瑩 Q 彈、筍丁肉餡鹹香涮嘴。
+            </p>
+            <div class="zhuqi-stop-tip">
+              🥟 順吃推薦：廟口手工水晶餃（單顆 13 元／小盒 65 元），當作午後點心或外帶伴手禮都超適合！
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉和平村坑仔坪 139 號</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=竹崎真武廟" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="zhuqi-leg-connector" aria-hidden="true">🛵 沿阿里山林鐵騎車約 5 分鐘（延伸順遊秘境）</div>
+
+        <!-- 第 6 站：鹿麻產車站 -->
+        <article
+          class="zhuqi-stop-card"
+          id="card-stop-6"
+          data-stop="stop-6"
+          data-badge="第 6 站・林鐵延伸順遊"
+          data-title="阿里山林鐵・鹿麻產車站"
+          data-time="12:40 – 13:00 · 約 20 分鐘"
+          data-address="嘉義縣竹崎鄉鹿滿村下溪心 61-3 號"
+          data-map-query="鹿麻產車站 嘉義縣竹崎鄉"
+          tabindex="0"
+        >
+          <div class="zhuqi-stop-media">
+            <img src="../images/photo - 43.jpeg" alt="全檜木大阪式建築風格的阿里山林鐵鹿麻產車站" style="object-position: center 25%;">
+            <span class="zhuqi-stop-num">STOP 06</span>
+          </div>
+          <div class="zhuqi-stop-body">
+            <div class="zhuqi-stop-meta-top">
+              <span class="zhuqi-stop-tag zhuqi-stop-tag--spot">林鐵秘境</span>
+              <span class="zhuqi-stop-time">12:40 – 13:00 · 約 20 分鐘</span>
+            </div>
+            <h3>阿里山林鐵・鹿麻產車站</h3>
+            <p class="zhuqi-stop-desc">
+              回程往嘉義市區方向順遊僅 5 分鐘車程的日式全檜木車站！大阪式木造建築散發溫潤木香，站內設有「小鹿尋物」文創選品與可愛柴犬站長資訊牆，四周稻田與鐵道交織出靜謐的懷舊風光。
+            </p>
+            <div class="zhuqi-stop-tip">
+              📸 推薦亮點：從車站木窗往月台拍攝紅色里程牌， 正好作為返回嘉義市區前的完美句點。
+            </div>
+            <div class="zhuqi-stop-footer">
+              <span class="zhuqi-stop-address">📍 嘉義縣竹崎鄉鹿滿村下溪心 61-3 號</span>
+              <div class="zhuqi-stop-actions">
+                <a class="zhuqi-map-link" href="https://www.google.com/maps/search/?api=1&query=鹿麻產車站" target="_blank" rel="noopener noreferrer">Google 導航 ↗</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <div class="zhuqi-bottom-actions">
+      <a href="index.html" class="btn-back">← 返回首頁</a>
+      <a href="fenqihu.html" class="zhuqi-next-btn">繼續探索山城：前往奮起湖路線 →</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>竹崎GO小組</p>
+  </footer>
+
+  <script>
+    (() => {
+      const stopsList = document.getElementById("zhuqiStopsList");
+      const stopCards = Array.from(document.querySelectorAll(".zhuqi-stop-card"));
+      const mapPins = Array.from(document.querySelectorAll(".map-pin"));
+      const mapPinsLayer = document.getElementById("mapPinsLayer");
+
+      // 地圖底部即時焦點資訊元素
+      const focusStopBadge = document.getElementById("focusStopBadge");
+      const focusStopTime = document.getElementById("focusStopTime");
+      const focusStopTitle = document.getElementById("focusStopTitle");
+      const focusStopAddress = document.getElementById("focusStopAddress");
+      const focusNavLink = document.getElementById("focusNavLink");
+
+      // 插畫路線圖 / Google 實景地圖 分頁切換元素
+      const tabIllustrated = document.getElementById("tabIllustrated");
+      const tabGoogleMap = document.getElementById("tabGoogleMap");
+      const illustratedMapPanel = document.getElementById("illustratedMapPanel");
+      const googleMapPanel = document.getElementById("googleMapPanel");
+      const googleMapFrame = document.getElementById("zhuqiGoogleMapFrame");
+
+      let selectedStopId = "stop-1";
+      let currentMapMode = "illustrated";
+      let lastGoogleQuery = "";
+
+      function getCardByStop(stopId) {
+        return stopCards.find((card) => card.dataset.stop === stopId);
+      }
+
+      function getPinByStop(stopId) {
+        return mapPins.find((pin) => pin.dataset.stop === stopId);
+      }
+
+      function updateGoogleMap(query) {
+        if (!query || query === lastGoogleQuery) return;
+        lastGoogleQuery = query;
+        googleMapFrame.src = `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+      }
+
+      function updateFocusPanel(card) {
+        if (!card) return;
+        focusStopBadge.textContent = card.dataset.badge || "";
+        focusStopTime.textContent = card.dataset.time || "";
+        focusStopTitle.textContent = card.dataset.title || "";
+        focusStopAddress.textContent = card.dataset.address || "";
+        const mapQuery = card.dataset.mapQuery || card.dataset.title || "竹崎車站";
+        focusNavLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+        if (currentMapMode === "google") {
+          updateGoogleMap(mapQuery);
+        }
+      }
+
+      // 重新觸發地圖圖釘的跳動與放大動畫
+      function triggerPinBounce(pin) {
+        if (!pin) return;
+        pin.classList.remove("is-bouncing");
+        // 強制重繪，讓連續移入或點擊同一張卡片時可再次跳動
+        void pin.getBoundingClientRect();
+        pin.classList.add("is-bouncing");
+      }
+
+      // 同步高亮左側地圖圖釘與右側行程卡片
+      function highlightStop(stopId, { bounce = true, lock = false } = {}) {
+        const targetCard = getCardByStop(stopId);
+        const targetPin = getPinByStop(stopId);
+        if (!targetCard || !targetPin) return;
+
+        if (lock) {
+          selectedStopId = stopId;
+        }
+
+        // 更新右側卡片狀態
+        stopCards.forEach((card) => {
+          const isCurrent = card.dataset.stop === stopId;
+          const isLocked = card.dataset.stop === selectedStopId;
+          card.classList.toggle("is-active", isCurrent);
+          card.classList.toggle("is-selected", isLocked);
+          const hintEl = card.querySelector(".zhuqi-pin-hint");
+          if (hintEl) {
+            hintEl.textContent = isLocked ? "地圖同步中" : "點擊鎖定地圖";
+          }
+        });
+
+        // 更新左側地圖圖釘狀態，並將目標圖釘移至 SVG 最上層避免被遮擋
+        mapPins.forEach((pin) => {
+          const isCurrent = pin.dataset.stop === stopId;
+          pin.classList.toggle("is-active", isCurrent);
+          if (!isCurrent) {
+            pin.classList.remove("is-bouncing");
+          }
+        });
+
+        if (mapPinsLayer && targetPin.parentNode === mapPinsLayer && mapPinsLayer.lastElementChild !== targetPin) {
+          mapPinsLayer.appendChild(targetPin);
+        }
+
+        if (bounce) {
+          triggerPinBounce(targetPin);
+        }
+
+        updateFocusPanel(targetCard);
+      }
+
+      // 右側行程卡片事件：mouseenter 與 click 同步放大並跳動左側圖釘
+      stopCards.forEach((card) => {
+        const stopId = card.dataset.stop;
+
+        card.addEventListener("mouseenter", () => {
+          highlightStop(stopId, { bounce: true, lock: false });
+        });
+
+        card.addEventListener("focus", () => {
+          highlightStop(stopId, { bounce: true, lock: false });
+        });
+
+        card.addEventListener("click", (event) => {
+          // 若點擊的是外部導航連結，仍同步標記但不阻擋開啟分頁
+          highlightStop(stopId, { bounce: true, lock: true });
+          if (event.target.closest("a")) return;
+        });
+
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            if (event.target.closest("a")) return;
+            event.preventDefault();
+            highlightStop(stopId, { bounce: true, lock: true });
+          }
+        });
+      });
+
+      // 滑鼠離開整個卡片清單後，回到使用者最後鎖定的景點
+      stopsList.addEventListener("mouseleave", () => {
+        highlightStop(selectedStopId, { bounce: false, lock: false });
+      });
+
+      // 雙向互動：移入或點擊左側插畫地圖上的圖釘，也可同步高亮並捲動至右側卡片
+      mapPins.forEach((pin) => {
+        const stopId = pin.dataset.stop;
+
+        pin.addEventListener("mouseenter", () => {
+          highlightStop(stopId, { bounce: true, lock: false });
+        });
+
+        pin.addEventListener("click", () => {
+          highlightStop(stopId, { bounce: true, lock: true });
+          const targetCard = getCardByStop(stopId);
+          if (targetCard) {
+            targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
+
+        pin.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            highlightStop(stopId, { bounce: true, lock: true });
+            const targetCard = getCardByStop(stopId);
+            if (targetCard) {
+              targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }
+        });
+      });
+
+      // 滑鼠離開整個插畫地圖後，回到使用者最後鎖定的景點
+      const svgMapEl = document.querySelector(".zhuqi-svg-map");
+      if (svgMapEl) {
+        svgMapEl.addEventListener("mouseleave", () => {
+          highlightStop(selectedStopId, { bounce: false, lock: false });
+        });
+      }
+
+      // 切換「插畫路線」與「實景地圖」分頁
+      function switchMapMode(mode) {
+        currentMapMode = mode;
+        const isIllustrated = mode === "illustrated";
+
+        tabIllustrated.classList.toggle("is-active", isIllustrated);
+        tabIllustrated.setAttribute("aria-selected", isIllustrated ? "true" : "false");
+        tabGoogleMap.classList.toggle("is-active", !isIllustrated);
+        tabGoogleMap.setAttribute("aria-selected", !isIllustrated ? "true" : "false");
+
+        illustratedMapPanel.hidden = !isIllustrated;
+        googleMapPanel.hidden = isIllustrated;
+
+        if (!isIllustrated) {
+          const activeCard = getCardByStop(selectedStopId);
+          if (activeCard) {
+            updateGoogleMap(activeCard.dataset.mapQuery || activeCard.dataset.title);
+          }
+        }
+      }
+
+      tabIllustrated.addEventListener("click", () => switchMapMode("illustrated"));
+      tabGoogleMap.addEventListener("click", () => switchMapMode("google"));
+
+      // 初始化預設聚焦第 1 站（竹崎車站）
+      highlightStop(selectedStopId, { bounce: false, lock: true });
+    })();
+  </script>
+</body>
+</html>

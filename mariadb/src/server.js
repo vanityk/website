@@ -1,6 +1,6 @@
 // 後端主程式：Express 伺服器
-require('dotenv').config();
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const express = require('express');
 const session = require('express-session');
 const { testConnection } = require('./db');
@@ -15,6 +15,15 @@ const PORT = process.env.PORT || 3000;
 
 // 解析 JSON 請求 body
 app.use(express.json());
+
+// 允許外層前端網頁跨來源存取 API（需放在路由註冊之前）
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});
 
 // Session 設定：登入後把使用者資訊存在伺服器端的 session，
 // 瀏覽器只持有一個 session cookie，不會接觸到資料庫帳密
@@ -48,13 +57,4 @@ app.get('/api/health', (req, res) => {
 app.listen(PORT, async () => {
   console.log(`🚀 伺服器已啟動： http://localhost:${PORT}`);
   await testConnection();
-});
-
-// 允許外層前端網頁跨來源存取 API
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  if (req.method === 'OPTIONS') return res.sendStatus(200);
-  next();
 });

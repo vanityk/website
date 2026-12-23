@@ -1,6 +1,7 @@
 // 資料庫連線模組：建立一個連線池 (connection pool) 供整個後端共用
+const path = require('path');
 const mysql = require('mysql2/promise');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 // 連線池會自動管理多條連線，比每次查詢都重新連線更有效率
 const pool = mysql.createPool({

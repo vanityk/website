@@ -1,4 +1,15 @@
-const API_URL = '/db/data.json'; // 替換為實際後端 API 或 JSON 路徑
+const API_HOST = window.location.hostname || 'localhost';
+const API_BASE =
+  window.location.port === '3000'
+    ? '/api'
+    : `http://${API_HOST}:3000/api`;
+
+async function fetchList(endpoint) {
+  const res = await fetch(`${API_BASE}/${endpoint}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  return Array.isArray(data) ? data : (data.data || []);
+}
 
 function escapeHTML(str) {
   if (str === null || str === undefined) return '';
@@ -79,29 +90,43 @@ async function initTravelFoodApp() {
     </section>
   `;
 
-  try {
-    const res = await fetch(API_URL);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+  const [attractionsResult, restaurantsResult] = await Promise.allSettled([
+    fetchList('attractions'),
+    fetchList('restaurants'),
+  ]);
 
-    const attractions = data.attractions || [];
-    const restaurants = data.restaurants || [];
+  const attractions =
+    attractionsResult.status === 'fulfilled' ? attractionsResult.value : [];
+  const restaurants =
+    restaurantsResult.status === 'fulfilled' ? restaurantsResult.value : [];
 
-    mount.innerHTML = `
-      <section id="spot2">
-        ${renderSection('精選景點', attractions, false, attractions.length ? '' : '目前無景點資料')}
-        ${renderSection('在地美食', restaurants, true, restaurants.length ? '' : '目前無美食資料')}
-      </section>
-    `;
-  } catch (err) {
-    console.error('載入景點與美食失敗：', err);
-    mount.innerHTML = `
-      <section id="spot2">
-        ${renderSection('精選景點', [], false, '景點資料載入失敗')}
-        ${renderSection('在地美食', [], true, '美食資料載入失敗')}
-      </section>
-    `;
+  if (attractionsResult.status === 'rejected') {
+    console.error('載入景點失敗：', attractionsResult.reason);
   }
+  if (restaurantsResult.status === 'rejected') {
+    console.error('載入美食失敗：', restaurantsResult.reason);
+  }
+
+  const attractionsStatus =
+    attractionsResult.status === 'rejected'
+      ? '景點資料載入失敗（請確認後端伺服器已啟動）'
+      : attractions.length
+        ? ''
+        : '目前無景點資料';
+
+  const restaurantsStatus =
+    restaurantsResult.status === 'rejected'
+      ? '美食資料載入失敗（請確認後端伺服器已啟動）'
+      : restaurants.length
+        ? ''
+        : '目前無美食資料';
+
+  mount.innerHTML = `
+    <section id="spot2">
+      ${renderSection('精選景點', attractions, false, attractionsStatus)}
+      ${renderSection('在地美食', restaurants, true, restaurantsStatus)}
+    </section>
+  `;
 }
 
 if (document.readyState === 'loading') {

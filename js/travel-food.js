@@ -171,20 +171,10 @@
     `;
   }
 
-  function renderApp() {
-    const mount = document.getElementById('travel-food-app');
-    if (!mount) return;
+  let isComposing = false;
 
-    const filteredAttractions = filterAndSort(state.attractions);
-    const filteredRestaurants = filterAndSort(state.restaurants);
-
-    const sectionsHTML = [];
-    if (state.filterType === 'all' || state.filterType === 'attraction') {
-      sectionsHTML.push(renderSection('精選觀光景點', filteredAttractions));
-    }
-    if (state.filterType === 'all' || state.filterType === 'restaurant') {
-      sectionsHTML.push(renderSection('在地美食與老屋咖啡', filteredRestaurants));
-    }
+  function ensureShell(mount) {
+    if (mount.querySelector('#tf-results-container')) return;
 
     mount.innerHTML = `
       <section id="spot2">
@@ -193,9 +183,9 @@
 
         <div class="tf-filter-bar" role="region" aria-label="景點與美食篩選面板">
           <div class="tf-filter-tabs">
-            <button type="button" class="tf-filter-tab ${state.filterType === 'all' ? 'is-active' : ''}" data-filter-type="all">全部</button>
-            <button type="button" class="tf-filter-tab ${state.filterType === 'attraction' ? 'is-active' : ''}" data-filter-type="attraction">觀光景點</button>
-            <button type="button" class="tf-filter-tab ${state.filterType === 'restaurant' ? 'is-active' : ''}" data-filter-type="restaurant">在地美食</button>
+            <button type="button" class="tf-filter-tab" data-filter-type="all">全部</button>
+            <button type="button" class="tf-filter-tab" data-filter-type="attraction">觀光景點</button>
+            <button type="button" class="tf-filter-tab" data-filter-type="restaurant">在地美食</button>
           </div>
 
           <div class="tf-filter-inputs">
@@ -208,20 +198,16 @@
               aria-label="搜尋關鍵字"
             >
             <select id="tf-sort-select" class="tf-sort-select" aria-label="排序方式">
-              <option value="default" ${state.sortBy === 'default' ? 'selected' : ''}>預設推薦排序</option>
-              <option value="rating" ${state.sortBy === 'rating' ? 'selected' : ''}>評分由高到低</option>
+              <option value="default">預設推薦排序</option>
+              <option value="rating">評分由高到低</option>
             </select>
           </div>
         </div>
 
-        ${sectionsHTML.join('')}
+        <div id="tf-results-container"></div>
       </section>
     `;
 
-    bindEvents(mount);
-  }
-
-  function bindEvents(mount) {
     mount.querySelectorAll('[data-filter-type]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.filterType = btn.getAttribute('data-filter-type') || 'all';
@@ -231,15 +217,18 @@
 
     const searchInput = mount.querySelector('#tf-search-input');
     if (searchInput) {
-      searchInput.addEventListener('input', e => {
+      searchInput.addEventListener('compositionstart', () => {
+        isComposing = true;
+      });
+      searchInput.addEventListener('compositionend', e => {
+        isComposing = false;
         state.keyword = e.target.value;
-        const pos = e.target.selectionStart;
-        renderApp();
-        const nextInput = document.getElementById('tf-search-input');
-        if (nextInput) {
-          nextInput.focus();
-          if (typeof pos === 'number') nextInput.setSelectionRange(pos, pos);
-        }
+        renderResults();
+      });
+      searchInput.addEventListener('input', e => {
+        if (isComposing || e.isComposing) return;
+        state.keyword = e.target.value;
+        renderResults();
       });
     }
 
@@ -247,11 +236,48 @@
     if (sortSelect) {
       sortSelect.addEventListener('change', e => {
         state.sortBy = e.target.value;
-        renderApp();
+        renderResults();
       });
     }
+  }
 
-    mount.querySelectorAll('[data-open-detail]').forEach(btn => {
+  function renderResults() {
+    const resultsEl = document.getElementById('tf-results-container');
+    if (!resultsEl) return;
+
+    const filteredAttractions = filterAndSort(state.attractions);
+    const filteredRestaurants = filterAndSort(state.restaurants);
+
+    const sectionsHTML = [];
+    if (state.filterType === 'all' || state.filterType === 'attraction') {
+      sectionsHTML.push(renderSection('精選觀光景點', filteredAttractions));
+    }
+    if (state.filterType === 'all' || state.filterType === 'restaurant') {
+      sectionsHTML.push(renderSection('在地美食與老屋咖啡', filteredRestaurants));
+    }
+
+    resultsEl.innerHTML = sectionsHTML.join('');
+    bindCardEvents(resultsEl);
+  }
+
+  function renderApp() {
+    const mount = document.getElementById('travel-food-app');
+    if (!mount) return;
+
+    ensureShell(mount);
+
+    mount.querySelectorAll('[data-filter-type]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-filter-type') === state.filterType);
+    });
+
+    const sortSelect = mount.querySelector('#tf-sort-select');
+    if (sortSelect) sortSelect.value = state.sortBy;
+
+    renderResults();
+  }
+
+  function bindCardEvents(container) {
+    container.querySelectorAll('[data-open-detail]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-open-detail');
         if (window.LiujiaoApp && typeof window.LiujiaoApp.openDetailByKey === 'function') {
@@ -260,7 +286,7 @@
       });
     });
 
-    mount.querySelectorAll('[data-fav-toggle]').forEach(btn => {
+    container.querySelectorAll('[data-fav-toggle]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-fav-toggle');
         if (window.LiujiaoApp && typeof window.LiujiaoApp.toggleFavoriteByKey === 'function') {

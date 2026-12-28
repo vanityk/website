@@ -37,9 +37,9 @@ if ($rawBody !== false && $rawBody !== '') {
     curl_setopt($ch, CURLOPT_POSTFIELDS, $rawBody);
 }
 
-// 轉發瀏覽器的 connect.sid Session Cookie 給 Node.js
-if (!empty($_COOKIE['connect.sid'])) {
-    $headers[] = 'Cookie: connect.sid=' . rawurlencode($_COOKIE['connect.sid']);
+// 轉發瀏覽器原始 Cookie 標頭給 Node.js（不可用 $_COOKIE['connect.sid']，PHP 會把點轉成底線）
+if (!empty($_SERVER['HTTP_COOKIE'])) {
+    $headers[] = 'Cookie: ' . $_SERVER['HTTP_COOKIE'];
 }
 
 curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);

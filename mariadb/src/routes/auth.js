@@ -37,8 +37,8 @@ router.post('/register', async (req, res) => {
     if (err.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ error: '帳號或 Email 已被註冊' });
     }
-    console.error(err);
-    res.status(500).json({ error: '註冊失敗' });
+    console.error('註冊錯誤：', err);
+    res.status(500).json({ error: `註冊失敗（${err.code || err.message}）` });
   }
 });
 

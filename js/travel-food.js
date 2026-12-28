@@ -4,8 +4,21 @@ const API_BASE =
     ? '/api'
     : `http://${API_HOST}:3000/api`;
 
+async function fetchViaPhpProxy() {
+  const res = await fetch('api/travel-food.php', { cache: 'no-store' });
+  const contentType = res.headers.get('content-type') || '';
+  if (!res.ok || !contentType.includes('application/json')) {
+    throw new Error(`Proxy unavailable (${res.status})`);
+  }
+  const data = await res.json();
+  if (!data || (!Array.isArray(data.attractions) && !Array.isArray(data.restaurants))) {
+    throw new Error('Invalid proxy payload');
+  }
+  return data;
+}
+
 async function fetchList(endpoint) {
-  const res = await fetch(`${API_BASE}/${endpoint}`);
+  const res = await fetch(`${API_BASE}/${endpoint}`, { cache: 'no-store' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
   return Array.isArray(data) ? data : (data.data || []);
@@ -90,36 +103,48 @@ async function initTravelFoodApp() {
     </section>
   `;
 
-  const [attractionsResult, restaurantsResult] = await Promise.allSettled([
-    fetchList('attractions'),
-    fetchList('restaurants'),
-  ]);
+  let attractions = [];
+  let restaurants = [];
+  let attractionsFailed = false;
+  let restaurantsFailed = false;
 
-  const attractions =
-    attractionsResult.status === 'fulfilled' ? attractionsResult.value : [];
-  const restaurants =
-    restaurantsResult.status === 'fulfilled' ? restaurantsResult.value : [];
+  try {
+    const proxyData = await fetchViaPhpProxy();
+    attractions = Array.isArray(proxyData.attractions) ? proxyData.attractions : [];
+    restaurants = Array.isArray(proxyData.restaurants) ? proxyData.restaurants : [];
+    attractionsFailed = Boolean(proxyData.attractions_error);
+    restaurantsFailed = Boolean(proxyData.restaurants_error);
+  } catch (proxyErr) {
+    console.warn('改用直接連線後端 API：', proxyErr.message);
+    const [attractionsResult, restaurantsResult] = await Promise.allSettled([
+      fetchList('attractions'),
+      fetchList('restaurants'),
+    ]);
 
-  if (attractionsResult.status === 'rejected') {
-    console.error('載入景點失敗：', attractionsResult.reason);
+    attractionsFailed = attractionsResult.status === 'rejected';
+    restaurantsFailed = restaurantsResult.status === 'rejected';
+    attractions = attractionsFailed ? [] : attractionsResult.value;
+    restaurants = restaurantsFailed ? [] : restaurantsResult.value;
+
+    if (attractionsFailed) {
+      console.error('載入景點失敗：', attractionsResult.reason);
+    }
+    if (restaurantsFailed) {
+      console.error('載入美食失敗：', restaurantsResult.reason);
+    }
   }
-  if (restaurantsResult.status === 'rejected') {
-    console.error('載入美食失敗：', restaurantsResult.reason);
-  }
 
-  const attractionsStatus =
-    attractionsResult.status === 'rejected'
-      ? '景點資料載入失敗（請確認後端伺服器已啟動）'
-      : attractions.length
-        ? ''
-        : '目前無景點資料';
+  const attractionsStatus = attractionsFailed
+    ? '景點資料載入失敗（請確認後端伺服器已啟動）'
+    : attractions.length
+      ? ''
+      : '目前無景點資料';
 
-  const restaurantsStatus =
-    restaurantsResult.status === 'rejected'
-      ? '美食資料載入失敗（請確認後端伺服器已啟動）'
-      : restaurants.length
-        ? ''
-        : '目前無美食資料';
+  const restaurantsStatus = restaurantsFailed
+    ? '美食資料載入失敗（請確認後端伺服器已啟動）'
+    : restaurants.length
+      ? ''
+      : '目前無美食資料';
 
   mount.innerHTML = `
     <section id="spot2">

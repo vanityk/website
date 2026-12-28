@@ -13,6 +13,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow-y: auto;
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.3s ease, visibility 0.3s ease;
@@ -34,6 +35,8 @@
       border-radius: 20px;
       max-width: 920px;
       width: 100%;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
       padding: 44px 36px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
       transform: scale(0.92);
@@ -210,6 +213,60 @@
     .pricing-plan.selected .plan-btn {
       background: #5C3D2E;
       color: #FFFFFF;
+    }
+
+    @media (max-width: 768px) {
+      .paywall-overlay {
+        padding: 14px;
+      }
+
+      .paywall-card {
+        max-height: calc(100vh - 28px);
+        padding: 36px 22px 28px;
+        border-radius: 16px;
+      }
+
+      .paywall-header {
+        margin-bottom: 22px;
+      }
+
+      .paywall-header h2 {
+        font-size: 22px;
+      }
+
+      .pricing-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .pricing-plan:hover,
+      .pricing-plan.selected {
+        transform: translateY(-4px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .paywall-card {
+        padding: 32px 16px 22px;
+      }
+
+      .paywall-close {
+        top: 10px;
+        right: 14px;
+        font-size: 26px;
+      }
+
+      .paywall-header h2 {
+        font-size: 20px;
+      }
+
+      .paywall-header p {
+        font-size: 14px;
+      }
+
+      .pricing-plan {
+        padding: 20px 16px;
+      }
     }
   `;
   document.head.appendChild(style);

@@ -3,10 +3,10 @@
 /* 外層毛玻璃容器 */
 .weather-card-container {
   width: 100%;
-  max-width: 980px;
-  margin: 25px auto;
-  padding: 22px 24px;
-  border-radius: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 32px;
+  border-radius: 18px;
   background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -18,30 +18,32 @@
 }
 
 .weather-header {
-  margin-bottom: 16px;
+  margin-bottom: 18px;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 
 .weather-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
 }
 
 .weather-hint {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   opacity: 0.75;
 }
 
 /* 7天橫向卡片列容器 */
 .weather-cards-row {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   overflow-x: auto;
-  padding: 8px 4px 14px 4px;
+  padding: 6px 2px 14px 2px;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
@@ -57,12 +59,12 @@
 
 /* 基礎每日卡片 */
 .weather-day-card {
-  flex: 0 0 110px; /* 預設收合寬度 */
-  min-width: 110px;
+  flex: 1 0 116px; /* 寬螢幕下均分填滿容器，窄螢幕維持可滑動最小寬度 */
+  min-width: 116px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
-  padding: 14px 10px;
+  padding: 16px 12px;
   display: flex;
   flex-direction: row;
   cursor: pointer;
@@ -203,4 +205,80 @@
 .btn-collapse-card:hover {
   background: rgba(255, 255, 255, 0.35);
   color: #fff;
+}
+
+@media (max-width: 1024px) {
+  .weather-card-container {
+    padding: 24px 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  .weather-card-container {
+    padding: 20px 16px;
+    border-radius: 14px;
+  }
+
+  .weather-title {
+    font-size: 1.12rem;
+  }
+
+  .weather-cards-row {
+    scroll-snap-type: x proximity;
+    gap: 10px;
+  }
+
+  .weather-day-card {
+    scroll-snap-align: center;
+  }
+
+  /* 手機版展開卡片改為上下堆疊，避免 380px 超出螢幕 */
+  .weather-day-card.is-expanded {
+    flex: 0 0 min(100%, 340px);
+    flex-direction: column;
+    padding: 16px 14px;
+  }
+
+  .weather-day-card.is-expanded .card-summary {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
+  .weather-day-card.is-expanded .card-details {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+}
+
+@media (max-width: 480px) {
+  .weather-card-container {
+    padding: 16px 12px;
+  }
+
+  .weather-hint {
+    font-size: 0.76rem;
+  }
+
+  .weather-day-card {
+    flex: 0 0 104px;
+    min-width: 104px;
+    padding: 12px 8px;
+  }
+
+  .weather-day-card.is-expanded {
+    flex: 0 0 100%;
+  }
+
+  .detail-items-grid {
+    gap: 8px;
+  }
 }

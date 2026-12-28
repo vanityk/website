@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,66 +9,87 @@
     <link rel="icon" href="favicon.ico">
     <link rel="stylesheet" href="css/weather.css?v=999">
     <link rel="stylesheet" href="css/travel-food.css">
-
 </head>
 <body>
     <header>
         <div class="navbar">
-            <a href="" style="font-family: 'Noto Serif TC', serif; font-size: 30px; font-weight: 700; text-decoration: none; color: #5C3D2E; letter-spacing: 10px;" >六腳鄉</a>
-            <nav style="display: flex; align-items: center; gap: 20px;">
+            <a href="" class="brand-logo">六腳鄉</a>
+            <nav class="nav-actions">
                 <!-- <button class="text-only-btn" style="font-size: 15px;" onclick="location.href='about-us.html'">about us</button> -->
-                
+
                 <div class="dropdown-wrapper">
-                    <button type="button" class="text-only-btn" style="font-size: 15px; padding-right: 10px;">🌐︎language</button>
-                    <div id="navDropdown" class="dropdown-menu">
-                        <a href="#"onclick="openPaywallModal()">中文</a>
-                        <a href="#"onclick="openPaywallModal()">English</a>
+                    <button type="button" class="text-only-btn nav-lang-btn">🌐︎language</button>
+                    <div class="dropdown-menu">
+                        <a href="#" onclick="openPaywallModal()">中文</a>
+                        <a href="#" onclick="openPaywallModal()">English</a>
                     </div>
                 </div>
-                
-                <div class="dropdown-wrapper">          
-                    <button type="button" class="text-only-btn burger">≡</button>
-                    <div id="navDropdown" class="dropdown-menu">
+
+                <div class="dropdown-wrapper">
+                    <button type="button" class="text-only-btn burger" aria-label="選單">≡</button>
+                    <div class="dropdown-menu">
                         <!-- a onclick="openPaywallModal()">FAQ</a -->
                         <a href="#spot2">Destinations</a>
                         <a href="about-us.html">about us</a>
                     </div>
-            </div>
+                </div>
             </nav>
         </div>
     </header>
-    
-    <img style="width: 100vw; height: auto; overflow: hidden;" src="pic_assest/六腳鄉/第一張.jpg">
+
+    <section class="hero-banner">
+        <img src="pic_assest/六腳鄉/第一張.jpg" alt="六腳鄉風景">
+    </section>
 
     <!--<video autoplay muted loop style="width: 100vw; height: auto;" src="/Users/guoyihong/Desktop/DS/程式設計/六腳/pic_assest/六腳鄉/vid/咖啡廳.mov"></video>-->
-    
-    <main>
-        
-        <div data-aos="fade-up" class="row" style="display: flex; justify-content: center; align-items: center; ">
+
+    <main class="page-main">
+        <section data-aos="fade-up" class="row intro-section">
             <!--<div><h1 style="letter-spacing: 5px;">這，是一顆隕石</h1></div>
             <img src="pic_assest/六腳鄉/Pickup.png" alt="1" style="scale: 70%;">-->
-            
-            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 36px; margin-top: 90px; padding: 32px 40px; background: #38302C; border-radius: 16px; box-shadow: 0 12px 28px rgba(0,0,0,0.35);"><div style="flex: 1 1 380px;"><h1 style="margin: 0 0 14px; font-size: 2rem; color: #F7F4EE; letter-spacing: 4px; border-left: 4px solid #E5B54B; padding-left: 14px;">六腳鄉</h1><p style="margin: 0; font-size: 1.05rem; line-height: 1.9; color: #E6DFD3; text-align: justify;">位於嘉義縣西部，舊稱「六家佃」，因臺語「家」與「腳」音近而得名。全鄉地勢平坦，以農業為主，盛產優質花生。鄉政中心「蒜頭」原名「算頭」，意指富戶眾多。著名景點包含百年歷史的蒜頭糖廠、偶像劇取景地「用九柑仔店」，以及春季絕美的朴子溪黃花風鈴木隧道。</p></div>
-            <video controls autoplay muted loop playsinline style="width: 100%; max-width: 360px; border-radius: 12px;"><source src="pic_assest/六腳鄉/vid/花.mp4" type="video/mp4"></video></div>
 
-        </div>
-        <iframe style="width:90%; aspect-ratio: 16 / 9; display: block; margin: 0 auto;" src="https://www.youtube.com/embed/KWCDV6PWBCc?si=fKTRqzyh5CKHt_22" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        <!--天氣模組掛載點--><div id="weather-app"></div>
-        
+            <div class="intro-card">
+                <div class="intro-content">
+                    <h1 class="intro-title">六腳鄉</h1>
+                    <p class="intro-text">位於嘉義縣西部，舊稱「六家佃」，因臺語「家」與「腳」音近而得名。全鄉地勢平坦，以農業為主，盛產優質花生。鄉政中心「蒜頭」原名「算頭」，意指富戶眾多。著名景點包含百年歷史的蒜頭糖廠、偶像劇取景地「用九柑仔店」，以及春季絕美的朴子溪黃花風鈴木隧道。</p>
+                </div>
+                <div class="intro-media">
+                    <video autoplay muted loop playsinline preload="auto" disablepictureinpicture class="intro-video">
+                        <source src="pic_assest/六腳鄉/vid/花.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </section>
+
+        <section data-aos="fade-up" class="video-section">
+            <div class="video-frame-wrapper">
+                <iframe class="video-frame" src="https://www.youtube.com/embed/KWCDV6PWBCc?si=fKTRqzyh5CKHt_22" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+        </section>
+
+        <!--天氣模組掛載點-->
+        <section class="weather-section">
+            <div id="weather-app"></div>
+        </section>
+
         <!-- 景點與美食模組掛載點 -->
         <div id="travel-food-app"></div>
     </main>
-    
-        
+
+    <!-- 返回最上面-->
+    <button type="button" onclick="window.scrollTo({top:0, behavior: 'smooth'})" class="text-only-btn scroll-top-btn" aria-label="返回頂部">
+        <img src="pic_assest/網頁/scroll-up.png" alt="返回頂部">
+    </button>
+
+    <footer class="site-footer">
+        <p>&copy; 2006-2026 版權所有 翻譯必究</p>
+    </footer>
 
     <!-- 字體fade in out --><script src="js/scroll-effects.js"></script>
     <!--載入廣告--> <!--<script src="js/join_ncyu.js"></script>--><!-- 載入廣告 -->
     <!-- 付費視窗 --><script src="js/paywall.js"></script>
-     <!-- main --><script src="js/main.js"></script>
+    <!-- main --><script src="js/main.js"></script>
     <!-- 天氣 --><script src="js/weather.js?v=999" defer></script>
-    <!-- 返回最上面--> <button onclick="window.scrollTo({top:0, behavior: 'smooth'})"  class="text-only-btn" 
-     style="position: fixed; bottom: 20px; right: 20px; background: none; border: none; cursor: pointer;" ><img src="pic_assest/網頁/scroll-up.png" style="filter: invert(1); width: 60px; height: 60px;"></button>
-    <footer style="background-color: rgba(0, 0, 0, 0.208); display: flex; justify-content: center; align-items: center; min-height: 110px; font-size: 20px; margin-top: auto;"><p>&copy; 2006-2026 版權所有 翻譯必究</p></footer>
     <!-- 景點與美食 --><script src="js/travel-food.js" defer></script>
 </body>
 </html>

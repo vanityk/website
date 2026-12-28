@@ -1,34 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>關於我們 - 六腳風情漫遊</title>
     <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/font.css">
     <style>
         /* 左側滿版返回首頁按鈕 */
         .side-back-btn {
             position: fixed;
             top: 0;
             left: 0;
-            width: 100px;
+            width: 88px;
             height: 100vh;
             z-index: 1000;
-            
-            /* 置中中間的箭頭 */
+
             display: flex;
             align-items: center;
             justify-content: center;
             text-decoration: none;
-            
-            /* 半透明底色與高斯模糊 */
+
             background: rgba(255, 255, 255, 0.08);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             border-right: 1px solid rgba(255, 255, 255, 0.15);
             cursor: pointer;
-            
-            /* 動畫過渡 */
+
             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
@@ -42,64 +40,146 @@
 
         /* 滑鼠懸停互動效果 */
         .side-back-btn:hover {
-            width: 130px; /* 寬度微幅伸展 */
+            width: 112px;
             background: rgba(255, 255, 255, 0.18);
             box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25);
         }
 
         .side-back-btn:hover svg {
             fill: #ffffff;
-            transform: translateX(-5px); /* 箭頭往左微移提示返回 */
+            transform: translateX(-5px);
+        }
+
+        .credits-container {
+            width: 100%;
+            max-width: 760px;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 72px 24px 72px 112px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .credits-heading {
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            line-height: 1.1;
+            margin: 0 0 20px 0;
+        }
+
+        #global-intro {
+            font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+            color: #9b9b9b;
+            min-height: 68px;
+            margin: 0 auto 36px auto;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            font-weight: normal;
+            line-height: 1.7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .credits-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            width: 100%;
+            align-items: center;
         }
 
         .highlight {
+            font-size: clamp(1.35rem, 2.8vw, 1.9rem);
             font-weight: bold;
+            letter-spacing: 3px;
             background-color: transparent;
             transition: all 0.3s ease;
             cursor: pointer;
-            margin-bottom: 10px;
+            margin: 0;
+            padding: 8px 20px;
         }
 
         .highlight:hover {
             color: #d32f2f;
+            transform: translateY(-2px);
         }
 
-        #global-intro {
-            font-size: 24px;
-            color: #9b9b9b;
-            min-height: 40px;
-            margin: 20px auto 40px auto;
-            max-width: 600px;
-            text-align: center;
-            font-weight: normal;
-            line-height: 1.6;
+        @media (max-width: 768px) {
+            .side-back-btn {
+                width: 100%;
+                height: 56px;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            }
+
+            .side-back-btn:hover {
+                width: 100%;
+            }
+
+            .credits-container {
+                padding: 96px 20px 56px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .credits-container {
+                padding: 84px 16px 40px 16px;
+            }
+
+            .credits-heading {
+                margin-bottom: 16px;
+            }
+
+            #global-intro {
+                min-height: 84px;
+                margin-bottom: 24px;
+                font-size: 1rem;
+                line-height: 1.65;
+            }
+
+            .credits-list {
+                gap: 12px;
+            }
+
+            .highlight {
+                font-size: 1.2rem;
+                letter-spacing: 2px;
+                padding: 6px 12px;
+            }
         }
     </style>
 </head>
-<body style="padding: 0px; margin: 0px;">
+<body>
 
-    <!-- 左側滿版返回首頁按鈕（請將 href 改為你的首頁檔名，如 index.html 或 index.php） -->
+    <!-- 左側滿版返回首頁按鈕 -->
     <a href="index.html" class="side-back-btn" title="返回主頁" aria-label="返回主頁">
         <svg viewBox="0 0 24 24">
             <!-- 向左三角形 -->
             <polygon points="16,4 6,12 16,20" />
         </svg>
     </a>
-    
-    <p style="font-size: 100px; text-align: center; margin-bottom: 10px;">credits</p>
-    
-    <!-- 1. 核心改動：在 credits 和名字中間放置唯一的共享看板 -->
-    <div id="global-intro"></div>
 
-    <!-- 2. 名字列表 -->
-    <div style="text-align: center;">
-        <h1 class="highlight" onclick="showIntro(this, '大家好！我是郭奕竑，負責本次專案的 CSS 與 UI。')">1144529 郭奕竑</h1>
-        <h1 class="highlight" onclick="showIntro(this, '大家好我是葉振甫，負責資料庫、網站設計理念與構想')">1144574 葉振甫</h1>
-        <h1 class="highlight" onclick="showIntro(this, '各位好，我是許棋恆，我負責網站階層架構、網站各頁面間的超連結關係')">1144577 許棋恆</h1>
-        <!--h1 class="highlight" onclick="showIntro(this, 'Hi！我是周煒喆，負責程式碼的除錯（Debug）以及動畫效果的調校。')">1144543 周煒喆</h1-->
-        <h1 class="highlight" onclick="showIntro(this, '大家好！我是周晉瑋，負責與專題主題相關之旅遊網站設計分析、網站將提供或應用之資訊與功能說明')">1144544 周晉瑋</h1>
-    </div>    
-    <br><br>
+    <div class="credits-container">
+        <p class="credits-heading">credits</p>
+
+        <!-- 共享介紹看板 -->
+        <div id="global-intro"></div>
+
+        <!-- 名字列表 -->
+        <div class="credits-list">
+            <h1 class="highlight" onclick="showIntro(this, '大家好！我是郭奕竑，負責本次專案的 CSS 與 UI。')">1144529 郭奕竑</h1>
+            <h1 class="highlight" onclick="showIntro(this, '大家好我是葉振甫，負責資料庫、網站設計理念與構想')">1144574 葉振甫</h1>
+            <h1 class="highlight" onclick="showIntro(this, '各位好，我是許棋恆，我負責網站階層架構、網站各頁面間的超連結關係')">1144577 許棋恆</h1>
+            <!--h1 class="highlight" onclick="showIntro(this, 'Hi！我是周煒喆，負責程式碼的除錯（Debug）以及動畫效果的調校。')">1144543 周煒喆</h1-->
+            <h1 class="highlight" onclick="showIntro(this, '大家好！我是周晉瑋，負責與專題主題相關之旅遊網站設計分析、網站將提供或應用之資訊與功能說明')">1144544 周晉瑋</h1>
+        </div>
+    </div>
 
     <!-- JavaScript 切換與自動打字邏輯 -->
     <script>

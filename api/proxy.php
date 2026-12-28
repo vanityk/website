@@ -3,7 +3,8 @@ header('Content-Type: application/json; charset=utf-8');
 
 $endpoint = isset($_GET['endpoint']) ? trim($_GET['endpoint']) : '';
 // 僅允許白名單路徑，避免 SSRF
-if (!preg_match('#^(auth/(register|login|logout|me|profile|password|account)|favorites/(attractions|restaurants)(/\d+)?|attractions|restaurants)$#', $endpoint)) {
+$allowed = '#^(auth/(register|login|logout|me|profile|password|account|forgot-password|reset-password)|favorites/(attractions|restaurants)(/\d+)?|comments(/\d+)?|admin/(users(/\d+)?|comments(/\d+)?)|attractions|restaurants)$#';
+if (!preg_match($allowed, $endpoint)) {
     http_response_code(400);
     echo json_encode(['error' => '不合法的 API 路徑'], JSON_UNESCAPED_UNICODE);
     exit;
@@ -15,14 +16,19 @@ if (!function_exists('curl_init')) {
     exit;
 }
 
-$targetUrl = 'http://127.0.0.1:3000/api/' . $endpoint;
+// 轉發除 endpoint 外的額外查詢參數（例如 target_key）
+$extraQuery = $_GET;
+unset($extraQuery['endpoint']);
+$queryString = !empty($extraQuery) ? ('?' . http_build_query($extraQuery)) : '';
+
+$targetUrl = 'http://127.0.0.1:3000/api/' . $endpoint . $queryString;
 $method = $_SERVER['REQUEST_METHOD'];
 $rawBody = file_get_contents('php://input');
 
 $ch = curl_init($targetUrl);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_HEADER, true);
-curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+curl_setopt($ch, CURLOPT_TIMEOUT, 12);
 curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
 
 $headers = ['Accept: application/json'];

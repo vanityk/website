@@ -1,19 +1,24 @@
 // js/site-features.js
-// 全站互動功能：首頁輪播、景點美食幸運輪盤、會員登入／註冊／帳號管理、我的最愛與留言板
+// 全站互動功能：首頁輪播、景點美食幸運輪盤、雜湊密碼會員／帳號管理／忘記密碼 Gmail 驗證、
+// 我的最愛，以及支援本人編輯(edited)與刪除＋管理員刪文的留言系統
 (function () {
   const LS_USER_KEY = 'liujiao_demo_user';
   const LS_USERS_DB_KEY = 'liujiao_demo_users_db';
   const LS_FAVS_PREFIX = 'liujiao_favs_';
-  const LS_COMMENTS_KEY = 'liujiao_comments_v1';
+  const LS_COMMENTS_KEY = 'liujiao_comments_v2';
+  const LS_RESET_KEY = 'liujiao_demo_reset_codes';
 
   const appState = {
-    user: null,          // { id, username, email, display_name, mode: 'server' | 'local' }
+    user: null,          // { id, username, email, display_name, role, mode: 'server' | 'local' }
     backendOnline: false,
     favorites: [],       // [{ uniqueKey, itemType, id, name, note }]
     wheelRestaurants: [],
     wheelRotation: 0,
     wheelSpinning: false,
-    wheelWinner: null
+    wheelWinner: null,
+    activeDetailKey: null,
+    editingCommentId: null,
+    forgotEmail: ''
   };
 
   function escapeHTML(str) {
@@ -24,6 +29,14 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function formatDateTime(raw) {
+    if (!raw) return '';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
   function getCatalog() {
@@ -40,11 +53,15 @@
   }
 
   function getLocalUsersDB() {
+    let raw = [];
     try {
-      return JSON.parse(localStorage.getItem(LS_USERS_DB_KEY) || '[]');
+      raw = JSON.parse(localStorage.getItem(LS_USERS_DB_KEY) || '[]');
     } catch (_) {
-      return [];
+      raw = [];
     }
+    const { users, changed } = window.LiujiaoHash.normalizeAndSeedLocalUsers(raw);
+    if (changed) saveLocalUsersDB(users);
+    return users;
   }
 
   function saveLocalUsersDB(users) {
@@ -116,10 +133,11 @@
   }
 
   /* =========================================================
-     2. 會員登入／登出／帳號管理 ＆ 我的最愛
+     2. API 代理呼叫工具
      ========================================================= */
   async function apiProxy(endpoint, options = {}) {
-    const res = await fetch(`api/proxy.php?endpoint=${encodeURIComponent(endpoint)}`, {
+    const query = options.query ? `&${new URLSearchParams(options.query).toString()}` : '';
+    const res = await fetch(`api/proxy.php?endpoint=${encodeURIComponent(endpoint)}${query}`, {
       method: options.method || 'GET',
       headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
       body: options.body ? JSON.stringify(options.body) : undefined,
@@ -137,6 +155,9 @@
     return { ok: res.ok, status: res.status, data };
   }
 
+  /* =========================================================
+     3. 會員登入／登出／忘記密碼／帳號管理 ＆ 我的最愛
+     ========================================================= */
   function getLocalFavKey(usernameOverride) {
     const uid = usernameOverride || (appState.user ? appState.user.username : 'guest');
     return `${LS_FAVS_PREFIX}${uid}`;
@@ -158,17 +179,35 @@
   }
 
   async function initAuthAndFavorites() {
+    // 確保本機帳號庫完成雜湊正規化與預設管理員初始化
+    getLocalUsersDB();
+
     try {
       const me = await apiProxy('auth/me');
       appState.backendOnline = true;
       if (me.ok && me.data && me.data.id) {
-        appState.user = Object.assign({ mode: 'server' }, me.data);
+        appState.user = Object.assign({ mode: 'server', role: me.data.role || 'user' }, me.data);
       }
     } catch (_) {
       appState.backendOnline = false;
       try {
         const cached = localStorage.getItem(LS_USER_KEY);
-        if (cached) appState.user = JSON.parse(cached);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          const dbUser = getLocalUsersDB().find(u => u.username === parsed.username);
+          if (dbUser) {
+            appState.user = {
+              id: dbUser.id,
+              username: dbUser.username,
+              email: dbUser.email,
+              display_name: dbUser.display_name,
+              role: dbUser.role || 'user',
+              mode: 'local'
+            };
+          } else {
+            localStorage.removeItem(LS_USER_KEY);
+          }
+        }
       } catch (__) {}
     }
 
@@ -380,7 +419,11 @@
 
     if (appState.user) {
       const displayName = escapeHTML(appState.user.display_name || appState.user.username);
+      const adminLink = appState.user.role === 'admin'
+        ? `<a href="admin.html" class="nav-admin-link">管理後台</a>`
+        : '';
       slot.innerHTML = `
+        ${adminLink}
         <button type="button" class="nav-pill-btn" id="open-account-btn" title="管理個人帳號">${displayName} · 帳號管理</button>
       `;
       const accBtn = document.getElementById('open-account-btn');
@@ -401,6 +444,9 @@
     closeAccountModal();
     renderAuthNav();
     await loadFavorites();
+    if (appState.activeDetailKey) {
+      openDetailByKey(appState.activeDetailKey);
+    }
   }
 
   function openAuthModal() {
@@ -417,21 +463,7 @@
     overlay.setAttribute('aria-hidden', 'true');
   }
 
-  function countMyComments() {
-    if (!appState.user) return 0;
-    const names = new Set([appState.user.display_name, appState.user.username].filter(Boolean));
-    const map = getCommentsMap();
-    let count = 0;
-    Object.values(map).forEach(arr => {
-      if (!Array.isArray(arr)) return;
-      arr.forEach(c => {
-        if (names.has(c.author)) count += 1;
-      });
-    });
-    return count;
-  }
-
-  function openAccountModal() {
+  async function openAccountModal() {
     if (!appState.user) {
       openAuthModal();
       return;
@@ -440,8 +472,9 @@
     if (!overlay) return;
 
     const u = appState.user;
-    const modeLabel = u.mode === 'server' ? '已連線至 MariaDB 會員資料庫' : '本機瀏覽器帳號模式';
-    document.getElementById('account-status-line').textContent = `帳號狀態：${modeLabel}`;
+    const roleLabel = u.role === 'admin' ? '管理員' : '一般會員';
+    const modeLabel = u.mode === 'server' ? '已連線至 MariaDB 資料庫（bcrypt 雜湊儲存）' : '本機瀏覽器模式（SHA-256 加鹽雜湊儲存）';
+    document.getElementById('account-status-line').textContent = `身分：${roleLabel} ｜ ${modeLabel}`;
     document.getElementById('account-username-display').value = u.username || '';
     document.getElementById('account-display-name').value = u.display_name || u.username || '';
     document.getElementById('account-email').value = u.email || '';
@@ -450,7 +483,7 @@
     const restCount = appState.favorites.filter(f => f.itemType === 'restaurant').length;
     document.getElementById('stat-fav-attractions').textContent = String(attrCount);
     document.getElementById('stat-fav-restaurants').textContent = String(restCount);
-    document.getElementById('stat-comments').textContent = String(countMyComments());
+    document.getElementById('stat-comments').textContent = String(await countMyComments());
 
     document.getElementById('account-profile-msg').textContent = '';
     document.getElementById('account-password-msg').textContent = '';
@@ -527,7 +560,6 @@
         }
       }
 
-      // 本機帳號模式
       const users = getLocalUsersDB();
       const duplicate = users.some(u => u.username !== appState.user.username && u.email === email);
       if (duplicate) {
@@ -548,7 +580,7 @@
       profileMsg.textContent = '個人資料已更新。';
     });
 
-    // 變更密碼
+    // 變更密碼（一律雜湊儲存）
     passwordForm.addEventListener('submit', async e => {
       e.preventDefault();
       if (!appState.user) return;
@@ -574,7 +606,7 @@
             return;
           }
           passwordForm.reset();
-          passwordMsg.textContent = '密碼已成功更新。';
+          passwordMsg.textContent = '密碼已更新（以雜湊格式安全儲存）。';
           return;
         } catch (_) {
           passwordMsg.textContent = '無法連線至伺服器，密碼未變更。';
@@ -582,17 +614,17 @@
         }
       }
 
-      // 本機帳號模式
       const users = getLocalUsersDB();
       const target = users.find(u => u.username === appState.user.username);
-      if (!target || target.password !== current_password) {
+      if (!target || !window.LiujiaoHash.verifyPassword(current_password, target.password_hash)) {
         passwordMsg.textContent = '目前密碼輸入不正確。';
         return;
       }
-      target.password = new_password;
+      target.password_hash = window.LiujiaoHash.hashPassword(new_password);
+      delete target.password;
       saveLocalUsersDB(users);
       passwordForm.reset();
-      passwordMsg.textContent = '密碼已成功更新。';
+      passwordMsg.textContent = '密碼已更新（以 SHA-256 加鹽雜湊儲存）。';
     });
 
     // 刪除帳號
@@ -625,10 +657,9 @@
         }
       }
 
-      // 本機帳號模式
       const users = getLocalUsersDB();
       const idx = users.findIndex(u => u.username === appState.user.username);
-      if (idx < 0 || users[idx].password !== password) {
+      if (idx < 0 || !window.LiujiaoHash.verifyPassword(password, users[idx].password_hash)) {
         deleteMsg.textContent = '密碼錯誤，無法刪除帳號。';
         return;
       }
@@ -655,8 +686,27 @@
     const tabs = overlay.querySelectorAll('[data-auth-tab]');
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');
+    const forgotPanel = document.getElementById('forgot-panel');
+    const forgotSendForm = document.getElementById('forgot-send-form');
+    const forgotResetForm = document.getElementById('forgot-reset-form');
+    const openForgotBtn = document.getElementById('open-forgot-btn');
+    const backToLoginBtn = document.getElementById('back-to-login-btn');
+
     const loginMsg = document.getElementById('login-msg');
     const registerMsg = document.getElementById('register-msg');
+    const forgotSendMsg = document.getElementById('forgot-send-msg');
+    const forgotResetMsg = document.getElementById('forgot-reset-msg');
+
+    function showAuthView(view) {
+      tabs.forEach(t => t.classList.toggle('is-active', t.getAttribute('data-auth-tab') === view));
+      loginForm.hidden = view !== 'login';
+      registerForm.hidden = view !== 'register';
+      forgotPanel.hidden = view !== 'forgot';
+      loginMsg.textContent = '';
+      registerMsg.textContent = '';
+      forgotSendMsg.textContent = '';
+      forgotResetMsg.textContent = '';
+    }
 
     if (closeBtn) closeBtn.addEventListener('click', closeAuthModal);
     overlay.addEventListener('click', e => {
@@ -664,16 +714,20 @@
     });
 
     tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        const mode = tab.getAttribute('data-auth-tab');
-        tabs.forEach(t => t.classList.toggle('is-active', t === tab));
-        loginForm.hidden = mode !== 'login';
-        registerForm.hidden = mode !== 'register';
-        loginMsg.textContent = '';
-        registerMsg.textContent = '';
-      });
+      tab.addEventListener('click', () => showAuthView(tab.getAttribute('data-auth-tab')));
     });
 
+    if (openForgotBtn) {
+      openForgotBtn.addEventListener('click', () => {
+        forgotResetForm.hidden = true;
+        showAuthView('forgot');
+      });
+    }
+    if (backToLoginBtn) {
+      backToLoginBtn.addEventListener('click', () => showAuthView('login'));
+    }
+
+    // 登入
     loginForm.addEventListener('submit', async e => {
       e.preventDefault();
       const fd = new FormData(loginForm);
@@ -688,22 +742,24 @@
           loginMsg.textContent = res.data.error || '帳號或密碼錯誤';
           return;
         }
-        // 補拉完整 email 等資訊
         const me = await apiProxy('auth/me').catch(() => null);
         appState.user = Object.assign({ mode: 'server' }, (me && me.ok ? me.data : res.data));
         renderAuthNav();
         await loadFavorites();
         closeAuthModal();
         loginForm.reset();
+        if (appState.activeDetailKey) openDetailByKey(appState.activeDetailKey);
         return;
       } catch (_) {
         appState.backendOnline = false;
         const localUsers = getLocalUsersDB();
         const found = localUsers.find(
-          u => (u.username === username || u.email === username) && u.password === password
+          u =>
+            (u.username === username || u.email === username) &&
+            window.LiujiaoHash.verifyPassword(password, u.password_hash)
         );
         if (!found) {
-          loginMsg.textContent = '找不到此本機帳號（若尚未註冊，請先點上方「建立帳號」）。';
+          loginMsg.textContent = '帳號或密碼錯誤（若尚未註冊，請點上方「建立帳號」）。';
           return;
         }
         appState.user = {
@@ -711,6 +767,7 @@
           username: found.username,
           email: found.email || '',
           display_name: found.display_name || found.username,
+          role: found.role || 'user',
           mode: 'local'
         };
         localStorage.setItem(LS_USER_KEY, JSON.stringify(appState.user));
@@ -718,9 +775,11 @@
         await loadFavorites();
         closeAuthModal();
         loginForm.reset();
+        if (appState.activeDetailKey) openDetailByKey(appState.activeDetailKey);
       }
     });
 
+    // 註冊（一律雜湊儲存密碼）
     registerForm.addEventListener('submit', async e => {
       e.preventDefault();
       const fd = new FormData(registerForm);
@@ -740,11 +799,12 @@
           registerMsg.textContent = res.data.error || '註冊失敗';
           return;
         }
-        appState.user = Object.assign({ mode: 'server', email }, res.data);
+        appState.user = Object.assign({ mode: 'server', email, role: 'user' }, res.data);
         renderAuthNav();
         await loadFavorites();
         closeAuthModal();
         registerForm.reset();
+        if (appState.activeDetailKey) openDetailByKey(appState.activeDetailKey);
         return;
       } catch (_) {
         appState.backendOnline = false;
@@ -753,15 +813,121 @@
           registerMsg.textContent = '此帳號或 Email 已被註冊';
           return;
         }
-        const created = { id: Date.now(), username, email, display_name, password };
+        const created = {
+          id: Date.now(),
+          username,
+          email,
+          display_name,
+          role: 'user',
+          password_hash: window.LiujiaoHash.hashPassword(password),
+          created_at: new Date().toISOString()
+        };
         localUsers.push(created);
         saveLocalUsersDB(localUsers);
-        appState.user = { id: created.id, username, email, display_name, mode: 'local' };
+        appState.user = { id: created.id, username, email, display_name, role: 'user', mode: 'local' };
         localStorage.setItem(LS_USER_KEY, JSON.stringify(appState.user));
         renderAuthNav();
         await loadFavorites();
         closeAuthModal();
         registerForm.reset();
+        if (appState.activeDetailKey) openDetailByKey(appState.activeDetailKey);
+      }
+    });
+
+    // 忘記密碼 Step 1：寄送 Gmail 驗證碼
+    forgotSendForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = String(document.getElementById('forgot-email-input').value || '').trim();
+      appState.forgotEmail = email;
+      forgotSendMsg.textContent = '寄送驗證碼中...';
+      forgotResetMsg.textContent = '';
+
+      try {
+        const res = await apiProxy('auth/forgot-password', { method: 'POST', body: { email } });
+        appState.backendOnline = true;
+        if (!res.ok) {
+          forgotSendMsg.textContent = res.data.error || '寄送失敗';
+          return;
+        }
+        if (res.data.demo_mode && res.data.demo_code) {
+          forgotSendMsg.textContent = `${res.data.message}（測試驗證碼：${res.data.demo_code}）`;
+        } else {
+          forgotSendMsg.textContent = res.data.message || `驗證碼已寄送至 ${email}。`;
+        }
+        forgotResetForm.hidden = false;
+        return;
+      } catch (_) {
+        // 本機離線模式模擬 Gmail 驗證碼（驗證碼同樣以雜湊儲存）
+        const localUsers = getLocalUsersDB();
+        const found = localUsers.find(u => u.email === email);
+        if (!found) {
+          forgotSendMsg.textContent = '查無此 Email 註冊的帳號。';
+          return;
+        }
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const record = {
+          email: email.toLowerCase(),
+          code_hash: window.LiujiaoHash.sha256(`${email.toLowerCase()}:${code}`),
+          expires_at: Date.now() + 10 * 60 * 1000
+        };
+        try { localStorage.setItem(LS_RESET_KEY, JSON.stringify(record)); } catch (__) {}
+        forgotSendMsg.textContent = `目前為離線模式（未連到後端 Gmail SMTP），本機測試驗證碼為：${code}（10 分鐘內有效）。`;
+        forgotResetForm.hidden = false;
+      }
+    });
+
+    // 忘記密碼 Step 2：驗證碼核對並重設為雜湊新密碼
+    forgotResetForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(forgotResetForm);
+      const code = String(fd.get('code') || '').trim();
+      const new_password = String(fd.get('new_password') || '');
+      const confirm_password = String(fd.get('confirm_password') || '');
+
+      if (new_password !== confirm_password) {
+        forgotResetMsg.textContent = '兩次輸入的新密碼不一致。';
+        return;
+      }
+      forgotResetMsg.textContent = '驗證並更新密碼中...';
+
+      try {
+        const res = await apiProxy('auth/reset-password', {
+          method: 'POST',
+          body: { email: appState.forgotEmail, code, new_password }
+        });
+        appState.backendOnline = true;
+        if (!res.ok) {
+          forgotResetMsg.textContent = res.data.error || '驗證失敗';
+          return;
+        }
+        forgotResetForm.reset();
+        forgotSendForm.reset();
+        showAuthView('login');
+        loginMsg.textContent = res.data.message || '密碼已成功重設，請使用新密碼登入。';
+        return;
+      } catch (_) {
+        let record = null;
+        try { record = JSON.parse(localStorage.getItem(LS_RESET_KEY) || 'null'); } catch (__) {}
+        const emailLower = appState.forgotEmail.toLowerCase();
+        const expectedHash = window.LiujiaoHash.sha256(`${emailLower}:${code}`);
+        if (!record || record.email !== emailLower || record.code_hash !== expectedHash || Date.now() > record.expires_at) {
+          forgotResetMsg.textContent = '驗證碼錯誤或已過期，請重新申請。';
+          return;
+        }
+        const localUsers = getLocalUsersDB();
+        const target = localUsers.find(u => u.email.toLowerCase() === emailLower);
+        if (!target) {
+          forgotResetMsg.textContent = '找不到對應帳號。';
+          return;
+        }
+        target.password_hash = window.LiujiaoHash.hashPassword(new_password);
+        delete target.password;
+        saveLocalUsersDB(localUsers);
+        try { localStorage.removeItem(LS_RESET_KEY); } catch (__) {}
+        forgotResetForm.reset();
+        forgotSendForm.reset();
+        showAuthView('login');
+        loginMsg.textContent = '密碼已透過驗證碼成功重設（雜湊儲存），請用新密碼登入。';
       }
     });
 
@@ -770,7 +936,7 @@
   }
 
   /* =========================================================
-     3. 景點美食幸運輪盤（選擇景點 → 附近美食轉盤 → 再玩一次 / 就決定是你了）
+     4. 景點美食幸運輪盤
      ========================================================= */
   const WHEEL_PALETTE = [
     { bg: '#5C3D2E', text: '#F7F4EE' },
@@ -954,50 +1120,193 @@
   }
 
   /* =========================================================
-     4. 景點／餐廳詳細資訊彈窗 ＋ 旅人留言互動區
+     5. 留言系統（支援 MariaDB + 本機備援、本人編輯顯示 edited、本人或管理員刪除）
      ========================================================= */
-  function getCommentsMap() {
+  function getLocalCommentsAll() {
     try {
-      return JSON.parse(localStorage.getItem(LS_COMMENTS_KEY) || '{}');
+      const list = JSON.parse(localStorage.getItem(LS_COMMENTS_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
     } catch (_) {
-      return {};
+      return [];
     }
   }
 
-  function getItemComments(uniqueKey, item) {
-    const map = getCommentsMap();
-    if (Array.isArray(map[uniqueKey]) && map[uniqueKey].length) {
-      return map[uniqueKey];
+  function saveLocalCommentsAll(list) {
+    try {
+      localStorage.setItem(LS_COMMENTS_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  async function fetchCommentsForTarget(targetKey) {
+    if (appState.backendOnline) {
+      try {
+        const res = await apiProxy('comments', { query: { target_key: targetKey } });
+        if (res.ok && Array.isArray(res.data)) {
+          return res.data;
+        }
+      } catch (_) {}
     }
-    return [
-      {
-        author: '嘉大資管旅人',
-        time: '2026/12/20',
-        text: `實際騎車來過「${item.name}」，照著網站的停車建議停非常順利。`
-      }
-    ];
+    return getLocalCommentsAll().filter(c => c.target_key === targetKey);
   }
 
-  function addItemComment(uniqueKey, item, text) {
-    const map = getCommentsMap();
-    const list = getItemComments(uniqueKey, item).slice();
-    const author = appState.user ? (appState.user.display_name || appState.user.username) : '自駕旅人';
-    const now = new Date();
-    const time = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
-    list.unshift({ author, time, text });
-    map[uniqueKey] = list;
-    try { localStorage.setItem(LS_COMMENTS_KEY, JSON.stringify(map)); } catch (_) {}
+  async function countMyComments() {
+    if (!appState.user) return 0;
+    if (appState.backendOnline && appState.user.mode === 'server') {
+      try {
+        const res = await apiProxy('comments');
+        if (res.ok && Array.isArray(res.data)) {
+          return res.data.filter(c => Number(c.user_id) === Number(appState.user.id)).length;
+        }
+      } catch (_) {}
+    }
+    return getLocalCommentsAll().filter(
+      c => c.author_username === appState.user.username || String(c.user_id) === String(appState.user.id)
+    ).length;
   }
 
-  function openDetailByKey(uniqueKey) {
+  async function createComment(item, content) {
+    if (!appState.user) return;
+    if (appState.backendOnline && appState.user.mode === 'server') {
+      const res = await apiProxy('comments', {
+        method: 'POST',
+        body: { target_key: item.uniqueKey, target_name: item.name, content }
+      });
+      if (!res.ok) throw new Error(res.data.error || '留言失敗');
+      return;
+    }
+
+    const list = getLocalCommentsAll();
+    list.unshift({
+      id: Date.now(),
+      target_key: item.uniqueKey,
+      target_name: item.name,
+      user_id: appState.user.id,
+      author_username: appState.user.username,
+      author_name: appState.user.display_name || appState.user.username,
+      content,
+      is_edited: 0,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    });
+    saveLocalCommentsAll(list);
+  }
+
+  async function editComment(commentId, nextContent) {
+    if (!appState.user) return;
+    if (appState.backendOnline && appState.user.mode === 'server') {
+      const res = await apiProxy(`comments/${commentId}`, {
+        method: 'PUT',
+        body: { content: nextContent }
+      });
+      if (!res.ok) throw new Error(res.data.error || '編輯失敗');
+      return;
+    }
+
+    const list = getLocalCommentsAll();
+    const target = list.find(c => String(c.id) === String(commentId));
+    if (!target) throw new Error('找不到這則留言');
+    const isOwner =
+      String(target.user_id) === String(appState.user.id) ||
+      target.author_username === appState.user.username;
+    if (!isOwner) throw new Error('只能編輯自己的留言');
+    target.content = nextContent;
+    target.is_edited = 1;
+    target.updated_at = new Date().toISOString();
+    saveLocalCommentsAll(list);
+  }
+
+  async function deleteComment(commentId) {
+    if (!appState.user) return;
+    if (appState.backendOnline && appState.user.mode === 'server') {
+      const res = await apiProxy(`comments/${commentId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error(res.data.error || '刪除失敗');
+      return;
+    }
+
+    const list = getLocalCommentsAll();
+    const idx = list.findIndex(c => String(c.id) === String(commentId));
+    if (idx < 0) throw new Error('找不到這則留言');
+    const target = list[idx];
+    const isOwner =
+      String(target.user_id) === String(appState.user.id) ||
+      target.author_username === appState.user.username;
+    const isAdmin = appState.user.role === 'admin';
+    if (!isOwner && !isAdmin) throw new Error('權限不足');
+    list.splice(idx, 1);
+    saveLocalCommentsAll(list);
+  }
+
+  function isCommentOwner(comment) {
+    if (!appState.user) return false;
+    if (comment.user_id && appState.user.id && String(comment.user_id) === String(appState.user.id)) return true;
+    if (comment.author_username && appState.user.username && comment.author_username === appState.user.username) return true;
+    return false;
+  }
+
+  async function openDetailByKey(uniqueKey) {
     const item = findItemByKey(uniqueKey);
     const overlay = document.getElementById('detail-modal-overlay');
     const body = document.getElementById('detail-modal-body');
     if (!item || !overlay || !body) return;
 
+    appState.activeDetailKey = uniqueKey;
     const isRestaurant = item.itemType === 'restaurant';
     const saved = isFavorite(item.itemType, item.id, item.name);
-    const comments = getItemComments(uniqueKey, item);
+    const comments = await fetchCommentsForTarget(uniqueKey);
+    const isAdmin = Boolean(appState.user && appState.user.role === 'admin');
+
+    const commentsHTML = comments.length
+      ? comments
+          .map(c => {
+            const owner = isCommentOwner(c);
+            const canDelete = owner || isAdmin;
+            const editedTag = Number(c.is_edited) ? '<span class="comment-edited-tag">(edited)</span>' : '';
+            const isEditing = String(appState.editingCommentId) === String(c.id);
+
+            const actionsHTML =
+              owner || canDelete
+                ? `<span class="comment-actions">
+                    ${owner && !isEditing ? `<button type="button" class="comment-action-btn" data-comment-edit="${escapeHTML(c.id)}">編輯</button>` : ''}
+                    ${canDelete ? `<button type="button" class="comment-action-btn" data-comment-delete="${escapeHTML(c.id)}">${owner ? '刪除' : '刪除（管理員）'}</button>` : ''}
+                  </span>`
+                : '';
+
+            const bodyHTML = isEditing
+              ? `<form class="comment-edit-form" data-comment-save-form="${escapeHTML(c.id)}">
+                   <textarea required maxlength="500">${escapeHTML(c.content)}</textarea>
+                   <div class="comment-edit-btns">
+                     <button type="button" class="fav-remove-btn" data-comment-cancel>取消</button>
+                     <button type="submit" class="tf-detail-btn" style="margin-left:0;">儲存編輯</button>
+                   </div>
+                 </form>`
+              : `<div>${escapeHTML(c.content)}</div>`;
+
+            return `
+              <div class="detail-comment-item">
+                <div class="detail-comment-meta">
+                  <span>
+                    <strong>${escapeHTML(c.author_name || c.author || '旅人')}</strong>
+                    ・ ${escapeHTML(formatDateTime(c.created_at || c.time))}
+                    ${editedTag}
+                  </span>
+                  ${actionsHTML}
+                </div>
+                ${bodyHTML}
+              </div>
+            `;
+          })
+          .join('')
+      : '<div class="detail-comment-item">目前還沒有留言，成為第一位分享心得的旅人吧。</div>';
+
+    const commentComposerHTML = appState.user
+      ? `<form class="detail-comment-form" id="detail-comment-form">
+           <input type="text" id="detail-comment-input" required maxlength="500" placeholder="以「${escapeHTML(appState.user.display_name || appState.user.username)}」身分留言...">
+           <button type="submit" class="wheel-primary-btn">送出留言</button>
+         </form>`
+      : `<div class="comment-login-prompt">
+           <span>請先登入會員即可發表留言，並隨時編輯或刪除自己的留言。</span>
+           <button type="button" class="tf-detail-btn" id="detail-login-trigger" style="margin-left:0;">登入 / 註冊</button>
+         </div>`;
 
     body.innerHTML = `
       <div class="detail-head">
@@ -1054,22 +1363,8 @@
 
       <div class="detail-block">
         <h4>旅人留言交流（${comments.length}）</h4>
-        <div class="detail-comments-list" id="detail-comments-list">
-          ${comments
-            .map(
-              c => `
-                <div class="detail-comment-item">
-                  <div class="detail-comment-meta"><strong>${escapeHTML(c.author)}</strong> ・ ${escapeHTML(c.time)}</div>
-                  <div>${escapeHTML(c.text)}</div>
-                </div>
-              `
-            )
-            .join('')}
-        </div>
-        <form class="detail-comment-form" id="detail-comment-form">
-          <input type="text" id="detail-comment-input" required maxlength="160" placeholder="分享你的停車心得、推薦餐點或旅遊感想...">
-          <button type="submit" class="wheel-primary-btn">送出留言</button>
-        </form>
+        <div class="detail-comments-list" id="detail-comments-list">${commentsHTML}</div>
+        ${commentComposerHTML}
       </div>
     `;
 
@@ -1082,17 +1377,74 @@
       });
     }
 
+    const loginTrigger = document.getElementById('detail-login-trigger');
+    if (loginTrigger) {
+      loginTrigger.addEventListener('click', openAuthModal);
+    }
+
     const commentForm = document.getElementById('detail-comment-form');
     if (commentForm) {
-      commentForm.addEventListener('submit', e => {
+      commentForm.addEventListener('submit', async e => {
         e.preventDefault();
         const input = document.getElementById('detail-comment-input');
         const val = input ? input.value.trim() : '';
         if (!val) return;
-        addItemComment(uniqueKey, item, val);
-        openDetailByKey(uniqueKey);
+        try {
+          await createComment(item, val);
+          appState.editingCommentId = null;
+          openDetailByKey(uniqueKey);
+        } catch (err) {
+          window.alert(err.message || '發表留言失敗');
+        }
       });
     }
+
+    body.querySelectorAll('[data-comment-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.editingCommentId = btn.getAttribute('data-comment-edit');
+        openDetailByKey(uniqueKey);
+      });
+    });
+
+    body.querySelectorAll('[data-comment-cancel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.editingCommentId = null;
+        openDetailByKey(uniqueKey);
+      });
+    });
+
+    body.querySelectorAll('[data-comment-save-form]').forEach(form => {
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const cid = form.getAttribute('data-comment-save-form');
+        const ta = form.querySelector('textarea');
+        const nextContent = ta ? ta.value.trim() : '';
+        if (!nextContent) return;
+        try {
+          await editComment(cid, nextContent);
+          appState.editingCommentId = null;
+          openDetailByKey(uniqueKey);
+        } catch (err) {
+          window.alert(err.message || '編輯留言失敗');
+        }
+      });
+    });
+
+    body.querySelectorAll('[data-comment-delete]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const cid = btn.getAttribute('data-comment-delete');
+        if (!window.confirm('確定要刪除這則留言嗎？')) return;
+        try {
+          await deleteComment(cid);
+          if (String(appState.editingCommentId) === String(cid)) {
+            appState.editingCommentId = null;
+          }
+          openDetailByKey(uniqueKey);
+        } catch (err) {
+          window.alert(err.message || '刪除留言失敗');
+        }
+      });
+    });
 
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
@@ -1101,6 +1453,8 @@
   function closeDetailModal() {
     const overlay = document.getElementById('detail-modal-overlay');
     if (!overlay) return;
+    appState.activeDetailKey = null;
+    appState.editingCommentId = null;
     overlay.classList.remove('is-open');
     overlay.setAttribute('aria-hidden', 'true');
   }

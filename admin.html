@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理員後台 - 六腳：時光慢行</title>
+    <link rel="stylesheet" href="css/main.css?v=20261228d">
+    <link rel="stylesheet" href="css/font.css?v=20261228d">
+    <link rel="stylesheet" href="css/features.css?v=20261228d">
+    <link rel="stylesheet" href="css/admin.css?v=20261228d">
+    <link rel="icon" href="favicon.ico">
+</head>
+<body>
+    <header>
+        <div class="navbar">
+            <a href="index.html" class="brand-logo" title="返回網站首頁">六腳鄉</a>
+            <nav class="nav-actions" aria-label="後台導覽">
+                <a href="index.html" class="nav-admin-link">返回首頁</a>
+                <button type="button" class="nav-pill-btn is-ghost" id="admin-logout-btn" hidden>登出</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-main admin-main">
+        <!-- 未登入或非管理員時顯示的登入畫面 -->
+        <section id="admin-login-section" class="admin-login-card" hidden>
+            <span class="vlog-eyebrow">ADMIN CONSOLE</span>
+            <h1 class="admin-login-title">管理員後台登入</h1>
+            <p class="admin-login-sub" id="admin-login-hint">請使用管理員帳號登入，以管理全站會員帳號與所有留言。</p>
+            <form id="admin-login-form" class="auth-form">
+                <label class="auth-field">
+                    <span>管理員帳號或 Email</span>
+                    <input type="text" name="username" required autocomplete="username" placeholder="例如：admin">
+                </label>
+                <label class="auth-field">
+                    <span>密碼</span>
+                    <input type="password" name="password" required autocomplete="current-password" placeholder="請輸入管理員密碼">
+                </label>
+                <p class="auth-msg" id="admin-login-msg"></p>
+                <button type="submit" class="wheel-primary-btn auth-submit-btn">登入管理後台</button>
+            </form>
+        </section>
+
+        <!-- 管理員控制台主畫面 -->
+        <section id="admin-dashboard" class="admin-dashboard" hidden>
+            <div class="admin-header-bar">
+                <div>
+                    <h1 class="section-heading" style="margin-bottom: 10px;">管理員控制台</h1>
+                    <p class="section-sub" id="admin-status-bar" style="margin: 0;"></p>
+                </div>
+                <button type="button" class="wheel-secondary-btn" id="admin-refresh-btn">重新整理資料</button>
+            </div>
+
+            <!-- 數據總覽 -->
+            <div class="admin-kpi-grid">
+                <div class="admin-kpi-card">
+                    <span class="admin-kpi-num" id="kpi-total-users">0</span>
+                    <span class="admin-kpi-label">會員總數</span>
+                </div>
+                <div class="admin-kpi-card">
+                    <span class="admin-kpi-num" id="kpi-total-admins">0</span>
+                    <span class="admin-kpi-label">管理員帳號</span>
+                </div>
+                <div class="admin-kpi-card">
+                    <span class="admin-kpi-num" id="kpi-total-comments">0</span>
+                    <span class="admin-kpi-label">全站留言數</span>
+                </div>
+                <div class="admin-kpi-card">
+                    <span class="admin-kpi-num" id="kpi-edited-comments">0</span>
+                    <span class="admin-kpi-label">已編輯留言</span>
+                </div>
+            </div>
+
+            <!-- 分頁切換 -->
+            <div class="admin-tab-bar">
+                <button type="button" class="tf-filter-tab is-active" data-admin-tab="users">會員帳號管理</button>
+                <button type="button" class="tf-filter-tab" data-admin-tab="comments">全站留言管理</button>
+            </div>
+
+            <!-- 分頁 1：會員帳號管理 -->
+            <div id="admin-users-panel" class="admin-panel">
+                <div class="admin-toolbar">
+                    <input type="search" id="admin-user-search" class="tf-search-input" placeholder="搜尋帳號、暱稱或 Email...">
+                </div>
+                <div id="admin-users-list" class="admin-list"></div>
+            </div>
+
+            <!-- 分頁 2：全站留言管理 -->
+            <div id="admin-comments-panel" class="admin-panel" hidden>
+                <div class="admin-toolbar">
+                    <input type="search" id="admin-comment-search" class="tf-search-input" placeholder="搜尋地點、留言者或留言內容...">
+                </div>
+                <div id="admin-comments-list" class="admin-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 編輯會員資料彈窗 -->
+    <div id="admin-edit-user-overlay" class="site-modal-overlay" aria-hidden="true">
+        <div class="site-modal-card auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-edit-user-title">
+            <button type="button" class="site-modal-close" id="admin-edit-user-close" aria-label="關閉">&times;</button>
+            <h2 id="admin-edit-user-title" class="auth-heading">編輯會員帳號</h2>
+            <p class="auth-sub" id="admin-edit-user-sub"></p>
+
+            <form id="admin-edit-user-form" class="auth-form">
+                <input type="hidden" name="id" id="edit-user-id">
+                <label class="auth-field">
+                    <span>顯示暱稱</span>
+                    <input type="text" name="display_name" id="edit-user-display" required maxlength="100">
+                </label>
+                <label class="auth-field">
+                    <span>Email</span>
+                    <input type="email" name="email" id="edit-user-email" required maxlength="255">
+                </label>
+                <label class="auth-field">
+                    <span>權限角色</span>
+                    <select name="role" id="edit-user-role" class="admin-modal-select">
+                        <option value="user">一般會員 (user)</option>
+                        <option value="admin">管理員 (admin)</option>
+                    </select>
+                </label>
+                <label class="auth-field">
+                    <span>重設密碼（選填，留空代表不變更，將以雜湊儲存）</span>
+                    <input type="password" name="new_password" id="edit-user-password" minlength="4" placeholder="至少 4 碼或留空">
+                </label>
+                <p class="auth-msg" id="admin-edit-user-msg"></p>
+                <button type="submit" class="wheel-primary-btn auth-submit-btn">儲存變更</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="index.html">返回網站首頁</a>
+                <span class="footer-sep">|</span>
+                <a href="about-us.html">關於我們</a>
+            </div>
+            <p class="footer-copy">&copy; 2006-2026 六腳：時光慢行 ｜ 管理員後台</p>
+        </div>
+    </footer>
+
+    <script src="js/auth-hash.js?v=20261228d"></script>
+    <script src="js/admin.js?v=20261228d" defer></script>
+</body>
+</html>

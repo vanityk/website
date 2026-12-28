@@ -1,0 +1,504 @@
+// js/admin.js
+// 管理員後台：管理全站會員帳號（暱稱、Email、角色、雜湊重設密碼、刪除）與全站留言（檢視 edited、刪除）
+(function () {
+  const LS_USER_KEY = 'liujiao_demo_user';
+  const LS_USERS_DB_KEY = 'liujiao_demo_users_db';
+  const LS_COMMENTS_KEY = 'liujiao_comments_v2';
+  const LS_FAVS_PREFIX = 'liujiao_favs_';
+
+  const state = {
+    backendOnline: false,
+    currentUser: null,
+    users: [],
+    comments: [],
+    activeTab: 'users',
+    userQuery: '',
+    commentQuery: ''
+  };
+
+  function escapeHTML(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatDateTime(raw) {
+    if (!raw) return '';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  async function apiProxy(endpoint, options = {}) {
+    const res = await fetch(`api/proxy.php?endpoint=${encodeURIComponent(endpoint)}`, {
+      method: options.method || 'GET',
+      headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) throw new Error('PROXY_UNAVAILABLE');
+    const data = await res.json();
+    if (res.status === 502) throw new Error('BACKEND_OFFLINE');
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  function getLocalUsersDB() {
+    let raw = [];
+    try { raw = JSON.parse(localStorage.getItem(LS_USERS_DB_KEY) || '[]'); } catch (_) {}
+    const { users, changed } = window.LiujiaoHash.normalizeAndSeedLocalUsers(raw);
+    if (changed) saveLocalUsersDB(users);
+    return users;
+  }
+
+  function saveLocalUsersDB(users) {
+    try { localStorage.setItem(LS_USERS_DB_KEY, JSON.stringify(users)); } catch (_) {}
+  }
+
+  function getLocalCommentsAll() {
+    try {
+      const list = JSON.parse(localStorage.getItem(LS_COMMENTS_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveLocalCommentsAll(list) {
+    try { localStorage.setItem(LS_COMMENTS_KEY, JSON.stringify(list)); } catch (_) {}
+  }
+
+  function showLoginView(message) {
+    document.getElementById('admin-login-section').hidden = false;
+    document.getElementById('admin-dashboard').hidden = true;
+    document.getElementById('admin-logout-btn').hidden = true;
+    if (message) {
+      document.getElementById('admin-login-msg').textContent = message;
+    }
+  }
+
+  function showDashboardView() {
+    document.getElementById('admin-login-section').hidden = true;
+    document.getElementById('admin-dashboard').hidden = false;
+    document.getElementById('admin-logout-btn').hidden = false;
+
+    const u = state.currentUser;
+    const modeLabel = u.mode === 'server' ? 'MariaDB 伺服器資料庫模式' : '本機瀏覽器備援模式';
+    document.getElementById('admin-status-bar').textContent =
+      `目前登入管理員：${u.display_name || u.username}（${u.username}） ｜ ${modeLabel}`;
+  }
+
+  async function checkSession() {
+    getLocalUsersDB();
+    try {
+      const me = await apiProxy('auth/me');
+      state.backendOnline = true;
+      if (me.ok && me.data && me.data.role === 'admin') {
+        state.currentUser = Object.assign({ mode: 'server' }, me.data);
+        showDashboardView();
+        await loadAdminData();
+        return;
+      }
+      if (me.ok && me.data && me.data.role !== 'admin') {
+        showLoginView('目前登入的帳號不是管理員，請改用管理員帳號登入。');
+        return;
+      }
+      showLoginView();
+      return;
+    } catch (_) {
+      state.backendOnline = false;
+      try {
+        const cached = JSON.parse(localStorage.getItem(LS_USER_KEY) || 'null');
+        if (cached && cached.role === 'admin') {
+          const found = getLocalUsersDB().find(u => u.username === cached.username && u.role === 'admin');
+          if (found) {
+            state.currentUser = {
+              id: found.id,
+              username: found.username,
+              email: found.email,
+              display_name: found.display_name,
+              role: 'admin',
+              mode: 'local'
+            };
+            showDashboardView();
+            await loadAdminData();
+            return;
+          }
+        }
+      } catch (__) {}
+      showLoginView();
+    }
+  }
+
+  async function loadAdminData() {
+    if (state.backendOnline && state.currentUser && state.currentUser.mode === 'server') {
+      try {
+        const [uRes, cRes] = await Promise.all([
+          apiProxy('admin/users'),
+          apiProxy('admin/comments')
+        ]);
+        if (!uRes.ok || !cRes.ok) {
+          showLoginView('權限驗證失敗，請重新登入管理員帳號。');
+          return;
+        }
+        state.users = Array.isArray(uRes.data) ? uRes.data : [];
+        state.comments = Array.isArray(cRes.data) ? cRes.data : [];
+        renderDashboard();
+        return;
+      } catch (_) {
+        state.backendOnline = false;
+      }
+    }
+
+    const localUsers = getLocalUsersDB();
+    const localComments = getLocalCommentsAll();
+    state.users = localUsers.map(u => ({
+      id: u.id,
+      username: u.username,
+      email: u.email,
+      display_name: u.display_name,
+      role: u.role || 'user',
+      created_at: u.created_at,
+      comment_count: localComments.filter(c => c.author_username === u.username || String(c.user_id) === String(u.id)).length,
+      favorite_count: (() => {
+        try {
+          const f = JSON.parse(localStorage.getItem(`${LS_FAVS_PREFIX}${u.username}`) || '[]');
+          return Array.isArray(f) ? f.length : 0;
+        } catch (_) {
+          return 0;
+        }
+      })()
+    }));
+    state.comments = localComments;
+    renderDashboard();
+  }
+
+  function renderDashboard() {
+    document.getElementById('kpi-total-users').textContent = String(state.users.length);
+    document.getElementById('kpi-total-admins').textContent = String(state.users.filter(u => u.role === 'admin').length);
+    document.getElementById('kpi-total-comments').textContent = String(state.comments.length);
+    document.getElementById('kpi-edited-comments').textContent = String(state.comments.filter(c => Number(c.is_edited)).length);
+
+    renderUsersList();
+    renderCommentsList();
+  }
+
+  function renderUsersList() {
+    const container = document.getElementById('admin-users-list');
+    const q = state.userQuery.trim().toLowerCase();
+    const filtered = state.users.filter(u => {
+      if (!q) return true;
+      return [u.username, u.display_name, u.email, u.role]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = '<div class="admin-empty">查無符合條件的會員帳號。</div>';
+      return;
+    }
+
+    container.innerHTML = filtered
+      .map(u => {
+        const isSelf = state.currentUser && String(u.id) === String(state.currentUser.id);
+        const roleLabel = u.role === 'admin' ? '管理員' : '一般會員';
+        return `
+          <article class="admin-row-card">
+            <div class="admin-row-info">
+              <div class="admin-row-title-line">
+                <h3>${escapeHTML(u.display_name || u.username)}</h3>
+                <span class="admin-role-badge ${u.role === 'admin' ? 'is-admin' : ''}">${roleLabel}</span>
+                ${isSelf ? '<span class="admin-role-badge">目前登入中</span>' : ''}
+              </div>
+              <p class="admin-row-meta">
+                帳號：${escapeHTML(u.username)} ｜ Email：${escapeHTML(u.email || '未填寫')}
+              </p>
+              <p class="admin-row-meta">
+                留言數：${Number(u.comment_count || 0)} ｜ 收藏數：${Number(u.favorite_count || 0)} ｜ 建立時間：${escapeHTML(formatDateTime(u.created_at) || '—')}
+              </p>
+            </div>
+            <div class="admin-row-actions">
+              <button type="button" class="tf-action-link" data-edit-user="${escapeHTML(u.id)}">編輯 / 改權限</button>
+              ${!isSelf ? `<button type="button" class="fav-remove-btn" data-delete-user="${escapeHTML(u.id)}">刪除帳號</button>` : ''}
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    container.querySelectorAll('[data-edit-user]').forEach(btn => {
+      btn.addEventListener('click', () => openEditUserModal(btn.getAttribute('data-edit-user')));
+    });
+    container.querySelectorAll('[data-delete-user]').forEach(btn => {
+      btn.addEventListener('click', () => handleDeleteUser(btn.getAttribute('data-delete-user')));
+    });
+  }
+
+  function renderCommentsList() {
+    const container = document.getElementById('admin-comments-list');
+    const q = state.commentQuery.trim().toLowerCase();
+    const filtered = state.comments.filter(c => {
+      if (!q) return true;
+      return [c.target_name, c.author_name, c.author_username, c.content]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = '<div class="admin-empty">目前沒有符合條件的留言。</div>';
+      return;
+    }
+
+    container.innerHTML = filtered
+      .map(c => {
+        const editedBadge = Number(c.is_edited) ? '<span class="comment-edited-tag">(edited)</span>' : '';
+        return `
+          <article class="admin-row-card">
+            <div class="admin-row-info">
+              <div class="admin-row-title-line">
+                <h3>${escapeHTML(c.target_name || c.target_key)}</h3>
+                <span class="admin-role-badge">${escapeHTML(c.author_name || '旅人')}${c.author_username ? ` (${escapeHTML(c.author_username)})` : ''}</span>
+              </div>
+              <p class="admin-row-meta">
+                發表時間：${escapeHTML(formatDateTime(c.created_at))}${editedBadge}
+              </p>
+              <p class="admin-comment-body">${escapeHTML(c.content)}</p>
+            </div>
+            <div class="admin-row-actions">
+              <button type="button" class="fav-remove-btn" data-delete-comment="${escapeHTML(c.id)}">刪除留言</button>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    container.querySelectorAll('[data-delete-comment]').forEach(btn => {
+      btn.addEventListener('click', () => handleDeleteComment(btn.getAttribute('data-delete-comment')));
+    });
+  }
+
+  function openEditUserModal(userId) {
+    const user = state.users.find(u => String(u.id) === String(userId));
+    if (!user) return;
+    document.getElementById('edit-user-id').value = user.id;
+    document.getElementById('edit-user-display').value = user.display_name || user.username;
+    document.getElementById('edit-user-email').value = user.email || '';
+    document.getElementById('edit-user-role').value = user.role === 'admin' ? 'admin' : 'user';
+    document.getElementById('edit-user-password').value = '';
+    document.getElementById('admin-edit-user-sub').textContent = `帳號名稱：${user.username}`;
+    document.getElementById('admin-edit-user-msg').textContent = '';
+
+    const overlay = document.getElementById('admin-edit-user-overlay');
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeEditUserModal() {
+    const overlay = document.getElementById('admin-edit-user-overlay');
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  async function handleDeleteUser(userId) {
+    const target = state.users.find(u => String(u.id) === String(userId));
+    if (!target) return;
+    if (!window.confirm(`確定要刪除帳號「${target.username}」嗎？此動作無法復原。`)) return;
+
+    if (state.backendOnline && state.currentUser.mode === 'server') {
+      const res = await apiProxy(`admin/users/${userId}`, { method: 'DELETE' });
+      if (!res.ok) {
+        window.alert(res.data.error || '刪除失敗');
+        return;
+      }
+      await loadAdminData();
+      return;
+    }
+
+    const list = getLocalUsersDB().filter(u => String(u.id) !== String(userId));
+    saveLocalUsersDB(list);
+    try { localStorage.removeItem(`${LS_FAVS_PREFIX}${target.username}`); } catch (_) {}
+    await loadAdminData();
+  }
+
+  async function handleDeleteComment(commentId) {
+    if (!window.confirm('確定要刪除這則留言嗎？')) return;
+
+    if (state.backendOnline && state.currentUser.mode === 'server') {
+      const res = await apiProxy(`admin/comments/${commentId}`, { method: 'DELETE' });
+      if (!res.ok) {
+        window.alert(res.data.error || '刪除留言失敗');
+        return;
+      }
+      await loadAdminData();
+      return;
+    }
+
+    const list = getLocalCommentsAll().filter(c => String(c.id) !== String(commentId));
+    saveLocalCommentsAll(list);
+    await loadAdminData();
+  }
+
+  function bindEvents() {
+    // 管理員登入表單
+    const loginForm = document.getElementById('admin-login-form');
+    const loginMsg = document.getElementById('admin-login-msg');
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(loginForm);
+      const username = String(fd.get('username') || '').trim();
+      const password = String(fd.get('password') || '');
+      loginMsg.textContent = '驗證管理員身分中...';
+
+      try {
+        const res = await apiProxy('auth/login', { method: 'POST', body: { username, password } });
+        state.backendOnline = true;
+        if (!res.ok) {
+          loginMsg.textContent = res.data.error || '帳號或密碼錯誤';
+          return;
+        }
+        if (res.data.role !== 'admin') {
+          loginMsg.textContent = '此帳號沒有管理員權限。';
+          return;
+        }
+        state.currentUser = Object.assign({ mode: 'server' }, res.data);
+        loginForm.reset();
+        loginMsg.textContent = '';
+        showDashboardView();
+        await loadAdminData();
+        return;
+      } catch (_) {
+        state.backendOnline = false;
+        const found = getLocalUsersDB().find(
+          u =>
+            (u.username === username || u.email === username) &&
+            window.LiujiaoHash.verifyPassword(password, u.password_hash)
+        );
+        if (!found) {
+          loginMsg.textContent = '帳號或密碼錯誤。';
+          return;
+        }
+        if (found.role !== 'admin') {
+          loginMsg.textContent = '此帳號不是管理員。';
+          return;
+        }
+        state.currentUser = {
+          id: found.id,
+          username: found.username,
+          email: found.email,
+          display_name: found.display_name,
+          role: 'admin',
+          mode: 'local'
+        };
+        localStorage.setItem(LS_USER_KEY, JSON.stringify(state.currentUser));
+        loginForm.reset();
+        loginMsg.textContent = '';
+        showDashboardView();
+        await loadAdminData();
+      }
+    });
+
+    // 登出
+    document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+      if (state.backendOnline && state.currentUser && state.currentUser.mode === 'server') {
+        try { await apiProxy('auth/logout', { method: 'POST' }); } catch (_) {}
+      }
+      state.currentUser = null;
+      try { localStorage.removeItem(LS_USER_KEY); } catch (_) {}
+      showLoginView('已登出管理員後台。');
+    });
+
+    // 分頁切換
+    document.querySelectorAll('[data-admin-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-admin-tab');
+        state.activeTab = tab;
+        document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
+        document.getElementById('admin-users-panel').hidden = tab !== 'users';
+        document.getElementById('admin-comments-panel').hidden = tab !== 'comments';
+      });
+    });
+
+    document.getElementById('admin-refresh-btn').addEventListener('click', loadAdminData);
+    document.getElementById('admin-user-search').addEventListener('input', e => {
+      state.userQuery = e.target.value;
+      renderUsersList();
+    });
+    document.getElementById('admin-comment-search').addEventListener('input', e => {
+      state.commentQuery = e.target.value;
+      renderCommentsList();
+    });
+
+    // 編輯會員彈窗
+    const editOverlay = document.getElementById('admin-edit-user-overlay');
+    document.getElementById('admin-edit-user-close').addEventListener('click', closeEditUserModal);
+    editOverlay.addEventListener('click', e => {
+      if (e.target === editOverlay) closeEditUserModal();
+    });
+
+    document.getElementById('admin-edit-user-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = String(fd.get('id'));
+      const display_name = String(fd.get('display_name') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const role = fd.get('role') === 'admin' ? 'admin' : 'user';
+      const new_password = String(fd.get('new_password') || '').trim();
+      const msgEl = document.getElementById('admin-edit-user-msg');
+      msgEl.textContent = '儲存中...';
+
+      if (state.backendOnline && state.currentUser.mode === 'server') {
+        const res = await apiProxy(`admin/users/${id}`, {
+          method: 'PUT',
+          body: { display_name, email, role, new_password }
+        });
+        if (!res.ok) {
+          msgEl.textContent = res.data.error || '更新失敗';
+          return;
+        }
+        closeEditUserModal();
+        await loadAdminData();
+        return;
+      }
+
+      const list = getLocalUsersDB();
+      if (String(id) === String(state.currentUser.id) && role !== 'admin') {
+        msgEl.textContent = '不可移除目前登入管理員自己的權限。';
+        return;
+      }
+      if (list.some(u => String(u.id) !== String(id) && u.email === email)) {
+        msgEl.textContent = '此 Email 已被其他帳號使用。';
+        return;
+      }
+      const target = list.find(u => String(u.id) === String(id));
+      if (!target) {
+        msgEl.textContent = '找不到此帳號。';
+        return;
+      }
+      target.display_name = display_name;
+      target.email = email;
+      target.role = role;
+      if (new_password) {
+        target.password_hash = window.LiujiaoHash.hashPassword(new_password);
+        delete target.password;
+      }
+      saveLocalUsersDB(list);
+      closeEditUserModal();
+      await loadAdminData();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    bindEvents();
+    checkSession();
+  });
+})();

@@ -1032,9 +1032,120 @@
 }
 
 .detail-comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 10px;
   font-size: 12px;
   color: #7A7067;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+.comment-edited-tag {
+  font-style: italic;
+  color: #B47B2B;
+  margin-left: 6px;
+}
+
+.comment-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.comment-action-btn {
+  background: none;
+  border: none;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #5C3D2E;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.15s ease;
+}
+
+.comment-action-btn:hover {
+  background: rgba(92, 61, 46, 0.12);
+}
+
+.comment-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.comment-edit-form textarea {
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(92, 61, 46, 0.3);
+  background: #FFFFFF;
+  color: #2C2623;
+  font-size: 13.5px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.comment-edit-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.comment-login-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #F7F4EE;
+  border-radius: 10px;
+  border: 1px dashed rgba(92, 61, 46, 0.25);
+  font-size: 13.5px;
+  color: #3E3632;
+}
+
+.auth-inline-links {
+  text-align: center;
+  margin-top: 4px;
+}
+
+.auth-text-link {
+  background: none;
+  border: none;
+  padding: 4px;
+  color: #5C3D2E;
+  font-size: 13px;
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-text-link:hover {
+  opacity: 0.75;
+}
+
+.nav-admin-link {
+  background: transparent;
+  color: #5C3D2E;
+  border: 1px solid #5C3D2E;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-admin-link:hover {
+  background: #5C3D2E;
+  color: #F7F4EE;
 }
 
 .detail-comment-form {

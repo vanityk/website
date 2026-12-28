@@ -45,8 +45,39 @@ CREATE TABLE IF NOT EXISTS users (
   email         VARCHAR(255) NOT NULL UNIQUE,           -- 電子郵件（不可重複）
   password_hash VARCHAR(255) NOT NULL,                  -- bcrypt 雜湊後的密碼
   display_name  VARCHAR(100),                           -- 顯示名稱（暱稱）
+  role          ENUM('user', 'admin') NOT NULL DEFAULT 'user', -- 角色權限
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 4-1. 景點／餐廳留言資料表
+CREATE TABLE IF NOT EXISTS comments (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  target_key  VARCHAR(120) NOT NULL,
+  target_name VARCHAR(150) NOT NULL,
+  user_id     INT NULL,
+  author_name VARCHAR(100) NOT NULL,
+  content     TEXT NOT NULL,
+  is_edited   TINYINT(1) NOT NULL DEFAULT 0,
+  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_comments_target (target_key),
+  CONSTRAINT fk_comments_user
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- 4-2. 忘記密碼 Gmail 驗證碼資料表（驗證碼以雜湊儲存）
+CREATE TABLE IF NOT EXISTS password_reset_codes (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT NOT NULL,
+  email      VARCHAR(255) NOT NULL,
+  code_hash  VARCHAR(128) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used       TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_reset_email (email),
+  CONSTRAINT fk_reset_user
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- 5. 使用者收藏的景點（多對多關聯表）

@@ -9,6 +9,8 @@ const attractionsRouter = require('./routes/attractions');
 const restaurantsRouter = require('./routes/restaurants');
 const authRouter = require('./routes/auth');
 const favoritesRouter = require('./routes/favorites');
+const commentsRouter = require('./routes/comments');
+const adminRouter = require('./routes/admin');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -43,8 +45,10 @@ app.use(
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // API 路由
-app.use('/api/auth', authRouter);            // 註冊 / 登入 / 登出
+app.use('/api/auth', authRouter);            // 註冊 / 登入 / 登出 / 忘記密碼
 app.use('/api/favorites', favoritesRouter);  // 個人收藏
+app.use('/api/comments', commentsRouter);    // 景點與餐廳留言
+app.use('/api/admin', adminRouter);          // 管理員後台
 app.use('/api/attractions', attractionsRouter);
 app.use('/api/restaurants', restaurantsRouter);
 

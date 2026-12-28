@@ -83,7 +83,7 @@ router.get('/me', async (req, res) => {
   }
   try {
     const [rows] = await pool.query(
-      'SELECT id, username, email, display_name FROM users WHERE id = ?',
+      'SELECT id, username, email, display_name, created_at FROM users WHERE id = ?',
       [req.session.userId]
     );
     if (rows.length === 0) {
@@ -93,6 +93,99 @@ router.get('/me', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: '查詢失敗' });
+  }
+});
+
+// 更新個人資料（顯示暱稱、Email）
+router.put('/profile', async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: '請先登入' });
+  }
+  const display_name = String(req.body.display_name || '').trim();
+  const email = String(req.body.email || '').trim();
+  if (!display_name || !email) {
+    return res.status(400).json({ error: '暱稱與 Email 皆不可空白' });
+  }
+  try {
+    await pool.query(
+      'UPDATE users SET display_name = ?, email = ? WHERE id = ?',
+      [display_name, email, req.session.userId]
+    );
+    const [rows] = await pool.query(
+      'SELECT id, username, email, display_name, created_at FROM users WHERE id = ?',
+      [req.session.userId]
+    );
+    res.json(rows[0]);
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: '此 Email 已被其他帳號使用' });
+    }
+    console.error(err);
+    res.status(500).json({ error: '更新個人資料失敗' });
+  }
+});
+
+// 變更密碼
+router.put('/password', async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: '請先登入' });
+  }
+  const { current_password, new_password } = req.body;
+  if (!current_password || !new_password || String(new_password).length < 4) {
+    return res.status(400).json({ error: '請輸入目前密碼與至少 4 碼的新密碼' });
+  }
+  try {
+    const [rows] = await pool.query(
+      'SELECT password_hash FROM users WHERE id = ?',
+      [req.session.userId]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: '找不到帳號' });
+    }
+    const ok = await bcrypt.compare(current_password, rows[0].password_hash);
+    if (!ok) {
+      return res.status(401).json({ error: '目前密碼輸入不正確' });
+    }
+    const nextHash = await bcrypt.hash(new_password, 10);
+    await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [
+      nextHash,
+      req.session.userId,
+    ]);
+    res.json({ message: '密碼已更新' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: '變更密碼失敗' });
+  }
+});
+
+// 刪除帳號（需驗證目前密碼）
+router.delete('/account', async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({ error: '請先登入' });
+  }
+  const { password } = req.body || {};
+  if (!password) {
+    return res.status(400).json({ error: '請輸入密碼以確認刪除帳號' });
+  }
+  try {
+    const [rows] = await pool.query(
+      'SELECT password_hash FROM users WHERE id = ?',
+      [req.session.userId]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: '找不到帳號' });
+    }
+    const ok = await bcrypt.compare(password, rows[0].password_hash);
+    if (!ok) {
+      return res.status(401).json({ error: '密碼錯誤，無法刪除帳號' });
+    }
+    await pool.query('DELETE FROM users WHERE id = ?', [req.session.userId]);
+    req.session.destroy(() => {
+      res.json({ message: '帳號已刪除' });
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: '刪除帳號失敗' });
   }
 });
 

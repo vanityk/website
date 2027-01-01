@@ -72,8 +72,8 @@ router.post('/login', async (req, res) => {
       role: user.role || 'user',
     });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: '登入失敗' });
+    console.error('登入錯誤：', err);
+    res.status(500).json({ error: `登入失敗（${err.code || err.message}）` });
   }
 });
 

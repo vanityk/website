@@ -4,26 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>六腳：時光慢行｜六腳風情漫遊</title>
-    <link rel="stylesheet" href="css/main.css?v=20261228d">
-    <link rel="stylesheet" href="css/font.css?v=20261228d">
+    <link rel="stylesheet" href="css/main.css?v=20270102">
+    <link rel="stylesheet" href="css/font.css?v=20270102">
     <link rel="icon" href="favicon.ico">
-    <link rel="stylesheet" href="css/weather.css?v=20261228d">
-    <link rel="stylesheet" href="css/travel-food.css?v=20261228d">
-    <link rel="stylesheet" href="css/features.css?v=20261228d">
+    <link rel="stylesheet" href="css/weather.css?v=20270102">
+    <link rel="stylesheet" href="css/travel-food.css?v=20270102">
+    <link rel="stylesheet" href="css/features.css?v=20270102">
 </head>
 <body id="top">
     <header>
         <div class="navbar">
-            <a href="#top" class="brand-logo" title="回到首頁">六腳鄉</a>
+            <a href="index.html" class="brand-logo" title="回到首頁">六腳鄉</a>
 
             <nav class="nav-actions" aria-label="主導覽列">
                 <div class="nav-desktop-links">
-                    <a href="#intro">六腳簡介</a>
-                    <a href="#vlog">探勘 Vlog</a>
-                    <a href="#weather">天氣預報</a>
-                    <a href="#spot2">六腳的目的地</a>
-                    <a href="#wheel">美食輪盤</a>
-                    <a href="#favorites">我的最愛 <span class="nav-fav-count" id="nav-fav-count">0</span></a>
+                    <a href="index.html" aria-current="page">首頁</a>
+                    <a href="spots.html">景點與美食</a>
+                    <a href="wheel.html">美食輪盤</a>
+                    <a href="trip.html">我的最愛與天氣 <span class="nav-fav-count" id="nav-fav-count">0</span></a>
                 </div>
 
                 <!-- 會員登入 / 帳號管理狀態區 -->
@@ -33,7 +31,7 @@
 
                 <!-- 語言下拉選單（點擊直接開啟原本的方案視窗） -->
                 <div class="dropdown-wrapper">
-                    <button type="button" class="text-only-btn nav-lang-btn" aria-haspopup="true">language</button>
+                    <button type="button" class="text-only-btn nav-lang-btn" aria-haspopup="true">語言</button>
                     <div class="dropdown-menu">
                         <a href="#" onclick="event.preventDefault(); openPaywallModal();">中文</a>
                         <a href="#" onclick="event.preventDefault(); openPaywallModal();">English</a>
@@ -42,16 +40,14 @@
                     </div>
                 </div>
 
-                <!-- 漢堡下拉選單 -->
-                <div class="dropdown-wrapper">
+                <!-- 漢堡下拉選單（僅在窄螢幕／手機版顯示） -->
+                <div class="dropdown-wrapper nav-burger-wrapper">
                     <button type="button" class="text-only-btn burger" aria-label="展開選單">≡</button>
                     <div class="dropdown-menu">
-                        <a href="#intro">六腳簡介</a>
-                        <a href="#vlog">實地探勘 Vlog</a>
-                        <a href="#weather">一週天氣預覽</a>
-                        <a href="#spot2">六腳的目的地</a>
-                        <a href="#wheel">景點美食幸運輪盤</a>
-                        <a href="#favorites">我的最愛</a>
+                        <a href="index.html" aria-current="page">首頁</a>
+                        <a href="spots.html">景點與美食</a>
+                        <a href="wheel.html">美食輪盤</a>
+                        <a href="trip.html">我的最愛與天氣</a>
                         <a href="about-us.html">關於我們</a>
                     </div>
                 </div>
@@ -67,9 +63,9 @@
                 <div class="carousel-overlay">
                     <div class="carousel-caption">
                         <span class="carousel-tag">六腳：時光慢行</span>
-                        <h1>走進嘉義六腳，慢讀農村與老屋的溫度</h1>
-                        <p>專為自駕探索設計的質感輕旅行指南——整合停車導航、團隊實訪評價與美食幸運輪盤。</p>
-                        <a href="#spot2" class="hero-cta-btn">探索在地景點</a>
+                        <h1>週末開車逛六腳：老屋咖啡、糖廠與在地小吃</h1>
+                        <p>整理好景點、好停車的地方和我們吃過的店，點了就能直接導航。</p>
+                        <a href="spots.html" class="hero-cta-btn">看景點與美食</a>
                     </div>
                 </div>
             </div>
@@ -79,8 +75,8 @@
                     <div class="carousel-caption">
                         <span class="carousel-tag">潭墘村・懷舊場景</span>
                         <h2>用九柑仔店</h2>
-                        <p>走入改編影集取景的百年古早味雜貨店，感受人情味與舊時光交織的慢活步調。</p>
-                        <a href="#spot2" class="hero-cta-btn">查看景點與停車位</a>
+                        <p>影集取景的古早味雜貨店，真的買得到童年零食，車停旁邊廟口走進去很快。</p>
+                        <a href="spots.html" class="hero-cta-btn">看景點與停車位</a>
                     </div>
                 </div>
             </div>
@@ -90,8 +86,8 @@
                     <div class="carousel-caption">
                         <span class="carousel-tag">百年糖業・文化記憶</span>
                         <h2>蒜頭糖廠蔗埕文化園區</h2>
-                        <p>紅磚老宿舍、綠蔭與五分車鐵道，騎車開車輕鬆停靠，一次體驗百年糖業風華。</p>
-                        <a href="#spot2" class="hero-cta-btn">查看景點與停車位</a>
+                        <p>老宿舍、五分車和台糖冰品都在這，免費入園又有大停車場，騎車開車都很方便。</p>
+                        <a href="spots.html" class="hero-cta-btn">看景點與停車位</a>
                     </div>
                 </div>
             </div>
@@ -100,20 +96,9 @@
                 <div class="carousel-overlay">
                     <div class="carousel-caption">
                         <span class="carousel-tag">嘉南平原・自駕漫遊</span>
-                        <h2>六腳田園慢旅風景</h2>
-                        <p>平坦開闊的鄉間道路與四季農田景致，週末與三五好友說走就走的療癒路線。</p>
-                        <a href="#wheel" class="hero-cta-btn">試試美食幸運輪盤</a>
-                    </div>
-                </div>
-            </div>
-            <div class="carousel-slide">
-                <img src="pic_assest/六腳鄉/slides/電話.jpg" alt="六腳老街復古公用電話">
-                <div class="carousel-overlay">
-                    <div class="carousel-caption">
-                        <span class="carousel-tag">老街日常・光陰片段</span>
-                        <h2>轉角遇見老物件的故事</h2>
-                        <p>放慢車速，發掘蒜頭老街與巷弄裡藏著的職人點心、藝廊咖啡與在地故事。</p>
-                        <a href="#spot2" class="hero-cta-btn">瀏覽美食推薦</a>
+                        <h2>六腳田園路線</h2>
+                        <p>路平又寬、車流不多，週末跟朋友騎車或開車繞一圈剛剛好。</p>
+                        <a href="wheel.html" class="hero-cta-btn">去轉美食輪盤</a>
                     </div>
                 </div>
             </div>
@@ -130,13 +115,46 @@
             <div class="intro-card">
                 <div class="intro-content">
                     <h2 class="intro-title">六腳鄉</h2>
-                    <p class="intro-text">位於嘉義縣西部，舊稱「六家佃」，因臺語「家」與「腳」音近而得名。全鄉地勢平坦，以農業為主，盛產優質花生與玉米。鄉政中心「蒜頭」原名「算頭」，意指昔日富戶眾多。著名景點包含百年歷史的蒜頭糖廠、偶像劇取景地「用九柑仔店」，以及春季絕美的朴子溪黃花風鈴木隧道。全鄉道路筆直開闊，非常適合大學生週末開車或騎車展開一場悠閒自駕小旅行。</p>
+                    <p class="intro-text">六腳在嘉義縣西邊，舊名叫「六家佃」，台語念起來跟「六腳」很像所以沿用至今。這裡地很平，種了不少花生跟玉米，行政中心「蒜頭」以前叫「算頭」，是因為早年有錢人多。來這邊通常會跑蒜頭糖廠、用九柑仔店，三月還有黃花風鈴木步道。路寬車少，從嘉大騎車或開車過來當半日小旅行蠻輕鬆的。</p>
                 </div>
                 <div class="intro-media">
                     <video autoplay muted loop playsinline preload="auto" disablepictureinpicture class="intro-video">
                         <source src="pic_assest/六腳鄉/vid/花.mp4?v=20261228" type="video/mp4">
                     </video>
                 </div>
+            </div>
+        </section>
+
+        <!-- 快速導覽 Bento 卡片區 -->
+        <section class="bento-nav-section" aria-label="功能專頁導覽">
+            <h2 class="section-heading">出發前先逛這三頁</h2>
+            <div class="bento-grid">
+                <a href="spots.html" class="bento-card">
+                    <div>
+                        <span class="bento-eyebrow">SPOTS &amp; FOOD</span>
+                        <h3>景點與美食</h3>
+                        <p>分類篩選、關鍵字搜尋，附上停車位兩站點導航和我們去過的短評。</p>
+                    </div>
+                    <span class="bento-card-link">瀏覽全部地點 →</span>
+                </a>
+
+                <a href="wheel.html" class="bento-card">
+                    <div>
+                        <span class="bento-eyebrow">FOOD WHEEL</span>
+                        <h3>美食輪盤</h3>
+                        <p>選好你現在的景點，點一下轉盤隨機幫你決定下一站吃什麼。</p>
+                    </div>
+                    <span class="bento-card-link">去轉輪盤 →</span>
+                </a>
+
+                <a href="trip.html" class="bento-card">
+                    <div>
+                        <span class="bento-eyebrow">TRIP &amp; WEATHER</span>
+                        <h3>我的最愛與天氣</h3>
+                        <p>管理收藏清單、寫備註一鍵排自駕路線，順便看未來一週六腳天氣。</p>
+                    </div>
+                    <span class="bento-card-link">查看行程與天氣 →</span>
+                </a>
             </div>
         </section>
 
@@ -151,8 +169,8 @@
                 </div>
                 <div class="vlog-info-col">
                     <span class="vlog-eyebrow">FIELD VLOG · 團隊實地走訪</span>
-                    <h3 class="vlog-title">跟著我們自駕開箱嘉義六腳</h3>
-                    <p class="vlog-desc">這支影片記錄了團隊親自前往六腳鄉實地勘景的完整過程——從沿途路況、各景點實際停車位置，到親自品嚐蒜頭老街豆花與舊米廠老屋咖啡。出發前先看三分鐘影像，快速感受六腳最真實的慢活節奏。</p>
+                    <h3 class="vlog-title">跟著我們去六腳跑一圈</h3>
+                    <p class="vlog-desc">這是我們親自去六腳拍的紀錄，從路況、每個點車要停哪，到老街豆花跟舊米廠咖啡都有拍到。出發前花三分鐘看一下，心裡比較有底。</p>
                     <div class="vlog-highlights">
                         <div class="vlog-highlight-item">
                             <span class="vlog-highlight-label">探訪路線</span>
@@ -164,80 +182,10 @@
                         </div>
                     </div>
                     <div class="vlog-links">
-                        <a href="#spot2" class="vlog-link-btn">查看片中景點與店家</a>
-                        <a href="#wheel" class="vlog-link-btn is-ghost">用輪盤決定第一站</a>
+                        <a href="spots.html" class="vlog-link-btn">瀏覽完整景點與美食</a>
                     </div>
                 </div>
             </div>
-        </section>
-
-        <!-- 天氣模組掛載點 -->
-        <section id="weather" class="weather-section">
-            <div id="weather-app"></div>
-        </section>
-
-        <!-- 六腳的目的地（景點與美食 + 篩選器 + 停車導航 + 團隊評價） -->
-        <div id="travel-food-app"></div>
-
-        <!-- 景點美食幸運輪盤 -->
-        <section id="wheel" data-aos="fade-up" class="wheel-section">
-            <div class="section-header-row">
-                <div>
-                    <h2 class="section-heading">景點美食幸運輪盤</h2>
-                    <p class="section-sub">選擇你現在所在的景點，轉動輪盤隨機抽出附近必吃美食，終結選擇困難。</p>
-                </div>
-            </div>
-
-            <div class="wheel-layout">
-                <div class="wheel-controls-panel">
-                    <div class="wheel-step">
-                        <label for="wheel-spot-select" class="wheel-label">1. 選擇目前所在景點</label>
-                        <select id="wheel-spot-select" class="wheel-select"></select>
-                    </div>
-
-                    <div class="wheel-nearby-box">
-                        <p class="wheel-label">2. 附近納入輪盤的美食店家</p>
-                        <ul id="wheel-nearby-list" class="wheel-nearby-list"></ul>
-                    </div>
-
-                    <button type="button" id="wheel-spin-btn" class="wheel-primary-btn">開始轉動輪盤</button>
-                </div>
-
-                <div class="wheel-stage">
-                    <div class="wheel-pointer" aria-hidden="true">▼</div>
-                    <div class="wheel-canvas-wrap">
-                        <canvas id="food-wheel-canvas" width="420" height="420"></canvas>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 轉盤抽中結果 -->
-            <div id="wheel-result-card" class="wheel-result-card" hidden>
-                <div class="wheel-result-info">
-                    <span class="wheel-result-kicker">輪盤推薦結果</span>
-                    <h3 id="wheel-result-name"></h3>
-                    <p id="wheel-result-meta"></p>
-                    <p id="wheel-result-review"></p>
-                </div>
-                <div class="wheel-result-actions">
-                    <button type="button" id="wheel-retry-btn" class="wheel-secondary-btn">再玩一次</button>
-                    <button type="button" id="wheel-accept-btn" class="wheel-primary-btn">就決定是你了</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 我的最愛（自駕收藏清單 + 備註 + 一鍵規劃路線） -->
-        <section id="favorites" data-aos="fade-up" class="favorites-section">
-            <div class="favorites-header">
-                <div>
-                    <h2 class="section-heading">我的最愛行程清單</h2>
-                    <p class="section-sub" id="favorites-mode-hint">收藏喜歡的景點與餐廳，可加上行程備註並一鍵開啟 Google Maps 自駕路線。</p>
-                </div>
-                <div class="favorites-header-actions">
-                    <button type="button" id="favorites-route-btn" class="wheel-primary-btn" disabled>一鍵規劃自駕路線</button>
-                </div>
-            </div>
-            <div id="favorites-list" class="favorites-grid"></div>
         </section>
     </main>
 
@@ -408,7 +356,7 @@
             </div>
 
             <div class="account-footer-bar">
-                <a href="#favorites" class="tf-action-link" id="account-go-favs">前往我的最愛</a>
+                <a href="trip.html#favorites" class="tf-action-link" id="account-go-favs">前往我的最愛</a>
                 <button type="button" class="fav-remove-btn" id="account-logout-btn">登出帳號</button>
             </div>
         </div>
@@ -428,16 +376,16 @@
                 <span class="footer-sep">|</span>
                 <a href="#top">回到頁首</a>
             </div>
-            <p class="footer-copy">&copy; 2006-2026 六腳：時光慢行 ｜ 國立嘉義大學資訊管理學系專題製作</p>
+            <p class="footer-copy">&copy; 2026 六腳：時光慢行 ｜ 國立嘉義大學資訊管理學系專題製作</p>
         </div>
     </footer>
 
-    <!-- 字體fade in out --><script src="js/scroll-effects.js?v=20261228d"></script>
-    <!-- 付費視窗 --><script src="js/paywall.js?v=20261228d"></script>
-    <!-- 密碼雜湊工具 --><script src="js/auth-hash.js?v=20261228d"></script>
-    <!-- 景點與美食擴充資料 --><script src="js/app-data.js?v=20261228d"></script>
-    <!-- 天氣 --><script src="js/weather.js?v=20261228d" defer></script>
-    <!-- 景點與美食 --><script src="js/travel-food.js?v=20261228e" defer></script>
-    <!-- 全站互動功能（輪播、輪盤、會員與帳號管理、留言、最愛） --><script src="js/site-features.js?v=20261228d" defer></script>
+    <!-- 字體fade in out --><script src="js/scroll-effects.js?v=20270102"></script>
+    <!-- 付費視窗 --><script src="js/paywall.js?v=20270102"></script>
+    <!-- 密碼雜湊工具 --><script src="js/auth-hash.js?v=20270102"></script>
+    <!-- 景點與美食擴充資料 --><script src="js/app-data.js?v=20270102"></script>
+    <!-- 天氣 --><script src="js/weather.js?v=20270102" defer></script>
+    <!-- 景點與美食 --><script src="js/travel-food.js?v=20270102" defer></script>
+    <!-- 全站互動功能（輪播、輪盤、會員與帳號管理、留言、最愛） --><script src="js/site-features.js?v=20270102" defer></script>
 </body>
 </html>

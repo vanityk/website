@@ -23,7 +23,7 @@ WHERE NOT EXISTS (SELECT 1 FROM attractions WHERE name = '蒜頭生態公園');
 UPDATE attractions SET
   city = '嘉義縣六腳鄉',
   address = '嘉義縣六腳鄉工廠村1號',
-  description = '坐落在1906年糖廠遺址上的文化園區，設有歷史博物館與庭園，可搭乘五分車、參觀糖業文物館，並販售冰淇淋。門票約350元（依Google地圖顯示，實際以官方公告為準）。',
+  description = '坐落在1906年糖廠遺址上的文化園區，設有歷史博物館與庭園，可搭乘五分車、參觀糖業文物館，並販售冰淇淋。園區免費入園，五分車／體驗設施另計。',
   rating = 4.0
 WHERE name = '蒜頭糖廠－蔗埕文化園區';
 
@@ -36,15 +36,15 @@ WHERE name = '用九柑仔店';
 
 UPDATE attractions SET
   city = '嘉義縣六腳鄉',
-  address = '嘉義縣六腳鄉',
+  address = '嘉義縣六腳鄉蒜頭村（近蒜頭糖廠蔗埕文化園區，確切門牌待補）',
   description = '位於嘉義縣六腳鄉的公園，24小時開放，狗狗友善。',
   rating = 4.0
 WHERE name = '蒜頭生態公園';
 
 -- ---------- 美食：新增（已存在則略過） ----------
 INSERT INTO restaurants (name)
-SELECT '木精霊傳統豆花/粉圓' FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM restaurants WHERE name = '木精霊傳統豆花/粉圓');
+SELECT '木精靈傳統豆花/粉圓' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM restaurants WHERE name = '木精靈傳統豆花/粉圓');
 
 INSERT INTO restaurants (name)
 SELECT '春葵 書 咖啡' FROM DUAL
@@ -58,7 +58,7 @@ UPDATE restaurants SET
   price_range = '$1-200',
   description = '甜品餐廳，主打傳統豆花與粉圓。提供內用與外帶，不提供外送。',
   rating = 4.4
-WHERE name = '木精霊傳統豆花/粉圓';
+WHERE name = '木精靈傳統豆花/粉圓';
 
 UPDATE restaurants SET
   city = '嘉義縣六腳鄉',

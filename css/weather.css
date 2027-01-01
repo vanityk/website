@@ -119,6 +119,29 @@
   font-weight: 600;
 }
 
+.weather-meta-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.weather-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+.weather-muted {
+  color: rgba(230, 237, 243, 0.58);
+  font-weight: 400;
+}
+
 /* 展開詳細視圖 (右側抽屜) */
 .card-details {
   display: none;

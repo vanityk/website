@@ -23,10 +23,418 @@ html {
   font-size: clamp(1.45rem, 2.4vw, 1.75rem);
   letter-spacing: 5px;
   line-height: 1.3;
-  color: #F7F4EE;
-  border-bottom: 1px solid rgba(247, 244, 238, 0.25);
+  color: #332C27;
+  border-bottom: 1px solid rgba(92, 61, 46, 0.18);
   padding-bottom: 14px;
   margin: 0 0 28px 0;
+}
+
+/* 雙欄版面：左側緊湊清單（52%） + 右側固定地圖（48%） */
+.tf-split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 52%) minmax(0, 48%);
+  gap: 24px;
+  align-items: start;
+}
+
+.tf-list-col-wrap {
+  min-width: 0;
+}
+
+.tf-list-controls {
+  margin-bottom: 14px;
+}
+
+.tf-route-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tf-route-btn {
+  background: #FAF8F5;
+  color: #5C3D2E;
+  border: 1px solid rgba(92, 61, 46, 0.22);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13.5px;
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tf-route-btn:hover {
+  border-color: #5C3D2E;
+}
+
+.tf-route-btn.is-active {
+  background: #5C3D2E;
+  color: #FAF8F5;
+  border-color: #5C3D2E;
+}
+
+.tf-route-summary {
+  margin: 0 0 10px 0;
+  font-size: 13px;
+  color: #6E635B;
+  line-height: 1.5;
+}
+
+.tf-filter-bar.is-compact {
+  padding: 10px 12px;
+  margin-bottom: 0;
+  gap: 8px;
+  border-radius: 12px;
+}
+
+.tf-filter-bar.is-compact .tf-filter-tab {
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+
+.tf-filter-bar.is-compact .tf-search-input {
+  min-width: 140px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.tf-filter-bar.is-compact .tf-sort-select {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+
+.tf-map-col {
+  position: sticky;
+  top: 96px;
+}
+
+.tf-map-panel {
+  background: #FFFFFF;
+  border: 1px solid rgba(92, 61, 46, 0.14);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(44, 38, 35, 0.07);
+}
+
+.tf-map-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tf-map-tab {
+  flex: 1;
+  background: #F5F1E9;
+  color: #5C3D2E;
+  border: 1px solid rgba(92, 61, 46, 0.16);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tf-map-tab.is-active {
+  background: #5C3D2E;
+  color: #FAF8F5;
+  border-color: #5C3D2E;
+}
+
+.tf-map-stage {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(92, 61, 46, 0.12);
+  background: #FAF8F5;
+}
+
+.tf-svg-map,
+.tf-google-iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.tf-map-pin {
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.2s ease;
+}
+
+.tf-map-pin .tf-pin-dot,
+.tf-map-pin .tf-pin-halo {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tf-map-pin:hover .tf-pin-dot {
+  transform: scale(1.16);
+}
+
+@keyframes tfPinBounce {
+  0% { transform: translateY(0) scale(1.15); }
+  45% { transform: translateY(-5px) scale(1.24); }
+  100% { transform: translateY(0) scale(1.2); }
+}
+
+.tf-map-pin.is-active .tf-pin-dot {
+  animation: tfPinBounce 0.38s ease forwards;
+}
+
+.tf-map-pin.is-active .tf-pin-halo {
+  transform: scale(1.28);
+  opacity: 0.32;
+}
+
+.tf-map-focus {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FAF8F5;
+  border: 1px solid rgba(92, 61, 46, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tf-map-focus-info {
+  min-width: 0;
+}
+
+.tf-map-focus-title {
+  margin: 0 0 3px;
+  font-size: 15px;
+  color: #332C27;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tf-map-focus-addr {
+  margin: 0;
+  font-size: 12.5px;
+  color: #6E635B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tf-map-focus-empty {
+  margin: 0;
+  font-size: 13px;
+  color: #6E635B;
+}
+
+.tf-focus-nav-btn {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #5C3D2E;
+  color: #FAF8F5;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.tf-focus-nav-btn:hover {
+  opacity: 0.88;
+}
+
+/* 左側時間軸虛線 + 圓形編號 + 橫向扁平小卡 */
+.tf-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tf-timeline-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.tf-timeline-rail {
+  position: relative;
+  width: 24px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  padding-top: 14px;
+}
+
+.tf-timeline-row:not(:last-child) .tf-timeline-rail::after {
+  content: '';
+  position: absolute;
+  top: 40px;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 2px dashed rgba(92, 61, 46, 0.28);
+}
+
+.tf-timeline-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FAF8F5;
+  color: #5C3D2E;
+  border: 2px solid #5C3D2E;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.tf-timeline-dot.is-active {
+  background: #E5B54B;
+  border-color: #5C3D2E;
+  color: #332C27;
+  transform: scale(1.1);
+}
+
+/* 橫向扁平小卡（一屏可看到 3～4 張） */
+.tf-card.tf-card-compact {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  color: #332C27;
+  border: 1px solid rgba(92, 61, 46, 0.12);
+  box-shadow: 0 3px 12px rgba(44, 38, 35, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tf-card.tf-card-compact:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(44, 38, 35, 0.09);
+}
+
+.tf-card.tf-card-compact.is-selected {
+  border-color: #B47B2B;
+  box-shadow: 0 6px 18px rgba(180, 123, 43, 0.16);
+}
+
+.tf-card.tf-card-compact .tf-card-media {
+  width: 118px;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  border: none;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.tf-card.tf-card-compact .tf-card-body {
+  padding: 0;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.tf-card.tf-card-compact .tf-card-header {
+  margin-bottom: 0;
+  gap: 6px;
+  align-items: center;
+}
+
+.tf-card.tf-card-compact .tf-card-header h3 {
+  font-size: 15px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tf-card.tf-card-compact .tf-rating {
+  font-size: 12.5px;
+  padding-top: 0;
+}
+
+.tf-card.tf-card-compact .tf-fav-btn {
+  padding: 2px 8px;
+  font-size: 11.5px;
+}
+
+.tf-compact-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tf-compact-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.tf-compact-badges .tf-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+}
+
+.tf-compact-parking {
+  font-size: 12px;
+  color: #6E635B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.tf-compact-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tf-compact-review {
+  margin: 0;
+  font-size: 12.5px;
+  color: #524841;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+
+.tf-compact-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tf-compact-actions .tf-action-link,
+.tf-compact-actions .tf-detail-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+  margin-left: 0;
 }
 
 /* 卡片網格排版 */
@@ -38,23 +446,57 @@ html {
 
 /* 暖米色旅行卡片，呼應 navbar 質感 */
 .tf-card {
-  background-color: #F7F4EE;
-  color: #2C2623;
+  background-color: #FFFFFF;
+  color: #332C27;
   border-radius: 14px;
-  padding: 26px 24px;
-  border: 1px solid rgba(92, 61, 46, 0.2);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  padding: 0;
+  border: 1px solid rgba(92, 61, 46, 0.12);
+  box-shadow: 0 6px 20px rgba(44, 38, 35, 0.07);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  height: 100%;
+  overflow: hidden;
 }
 
 .tf-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(44, 38, 35, 0.12);
+}
+
+.tf-card.is-selected {
+  border-color: #B47B2B;
+  box-shadow: 0 10px 26px rgba(180, 123, 43, 0.16);
+}
+
+.tf-card-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: #38302C;
+  border-bottom: 1px solid rgba(92, 61, 46, 0.14);
+  flex-shrink: 0;
+}
+
+.tf-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.35s ease;
+}
+
+.tf-card:hover .tf-card-media img {
+  transform: scale(1.04);
+}
+
+.tf-card-body {
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1;
 }
 
 .tf-card-header {
@@ -98,17 +540,19 @@ html {
 }
 
 .tf-address {
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: #7A7067;
-  margin: 0;
-  overflow-wrap: anywhere;
+  margin: 0 0 8px 0;
 }
 
 .tf-address a {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 4px;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tf-address a:hover {
@@ -116,14 +560,18 @@ html {
 }
 
 .tf-desc {
-  font-size: 15px;
-  line-height: 1.75;
+  font-size: 14px;
+  line-height: 1.65;
   color: #3E3632;
   margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .tf-status {
-  color: #D8D0C5;
+  color: #6E635B;
   font-size: 16px;
   letter-spacing: 2px;
   margin: 0 0 12px 0;
@@ -133,6 +581,29 @@ html {
   .tf-grid {
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .tf-split-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .tf-map-col {
+    position: static;
+    order: -1; /* 手機版：上方地圖、下方清單 */
+  }
+}
+
+@media (max-width: 480px) {
+  .tf-card.tf-card-compact {
+    gap: 10px;
+    padding: 9px 10px;
+  }
+
+  .tf-card.tf-card-compact .tf-card-media {
+    width: 96px;
   }
 }
 
@@ -156,8 +627,8 @@ html {
     gap: 18px;
   }
 
-  .tf-card {
-    padding: 22px 20px;
+  .tf-card-body {
+    padding: 18px 18px 20px;
   }
 }
 
@@ -166,9 +637,9 @@ html {
     gap: 14px;
   }
 
-  .tf-card {
-    padding: 18px 16px;
-    gap: 12px;
+  .tf-card-body {
+    padding: 16px 15px 18px;
+    gap: 10px;
   }
 
   .tf-card-header {

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>景點與美食｜六腳：時光慢行</title>
+    <link rel="stylesheet" href="css/main.css?v=20270102">
+    <link rel="stylesheet" href="css/font.css?v=20270102">
+    <link rel="icon" href="favicon.ico">
+    <link rel="stylesheet" href="css/weather.css?v=20270102">
+    <link rel="stylesheet" href="css/travel-food.css?v=20270102">
+    <link rel="stylesheet" href="css/features.css?v=20270102">
+</head>
+<body id="top">
+    <header>
+        <div class="navbar">
+            <a href="index.html" class="brand-logo" title="回到首頁">六腳鄉</a>
+
+            <nav class="nav-actions" aria-label="主導覽列">
+                <div class="nav-desktop-links">
+                    <a href="index.html">首頁</a>
+                    <a href="spots.html" aria-current="page">景點與美食</a>
+                    <a href="wheel.html">美食輪盤</a>
+                    <a href="trip.html">我的最愛與天氣 <span class="nav-fav-count" id="nav-fav-count">0</span></a>
+                </div>
+
+                <!-- 會員登入 / 帳號管理狀態區 -->
+                <div id="auth-nav-slot" class="auth-nav-slot">
+                    <button type="button" class="nav-pill-btn" id="open-auth-btn">登入 / 註冊</button>
+                </div>
+
+                <!-- 語言下拉選單（點擊直接開啟原本的方案視窗） -->
+                <div class="dropdown-wrapper">
+                    <button type="button" class="text-only-btn nav-lang-btn" aria-haspopup="true">語言</button>
+                    <div class="dropdown-menu">
+                        <a href="#" onclick="event.preventDefault(); openPaywallModal();">中文</a>
+                        <a href="#" onclick="event.preventDefault(); openPaywallModal();">English</a>
+                        <a href="#" onclick="event.preventDefault(); openPaywallModal();">日本語</a>
+                        <a href="#" onclick="event.preventDefault(); openPaywallModal();">한국어</a>
+                    </div>
+                </div>
+
+                <!-- 漢堡下拉選單（僅在窄螢幕／手機版顯示） -->
+                <div class="dropdown-wrapper nav-burger-wrapper">
+                    <button type="button" class="text-only-btn burger" aria-label="展開選單">≡</button>
+                    <div class="dropdown-menu">
+                        <a href="index.html">首頁</a>
+                        <a href="spots.html" aria-current="page">景點與美食</a>
+                        <a href="wheel.html">美食輪盤</a>
+                        <a href="trip.html">我的最愛與天氣</a>
+                        <a href="about-us.html">關於我們</a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-main subpage-main">
+        <!-- 六腳的目的地（景點與美食 + 篩選器 + 停車導航 + 團隊評價） -->
+        <div id="travel-food-app"></div>
+    </main>
+
+    <!-- 景點／餐廳詳細資訊與留言彈窗 -->
+    <div id="detail-modal-overlay" class="site-modal-overlay" aria-hidden="true">
+        <div class="site-modal-card detail-modal-card" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+            <button type="button" class="site-modal-close" id="detail-modal-close" aria-label="關閉">&times;</button>
+            <div id="detail-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- 會員登入 / 註冊彈窗 -->
+    <div id="auth-modal-overlay" class="site-modal-overlay" aria-hidden="true">
+        <div class="site-modal-card auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+            <button type="button" class="site-modal-close" id="auth-modal-close" aria-label="關閉">&times;</button>
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab is-active" data-auth-tab="login">會員登入</button>
+                <button type="button" class="auth-tab" data-auth-tab="register">建立帳號</button>
+            </div>
+            <h2 id="auth-modal-title" class="auth-heading">歡迎回到六腳：時光慢行</h2>
+            <p class="auth-sub" id="auth-sub-text">登入後可管理個人資料、將「我的最愛」同步儲存至會員帳號，並與旅人留言交流。</p>
+
+            <form id="login-form" class="auth-form">
+                <label class="auth-field">
+                    <span>帳號或 Email</span>
+                    <input type="text" name="username" required autocomplete="username" placeholder="輸入帳號或 Email">
+                </label>
+                <label class="auth-field">
+                    <span>密碼</span>
+                    <input type="password" name="password" required autocomplete="current-password" placeholder="輸入密碼">
+                </label>
+                <p class="auth-msg" id="login-msg"></p>
+                <button type="submit" class="wheel-primary-btn auth-submit-btn">登入</button>
+                <div class="auth-inline-links">
+                    <button type="button" class="auth-text-link" id="open-forgot-btn">忘記密碼？透過 Gmail 驗證重設</button>
+                </div>
+            </form>
+
+            <!-- 忘記密碼（Gmail 驗證碼重設） -->
+            <div id="forgot-panel" class="auth-form" hidden>
+                <form id="forgot-send-form" class="auth-form">
+                    <label class="auth-field">
+                        <span>註冊時使用的 Gmail 信箱</span>
+                        <input type="email" name="email" id="forgot-email-input" required placeholder="yourname@gmail.com">
+                    </label>
+                    <button type="submit" class="wheel-primary-btn auth-submit-btn" id="forgot-send-btn">寄送 Gmail 驗證碼</button>
+                </form>
+                <p class="auth-msg" id="forgot-send-msg"></p>
+
+                <form id="forgot-reset-form" class="auth-form" hidden>
+                    <label class="auth-field">
+                        <span>6 位數 Gmail 驗證碼</span>
+                        <input type="text" name="code" required maxlength="6" inputmode="numeric" placeholder="請輸入信箱收到的 6 位數驗證碼">
+                    </label>
+                    <label class="auth-field">
+                        <span>新密碼（至少 4 碼）</span>
+                        <input type="password" name="new_password" required minlength="4" autocomplete="new-password" placeholder="輸入新密碼">
+                    </label>
+                    <label class="auth-field">
+                        <span>確認新密碼</span>
+                        <input type="password" name="confirm_password" required minlength="4" autocomplete="new-password" placeholder="再次輸入新密碼">
+                    </label>
+                    <p class="auth-msg" id="forgot-reset-msg"></p>
+                    <button type="submit" class="wheel-primary-btn auth-submit-btn">驗證並重設密碼</button>
+                </form>
+
+                <div class="auth-inline-links">
+                    <button type="button" class="auth-text-link" id="back-to-login-btn">返回會員登入</button>
+                </div>
+            </div>
+
+            <form id="register-form" class="auth-form" hidden>
+                <label class="auth-field">
+                    <span>登入帳號</span>
+                    <input type="text" name="username" required autocomplete="username" placeholder="例如：liujiao_traveler">
+                </label>
+                <label class="auth-field">
+                    <span>電子郵件</span>
+                    <input type="email" name="email" required autocomplete="email" placeholder="name@example.com">
+                </label>
+                <label class="auth-field">
+                    <span>顯示暱稱（選填）</span>
+                    <input type="text" name="display_name" placeholder="留言與歡迎訊息顯示用">
+                </label>
+                <label class="auth-field">
+                    <span>密碼</span>
+                    <input type="password" name="password" required minlength="4" autocomplete="new-password" placeholder="至少 4 碼">
+                </label>
+                <p class="auth-msg" id="register-msg"></p>
+                <button type="submit" class="wheel-primary-btn auth-submit-btn">註冊並登入</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 帳號管理彈窗 -->
+    <div id="account-modal-overlay" class="site-modal-overlay" aria-hidden="true">
+        <div class="site-modal-card account-modal-card" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+            <button type="button" class="site-modal-close" id="account-modal-close" aria-label="關閉">&times;</button>
+            <h2 id="account-modal-title" class="auth-heading">帳號管理</h2>
+            <p class="auth-sub" id="account-status-line"></p>
+
+            <div class="account-stats-bar" id="account-stats-bar">
+                <div class="account-stat-box">
+                    <span class="account-stat-num" id="stat-fav-attractions">0</span>
+                    <span class="account-stat-label">收藏景點</span>
+                </div>
+                <div class="account-stat-box">
+                    <span class="account-stat-num" id="stat-fav-restaurants">0</span>
+                    <span class="account-stat-label">收藏美食</span>
+                </div>
+                <div class="account-stat-box">
+                    <span class="account-stat-num" id="stat-comments">0</span>
+                    <span class="account-stat-label">我的留言</span>
+                </div>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab is-active" data-account-tab="profile">個人資料</button>
+                <button type="button" class="auth-tab" data-account-tab="security">密碼與帳號</button>
+            </div>
+
+            <!-- 個人資料表單 -->
+            <form id="account-profile-form" class="auth-form">
+                <label class="auth-field">
+                    <span>登入帳號（無法變更）</span>
+                    <input type="text" id="account-username-display" disabled>
+                </label>
+                <label class="auth-field">
+                    <span>顯示暱稱</span>
+                    <input type="text" name="display_name" id="account-display-name" required maxlength="100" placeholder="輸入顯示暱稱">
+                </label>
+                <label class="auth-field">
+                    <span>電子郵件</span>
+                    <input type="email" name="email" id="account-email" required maxlength="255" placeholder="name@example.com">
+                </label>
+                <p class="auth-msg" id="account-profile-msg"></p>
+                <button type="submit" class="wheel-primary-btn auth-submit-btn">儲存變更</button>
+            </form>
+
+            <!-- 密碼與刪除帳號 -->
+            <div id="account-security-panel" class="account-security-panel" hidden>
+                <form id="account-password-form" class="auth-form">
+                    <label class="auth-field">
+                        <span>目前密碼</span>
+                        <input type="password" name="current_password" required autocomplete="current-password" placeholder="請輸入目前密碼">
+                    </label>
+                    <label class="auth-field">
+                        <span>新密碼（至少 4 碼）</span>
+                        <input type="password" name="new_password" required minlength="4" autocomplete="new-password" placeholder="請輸入新密碼">
+                    </label>
+                    <label class="auth-field">
+                        <span>確認新密碼</span>
+                        <input type="password" name="confirm_password" required minlength="4" autocomplete="new-password" placeholder="再次輸入新密碼">
+                    </label>
+                    <p class="auth-msg" id="account-password-msg"></p>
+                    <button type="submit" class="wheel-primary-btn auth-submit-btn">更新密碼</button>
+                </form>
+
+                <div class="account-danger-box">
+                    <h4>刪除帳號</h4>
+                    <p>刪除後將清除帳號資料與已綁定的收藏紀錄，且無法復原。</p>
+                    <form id="account-delete-form" class="account-delete-form">
+                        <input type="password" name="password" required placeholder="輸入目前密碼以確認刪除">
+                        <button type="submit" class="account-danger-btn">確認刪除帳號</button>
+                    </form>
+                    <p class="auth-msg" id="account-delete-msg"></p>
+                </div>
+            </div>
+
+            <div class="account-footer-bar">
+                <a href="trip.html#favorites" class="tf-action-link" id="account-go-favs">前往我的最愛</a>
+                <button type="button" class="fav-remove-btn" id="account-logout-btn">登出帳號</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 返回最上面 Top 鍵 -->
+    <button type="button" onclick="window.scrollTo({top:0, behavior: 'smooth'})" class="text-only-btn scroll-top-btn" aria-label="返回頂部" title="回到頂部">
+        <img src="pic_assest/網頁/scroll-up.png" alt="返回頂部">
+    </button>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="about-us.html">關於我們（分工表）</a>
+                <span class="footer-sep">|</span>
+                <a href="https://www.ncyu.edu.tw/mis/" target="_blank" rel="noopener noreferrer">聯絡我們（國立嘉義大學資管系）</a>
+                <span class="footer-sep">|</span>
+                <a href="#top">回到頁首</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 六腳：時光慢行 ｜ 國立嘉義大學資訊管理學系專題製作</p>
+        </div>
+    </footer>
+
+    <!-- 字體fade in out --><script src="js/scroll-effects.js?v=20270102"></script>
+    <!-- 付費視窗 --><script src="js/paywall.js?v=20270102"></script>
+    <!-- 密碼雜湊工具 --><script src="js/auth-hash.js?v=20270102"></script>
+    <!-- 景點與美食擴充資料 --><script src="js/app-data.js?v=20270102"></script>
+    <!-- 天氣 --><script src="js/weather.js?v=20270102" defer></script>
+    <!-- 景點與美食 --><script src="js/travel-food.js?v=20270102" defer></script>
+    <!-- 全站互動功能（輪播、輪盤、會員與帳號管理、留言、最愛） --><script src="js/site-features.js?v=20270102" defer></script>
+</body>
+</html>

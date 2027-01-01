@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="用九柑仔店">
+  <rect width="800" height="500" fill="#38302C"/>
+  <rect x="28" y="28" width="744" height="444" rx="16" fill="none" stroke="#E5B54B" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>
+  <g fill="none" stroke="#E5B54B" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="362" y="158" width="76" height="58" rx="8"/>
+    <circle cx="385" cy="178" r="6"/>
+    <path d="M368 208l20-20 14 14 12-10 18 16"/>
+  </g>
+  <text x="400" y="268" text-anchor="middle" font-family="Noto Serif TC, Songti TC, serif" font-size="30" font-weight="700" fill="#F7F4EE" letter-spacing="2">用九柑仔店</text>
+  <text x="400" y="306" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#E6DFD3" fill-opacity="0.8" letter-spacing="1.5">景點圖片佔位區・16:10</text>
+  <text x="400" y="338" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#E5B54B" fill-opacity="0.75">pic_assest/六腳鄉/spots/attraction-yongjiu-grocery.svg</text>
+</svg>

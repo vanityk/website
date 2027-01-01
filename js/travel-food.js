@@ -9,6 +9,9 @@
   const state = {
     attractions: [],
     restaurants: [],
+    activeMode: 'food-route', // 'food-route' | 'photo-route' | 'all'
+    mapTab: 'svg', // 'svg' | 'google'
+    selectedKey: '',
     filterType: 'all', // 'all' | 'attraction' | 'restaurant'
     keyword: '',
     sortBy: 'default', // 'default' | 'rating'
@@ -58,79 +61,19 @@
     return false;
   }
 
-  function buildCard(item) {
-    const isRestaurant = item.itemType === 'restaurant';
-    const name = escapeHTML(item.name);
-    const rating = item.rating ? `★ ${escapeHTML(item.rating)}` : '';
-    const address = escapeHTML(item.address || item.city || '');
-    const desc = escapeHTML(item.description || '');
-    const saved = isFavorite(item);
+  function getRoutes() {
+    return (window.LIUJIAO_DATA && Array.isArray(window.LIUJIAO_DATA.ROUTES))
+      ? window.LIUJIAO_DATA.ROUTES
+      : [];
+  }
 
-    const badges = [];
-    if (item.city) badges.push(item.city);
-    if (isRestaurant) {
-      if (item.cuisine_type) badges.push(item.cuisine_type);
-      if (item.price_range) badges.push(item.price_range);
-    } else {
-      if (item.category) badges.push(item.category);
-      if (item.price_info) badges.push(item.price_info.split('（')[0]);
-    }
+  function getAllItems() {
+    return state.attractions.concat(state.restaurants);
+  }
 
-    const badgesHTML = badges
-      .map(b => `<span class="tf-badge">${escapeHTML(b)}</span>`)
-      .join('');
-
-    const reviewLabel = isRestaurant ? '團隊實訪評價：' : '推薦亮點：';
-    const reviewText = isRestaurant ? item.team_review : item.signature;
-
-    return `
-      <article class="tf-card" data-item-key="${escapeHTML(item.uniqueKey)}">
-        <div>
-          <div class="tf-card-header">
-            <h3>${name}</h3>
-            <div class="tf-card-top-right">
-              ${rating ? `<span class="tf-rating">${rating}</span>` : ''}
-              <button
-                type="button"
-                class="tf-fav-btn ${saved ? 'is-saved' : ''}"
-                data-fav-toggle="${escapeHTML(item.uniqueKey)}"
-                aria-label="${saved ? '取消收藏' : '加入我的最愛'}"
-              >${saved ? '已收藏' : '收藏'}</button>
-            </div>
-          </div>
-
-          <div class="tf-tags">${badgesHTML}</div>
-
-          <p class="tf-address">
-            <a href="${escapeHTML(item.map_url)}" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: none;">
-              地址：${address}
-            </a>
-          </p>
-
-          <p class="tf-desc">${desc}</p>
-
-          <div class="tf-parking-box">
-            <strong>自駕停車：</strong>${escapeHTML(item.parking_name)}
-          </div>
-
-          <p class="tf-review-snippet">
-            <strong>${reviewLabel}</strong>${escapeHTML(reviewText)}
-          </p>
-        </div>
-
-        <div class="tf-card-actions">
-          <a href="${escapeHTML(item.map_url)}" target="_blank" rel="noopener noreferrer" class="tf-action-link" title="開啟 Google 地圖導航">
-            ${isRestaurant ? '店家位置' : '景點導航'}
-          </a>
-          <a href="${escapeHTML(item.parking_map_url)}" target="_blank" rel="noopener noreferrer" class="tf-action-link" title="開啟附近停車位置">
-            停車位置
-          </a>
-          <button type="button" class="tf-detail-btn" data-open-detail="${escapeHTML(item.uniqueKey)}">
-            查看詳細
-          </button>
-        </div>
-      </article>
-    `;
+  function findItemByName(name) {
+    const target = String(name || '').trim();
+    return getAllItems().find(it => it.name === target) || null;
   }
 
   function filterAndSort(list) {
@@ -158,15 +101,176 @@
     return result;
   }
 
-  function renderSection(title, items) {
-    const cardsHTML = items.length
-      ? items.map(buildCard).join('')
-      : '<p class="tf-status">找不到符合篩選條件的地點，試試看切換分類或清空搜尋字詞。</p>';
+  function getDisplayedEntries() {
+    const route = getRoutes().find(r => r.id === state.activeMode);
+    if (route) {
+      const entries = [];
+      route.stops.forEach((stop, idx) => {
+        const item = findItemByName(stop.name);
+        if (item) {
+          entries.push({
+            item,
+            stepNumber: idx + 1,
+            transit: stop.transit || ''
+          });
+        }
+      });
+      return entries;
+    }
+
+    let list = [];
+    if (state.filterType === 'attraction') {
+      list = state.attractions;
+    } else if (state.filterType === 'restaurant') {
+      list = state.restaurants;
+    } else {
+      list = getAllItems();
+    }
+    return filterAndSort(list).map((item, idx) => ({
+      item,
+      stepNumber: idx + 1,
+      transit: ''
+    }));
+  }
+
+  function buildGoogleEmbedUrl(item) {
+    if (!item) {
+      return 'https://maps.google.com/maps?q=%E5%98%89%E7%BE%A9%E7%B8%A3%E5%85%AD%E8%85%B3%E9%84%89&t=&z=14&ie=UTF8&iwloc=&output=embed';
+    }
+    const addr = String(item.address || item.city || '嘉義縣六腳鄉')
+      .replace(/（[^）]*）/g, '')
+      .replace(/\([^)]*\)/g, '')
+      .trim();
+    return `https://maps.google.com/maps?q=${encodeURIComponent(addr)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+  }
+
+  function buildSvgMap(entries, isRouteMode) {
+    const coords = entries.map(e => e.item.map_pos || { x: 200, y: 160 });
+    const pathD = coords.length > 1
+      ? coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ')
+      : '';
+
+    const routeLineHTML = isRouteMode && pathD
+      ? `<path d="${pathD}" fill="none" stroke="#5C3D2E" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.72" />`
+      : '';
+
+    const pinsHTML = entries.map(entry => {
+      const { item, stepNumber } = entry;
+      const p = item.map_pos || { x: 200, y: 160 };
+      const isSelected = item.uniqueKey === state.selectedKey;
+      const pinColor = item.itemType === 'restaurant' ? '#B47B2B' : '#5C3D2E';
+      const label = item.name.length > 7 ? item.name.slice(0, 7) + '…' : item.name;
+      const labelY = p.y > 240 ? p.y - 22 : p.y + 28;
+      return `
+        <g class="tf-map-pin ${isSelected ? 'is-active' : ''}" data-pin-key="${escapeHTML(item.uniqueKey)}" transform="translate(${p.x}, ${p.y})" role="button" tabindex="0" aria-label="${escapeHTML(item.name)}">
+          <circle class="tf-pin-halo" r="18" fill="${pinColor}" opacity="0.16" />
+          <circle class="tf-pin-dot" r="13" fill="${isSelected ? '#E5B54B' : pinColor}" stroke="#FAF8F5" stroke-width="2.5" />
+          <text class="tf-pin-num" text-anchor="middle" dominant-baseline="central" fill="${isSelected ? '#332C27' : '#FAF8F5'}" font-size="11" font-weight="700">${stepNumber}</text>
+          <text class="tf-pin-label" x="0" y="${labelY - p.y}" text-anchor="middle" fill="#332C27" font-size="11" font-weight="600">${escapeHTML(label)}</text>
+        </g>
+      `;
+    }).join('');
 
     return `
-      <div class="tf-section">
-        <h2 class="tf-title">${escapeHTML(title)}（${items.length}）</h2>
-        <div class="tf-grid">${cardsHTML}</div>
+      <svg class="tf-svg-map" viewBox="0 0 400 320" role="img" aria-label="六腳景點與美食互動路線圖">
+        <!-- 淡色背景與朴子溪示意線 -->
+        <rect width="400" height="320" rx="14" fill="#FAF8F5" />
+        <path d="M 10 92 Q 110 42 210 74 T 390 52" fill="none" stroke="#C9D3C0" stroke-width="18" stroke-linecap="round" opacity="0.65" />
+        <text x="292" y="54" fill="#68735E" font-size="10" letter-spacing="1">朴子溪</text>
+        <!-- 主要鄉道示意線 -->
+        <path d="M 24 176 L 376 196" fill="none" stroke="#E6DFD3" stroke-width="6" stroke-linecap="round" />
+        <path d="M 192 26 L 166 298" fill="none" stroke="#E6DFD3" stroke-width="6" stroke-linecap="round" />
+        <text x="316" y="191" fill="#8A7F76" font-size="9">南宮路</text>
+        <!-- 路線虛線 -->
+        ${routeLineHTML}
+        <!-- 站點圖釘 -->
+        ${pinsHTML}
+      </svg>
+    `;
+  }
+
+  function buildFocusCard(item) {
+    if (!item) {
+      return '<div class="tf-map-focus"><p class="tf-map-focus-empty">點選圖釘或左側清單查看地點資訊。</p></div>';
+    }
+    return `
+      <div class="tf-map-focus" id="tf-map-focus">
+        <div class="tf-map-focus-info">
+          <h3 class="tf-map-focus-title">${escapeHTML(item.name)}</h3>
+          <p class="tf-map-focus-addr">停車：${escapeHTML(item.parking_name || item.address || '')}</p>
+        </div>
+        <a href="${escapeHTML(item.map_url)}" target="_blank" rel="noopener noreferrer" class="tf-focus-nav-btn">
+          Google 導航 ↗
+        </a>
+      </div>
+    `;
+  }
+
+  function buildCard(entry, isRouteMode) {
+    const { item, stepNumber } = entry;
+    const isRestaurant = item.itemType === 'restaurant';
+    const name = escapeHTML(item.name);
+    const rating = item.rating ? `★ ${escapeHTML(item.rating)}` : '';
+    const saved = isFavorite(item);
+    const isSelected = item.uniqueKey === state.selectedKey;
+
+    const badges = [];
+    if (isRestaurant) {
+      if (item.cuisine_type) badges.push(item.cuisine_type);
+      if (item.price_range) badges.push(item.price_range);
+    } else {
+      if (item.category) badges.push(item.category);
+      if (item.price_info) badges.push(item.price_info.split(/[（，]/)[0]);
+    }
+
+    const badgesHTML = badges
+      .slice(0, 2)
+      .map(b => `<span class="tf-badge">${escapeHTML(b)}</span>`)
+      .join('');
+
+    const reviewText = isRestaurant ? item.team_review : item.signature;
+    const imageSrc = escapeHTML(item.image || 'pic_assest/六腳鄉/第一張.jpg');
+    const parkingShort = escapeHTML(item.parking_name || '周邊路邊停車');
+
+    return `
+      <div class="tf-timeline-row ${isRouteMode ? 'has-rail' : ''}">
+        ${isRouteMode ? `
+          <div class="tf-timeline-rail" aria-hidden="true">
+            <span class="tf-timeline-dot ${isSelected ? 'is-active' : ''}">${stepNumber}</span>
+          </div>
+        ` : ''}
+        <article class="tf-card tf-card-compact ${isSelected ? 'is-selected' : ''}" data-item-key="${escapeHTML(item.uniqueKey)}">
+          <div class="tf-card-media">
+            <img src="${imageSrc}" alt="${name}" loading="lazy">
+          </div>
+          <div class="tf-card-body">
+            <div class="tf-card-header">
+              <h3>${name}</h3>
+              <div class="tf-card-top-right">
+                ${rating ? `<span class="tf-rating">${rating}</span>` : ''}
+                <button
+                  type="button"
+                  class="tf-fav-btn ${saved ? 'is-saved' : ''}"
+                  data-fav-toggle="${escapeHTML(item.uniqueKey)}"
+                  aria-label="${saved ? '取消收藏' : '加入我的最愛'}"
+                >${saved ? '已收藏' : '收藏'}</button>
+              </div>
+            </div>
+
+            <div class="tf-compact-meta">
+              <span class="tf-compact-badges">${badgesHTML}</span>
+              <span class="tf-compact-parking" title="${parkingShort}">停車：${parkingShort}</span>
+            </div>
+
+            <div class="tf-compact-bottom">
+              <p class="tf-compact-review" title="${escapeHTML(reviewText)}">${escapeHTML(reviewText)}</p>
+              <div class="tf-compact-actions">
+                <a href="${escapeHTML(item.map_url)}" target="_blank" rel="noopener noreferrer" class="tf-action-link" title="開啟 Google 地圖純地址導航">導航</a>
+                <button type="button" class="tf-detail-btn" data-open-detail="${escapeHTML(item.uniqueKey)}">詳細</button>
+              </div>
+            </div>
+          </div>
+        </article>
       </div>
     `;
   }
@@ -174,43 +278,89 @@
   let isComposing = false;
 
   function ensureShell(mount) {
-    if (mount.querySelector('#tf-results-container')) return;
+    if (mount.querySelector('#tf-split-layout')) return;
+
+    const routes = getRoutes();
+    const routeButtonsHTML = routes.map(r => `
+      <button type="button" class="tf-route-btn" data-route-mode="${escapeHTML(r.id)}">
+        ${escapeHTML(r.shortLabel || r.label)}
+      </button>
+    `).join('');
 
     mount.innerHTML = `
       <section id="spot2">
-        <h2 class="section-heading">六腳的目的地</h2>
-        <p class="section-sub">整合自駕停車資訊、Google Maps 一鍵導航與團隊親自探訪評價，讓你週末騎車開車都順路。</p>
+        <h2 class="section-heading">景點與美食地圖</h2>
+        <p class="section-sub">左邊挑路線滑清單，右邊對照地圖位置，點卡片或圖釘會同步高亮。</p>
 
-        <div class="tf-filter-bar" role="region" aria-label="景點與美食篩選面板">
-          <div class="tf-filter-tabs">
-            <button type="button" class="tf-filter-tab" data-filter-type="all">全部</button>
-            <button type="button" class="tf-filter-tab" data-filter-type="attraction">觀光景點</button>
-            <button type="button" class="tf-filter-tab" data-filter-type="restaurant">在地美食</button>
+        <div id="tf-split-layout" class="tf-split-layout">
+          <div class="tf-list-col-wrap">
+            <div class="tf-list-controls">
+              <div class="tf-route-bar" role="tablist" aria-label="推薦路線切換">
+                ${routeButtonsHTML}
+                <button type="button" class="tf-route-btn" data-route-mode="all">全部地點</button>
+              </div>
+
+              <p id="tf-route-summary" class="tf-route-summary"></p>
+
+              <div id="tf-filter-bar" class="tf-filter-bar is-compact" role="region" aria-label="景點與美食篩選面板" hidden>
+                <div class="tf-filter-tabs">
+                  <button type="button" class="tf-filter-tab" data-filter-type="all">全部</button>
+                  <button type="button" class="tf-filter-tab" data-filter-type="attraction">景點</button>
+                  <button type="button" class="tf-filter-tab" data-filter-type="restaurant">美食</button>
+                </div>
+                <div class="tf-filter-inputs">
+                  <input
+                    type="search"
+                    id="tf-search-input"
+                    class="tf-search-input"
+                    placeholder="搜尋名稱、花生、咖啡..."
+                    value="${escapeHTML(state.keyword)}"
+                    aria-label="搜尋關鍵字"
+                  >
+                  <select id="tf-sort-select" class="tf-sort-select" aria-label="排序方式">
+                    <option value="default">預設</option>
+                    <option value="rating">評分高低</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div id="tf-list-col" class="tf-list-col"></div>
           </div>
 
-          <div class="tf-filter-inputs">
-            <input
-              type="search"
-              id="tf-search-input"
-              class="tf-search-input"
-              placeholder="搜尋景點、美食、花生、咖啡..."
-              value="${escapeHTML(state.keyword)}"
-              aria-label="搜尋關鍵字"
-            >
-            <select id="tf-sort-select" class="tf-sort-select" aria-label="排序方式">
-              <option value="default">預設推薦排序</option>
-              <option value="rating">評分由高到低</option>
-            </select>
-          </div>
+          <aside class="tf-map-col" aria-label="互動路線地圖">
+            <div class="tf-map-panel">
+              <div class="tf-map-tabs" role="tablist">
+                <button type="button" class="tf-map-tab" data-map-tab="svg">SVG 互動路線圖</button>
+                <button type="button" class="tf-map-tab" data-map-tab="google">Google 實景地圖</button>
+              </div>
+              <div id="tf-map-stage" class="tf-map-stage"></div>
+              <div id="tf-map-focus-slot"></div>
+            </div>
+          </aside>
         </div>
-
-        <div id="tf-results-container"></div>
       </section>
     `;
+
+    mount.querySelectorAll('[data-route-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeMode = btn.getAttribute('data-route-mode') || 'food-route';
+        state.selectedKey = '';
+        renderApp();
+      });
+    });
+
+    mount.querySelectorAll('[data-map-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mapTab = btn.getAttribute('data-map-tab') || 'svg';
+        updateMapPanel(getDisplayedEntries());
+      });
+    });
 
     mount.querySelectorAll('[data-filter-type]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.filterType = btn.getAttribute('data-filter-type') || 'all';
+        state.selectedKey = '';
         renderApp();
       });
     });
@@ -223,12 +373,12 @@
       searchInput.addEventListener('compositionend', e => {
         isComposing = false;
         state.keyword = e.target.value;
-        renderResults();
+        renderContent();
       });
       searchInput.addEventListener('input', e => {
         if (isComposing || e.isComposing) return;
         state.keyword = e.target.value;
-        renderResults();
+        renderContent();
       });
     }
 
@@ -236,28 +386,120 @@
     if (sortSelect) {
       sortSelect.addEventListener('change', e => {
         state.sortBy = e.target.value;
-        renderResults();
+        renderContent();
       });
     }
   }
 
-  function renderResults() {
-    const resultsEl = document.getElementById('tf-results-container');
-    if (!resultsEl) return;
+  function highlightSelection(key, scrollCardIntoView) {
+    if (!key) return;
+    state.selectedKey = key;
 
-    const filteredAttractions = filterAndSort(state.attractions);
-    const filteredRestaurants = filterAndSort(state.restaurants);
+    document.querySelectorAll('.tf-map-pin').forEach(pin => {
+      const active = pin.getAttribute('data-pin-key') === key;
+      pin.classList.toggle('is-active', active);
+      const num = pin.querySelector('.tf-pin-num');
+      if (num) num.setAttribute('fill', active ? '#332C27' : '#FAF8F5');
+      const dot = pin.querySelector('.tf-pin-dot');
+      if (dot) {
+        if (active) {
+          dot.setAttribute('fill', '#E5B54B');
+        } else {
+          const item = getAllItems().find(i => i.uniqueKey === pin.getAttribute('data-pin-key'));
+          dot.setAttribute('fill', item && item.itemType === 'restaurant' ? '#B47B2B' : '#5C3D2E');
+        }
+      }
+    });
 
-    const sectionsHTML = [];
-    if (state.filterType === 'all' || state.filterType === 'attraction') {
-      sectionsHTML.push(renderSection('精選觀光景點', filteredAttractions));
+    let matchedCard = null;
+    document.querySelectorAll('.tf-card').forEach(card => {
+      const active = card.getAttribute('data-item-key') === key;
+      card.classList.toggle('is-selected', active);
+      const dot = card.closest('.tf-timeline-row')?.querySelector('.tf-timeline-dot');
+      if (dot) dot.classList.toggle('is-active', active);
+      if (active) matchedCard = card;
+    });
+
+    const selectedItem = getAllItems().find(i => i.uniqueKey === key) || null;
+    const focusSlot = document.getElementById('tf-map-focus-slot');
+    if (focusSlot) focusSlot.innerHTML = buildFocusCard(selectedItem);
+
+    if (state.mapTab === 'google') {
+      const iframe = document.getElementById('tf-google-iframe');
+      if (iframe && selectedItem) {
+        const nextSrc = buildGoogleEmbedUrl(selectedItem);
+        if (iframe.getAttribute('src') !== nextSrc) {
+          iframe.setAttribute('src', nextSrc);
+        }
+      }
     }
-    if (state.filterType === 'all' || state.filterType === 'restaurant') {
-      sectionsHTML.push(renderSection('在地美食與老屋咖啡', filteredRestaurants));
+
+    if (scrollCardIntoView && matchedCard) {
+      matchedCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function updateMapPanel(entries) {
+    const isRouteMode = state.activeMode !== 'all';
+    const stage = document.getElementById('tf-map-stage');
+    const focusSlot = document.getElementById('tf-map-focus-slot');
+    if (!stage || !focusSlot) return;
+
+    document.querySelectorAll('[data-map-tab]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-map-tab') === state.mapTab);
+    });
+
+    const selectedItem = entries.find(e => e.item.uniqueKey === state.selectedKey)?.item || entries[0]?.item || null;
+    if (selectedItem) state.selectedKey = selectedItem.uniqueKey;
+
+    if (state.mapTab === 'google') {
+      stage.innerHTML = `
+        <iframe
+          id="tf-google-iframe"
+          class="tf-google-iframe"
+          title="Google 地圖實景位置"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="${escapeHTML(buildGoogleEmbedUrl(selectedItem))}"
+        ></iframe>
+      `;
+    } else {
+      stage.innerHTML = buildSvgMap(entries, isRouteMode);
+      stage.querySelectorAll('[data-pin-key]').forEach(pin => {
+        const activate = () => highlightSelection(pin.getAttribute('data-pin-key'), true);
+        pin.addEventListener('click', activate);
+        pin.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activate();
+          }
+        });
+      });
     }
 
-    resultsEl.innerHTML = sectionsHTML.join('');
-    bindCardEvents(resultsEl);
+    focusSlot.innerHTML = buildFocusCard(selectedItem);
+  }
+
+  function renderContent() {
+    const listCol = document.getElementById('tf-list-col');
+    if (!listCol) return;
+
+    const entries = getDisplayedEntries();
+    const isRouteMode = state.activeMode !== 'all';
+
+    if (!entries.some(e => e.item.uniqueKey === state.selectedKey)) {
+      state.selectedKey = entries[0] ? entries[0].item.uniqueKey : '';
+    }
+
+    updateMapPanel(entries);
+
+    if (!entries.length) {
+      listCol.innerHTML = '<p class="tf-status">找不到符合條件的地點，可以換個關鍵字或切換分類看看。</p>';
+      return;
+    }
+
+    listCol.innerHTML = `<div class="tf-list-stack">${entries.map(e => buildCard(e, isRouteMode)).join('')}</div>`;
+    bindCardEvents(listCol);
   }
 
   function renderApp() {
@@ -266,6 +508,27 @@
 
     ensureShell(mount);
 
+    const route = getRoutes().find(r => r.id === state.activeMode);
+    mount.querySelectorAll('[data-route-mode]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-route-mode') === state.activeMode);
+    });
+
+    const summaryEl = mount.querySelector('#tf-route-summary');
+    if (summaryEl) {
+      if (route) {
+        summaryEl.textContent = route.summary;
+        summaryEl.hidden = false;
+      } else {
+        summaryEl.textContent = `目前共顯示 ${getDisplayedEntries().length} 個地點，可依類型篩選或評分排序。`;
+        summaryEl.hidden = false;
+      }
+    }
+
+    const filterBar = mount.querySelector('#tf-filter-bar');
+    if (filterBar) {
+      filterBar.hidden = Boolean(route);
+    }
+
     mount.querySelectorAll('[data-filter-type]').forEach(btn => {
       btn.classList.toggle('is-active', btn.getAttribute('data-filter-type') === state.filterType);
     });
@@ -273,10 +536,19 @@
     const sortSelect = mount.querySelector('#tf-sort-select');
     if (sortSelect) sortSelect.value = state.sortBy;
 
-    renderResults();
+    renderContent();
   }
 
   function bindCardEvents(container) {
+    container.querySelectorAll('.tf-card').forEach(card => {
+      const key = card.getAttribute('data-item-key');
+      card.addEventListener('mouseenter', () => highlightSelection(key, false));
+      card.addEventListener('click', e => {
+        if (e.target.closest('a, button')) return;
+        highlightSelection(key, false);
+      });
+    });
+
     container.querySelectorAll('[data-open-detail]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-open-detail');
@@ -347,14 +619,14 @@
 
   async function initTravelFoodApp() {
     const mount = document.getElementById('travel-food-app');
-    if (!mount) return;
-
-    mount.innerHTML = `
-      <section id="spot2">
-        <h2 class="section-heading">六腳的目的地</h2>
-        <p class="tf-status">景點與美食資料載入中...</p>
-      </section>
-    `;
+    if (mount) {
+      mount.innerHTML = `
+        <section id="spot2">
+          <h2 class="section-heading">景點與美食路線</h2>
+          <p class="tf-status">景點與美食資料載入中...</p>
+        </section>
+      `;
+    }
 
     await loadAllData();
   }

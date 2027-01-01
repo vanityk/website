@@ -4,13 +4,17 @@ window.LIUJIAO_DATA = (function () {
   const ENRICH_MAP = {
     '蒜頭糖廠－蔗埕文化園區': {
       category: '歷史文化',
-      price_info: '園區免費入園（五分車另計約 NT$150-350）',
+      price_info: '園區免費入園，五分車／體驗設施另計',
+      image: 'pic_assest/六腳鄉/spots/attraction-suantou-sugar.svg',
+      map_pos: { x: 176, y: 152 },
       hours: '每日 08:00 - 17:00',
       phone: '05-380-0735',
       parking_name: '蒜頭糖廠蔗埕文化園區大型免費停車場',
       parking_tip: '園區入口旁即有超大汽機車停車場，開車或騎車都非常方便，步行 1 分鐘進園區。',
+      parking_lat: '', // 填入停車位緯度，例如：23.480123
+      parking_lng: '', // 填入停車位經度，例如：120.296456
       parking_query: '蒜頭糖廠蔗埕文化園區 停車場 嘉義縣六腳鄉',
-      team_review: '百年木造車站與日式宿舍群超好拍！強烈推薦順路搭一次五分車慢遊田野，回程一定要在冰品部吃支紅豆酵母冰。',
+      team_review: '木造車站跟舊宿舍很好拍，有空可以搭五分車繞一圈，離開前記得順手買支紅豆酵母冰。',
       signature: '五分車鐵道體驗、百年木造車站、紅豆酵母冰',
       google_quotes: [
         '「停車位非常充足且免費，園區保留濃厚的日式懷舊氛圍，很適合週末慢步拍照。」',
@@ -20,12 +24,16 @@ window.LIUJIAO_DATA = (function () {
     '用九柑仔店': {
       category: '影劇地標',
       price_info: '免費參觀',
+      image: 'pic_assest/六腳鄉/spots/attraction-yongjiu-grocery.svg',
+      map_pos: { x: 132, y: 266 },
       hours: '每日 09:00 - 17:30（週一視店家公告）',
       phone: '05-380-3672',
-      parking_name: '潭墘村慶和宮前廣場免費停車區',
+      parking_name: '廟前廣場可停，不要停對面人家家門前',
       parking_tip: '柑仔店巷口較窄，建議汽機車停在慶和宮廟前廣場（免費），步行約 2 分鐘即可抵達。',
+      parking_lat: '',
+      parking_lng: '',
       parking_query: '嘉義縣六腳鄉潭墘村慶和宮 停車場',
-      team_review: '完整保留偶像劇裡的古早味雜貨店風貌，裡面真的能買到童年零嘴與汽水，巷弄紅磚牆非常有味道。',
+      team_review: '劇裡的柑仔店現場看真的很有懷舊感，裡面能買古早味零食和汽水，旁邊紅磚巷也順便拍個照。',
       signature: '古早味抽抽樂零食、懷舊柑仔店布景、老街紅磚巷',
       google_quotes: [
         '「雖然是小村落，但充滿人情味！停在附近廟口再走進來最剛好，拍照超有感覺。」',
@@ -35,12 +43,16 @@ window.LIUJIAO_DATA = (function () {
     '蒜頭生態公園': {
       category: '自然休憩',
       price_info: '免費開放',
+      image: 'pic_assest/六腳鄉/spots/attraction-suantou-park.svg',
+      map_pos: { x: 112, y: 184 },
       hours: '24 小時開放',
       phone: '05-380-1121（六腳鄉公所）',
-      parking_name: '蒜頭生態公園周邊路邊停車區',
+      parking_name: '路邊隨便停，不要太誇張就好',
       parking_tip: '公園外圍道路寬敞好停，汽機車可直接臨停於園區外圍白線區域，零距離入場。',
+      parking_lat: '',
+      parking_lng: '',
       parking_query: '蒜頭生態公園 嘉義縣六腳鄉',
-      team_review: '傍晚微風吹起來非常舒服，步道平緩乾淨又對寵物友善，適合在吃完蒜頭老街小吃後散步放空。',
+      team_review: '下午過來風蠻涼的，步道平緩乾淨，吃完老街小吃過來散個步消化一下剛好。',
       signature: '黃昏散步步道、大片草地野餐、寵物友善空間',
       google_quotes: [
         '「環境清幽整潔，人潮不多，下午四點過來吹風散步非常愜意。」',
@@ -50,25 +62,33 @@ window.LIUJIAO_DATA = (function () {
     '朴子溪黃花風鈴木步道': {
       category: '季節秘境',
       price_info: '免費參觀',
+      image: 'pic_assest/六腳鄉/spots/attraction-puziriver-trail.svg',
+      map_pos: { x: 86, y: 74 },
       hours: '24 小時開放（建議 3 月花季造訪）',
       phone: '05-380-1121（六腳鄉公所）',
-      parking_name: '朴子溪防汛道路入口停靠區',
+      parking_name: '整條路都可以停',
       parking_tip: '堤防防汛道路外圍設有多處避車彎可停放汽機車，建議停在入口處再步行賞花避免會車。',
+      parking_lat: '',
+      parking_lng: '',
       parking_query: '朴子溪黃花風鈴木道 嘉義縣六腳鄉',
-      team_review: '每年春季金黃色花海與苦楝花隧道交錯，騎機車兜風超療癒！平日上午光線柔和最容易拍出空景大片。',
+      team_review: '三月花開的時候整排黃色很亮眼，沿著堤防騎車吹風很舒服，平日早上人少比較好拍。',
       signature: '春季黃金風鈴木隧道、苦楝花大道、自行車騎行',
       google_quotes: [
         '「盛開時一整排金黃色非常壯觀，沿著堤防散步拍照可以待上一個小時。」',
         '「建議早點到比較好停車，附近接蒜頭糖廠或蒜頭老街吃飯很順路。」'
       ]
     },
-    '木精霊傳統豆花/粉圓': {
+    '木精靈傳統豆花/粉圓': {
+      image: 'pic_assest/六腳鄉/spots/food-mujingling-tofu.svg',
+      map_pos: { x: 296, y: 162 },
       hours: '週二至週日 10:30 - 18:30（週一公休）',
       phone: '05-380-2218',
       parking_name: '蒜頭南宮路路側與蒜頭國小周邊停車位',
       parking_tip: '店門口可停放數台機車；開車族建議停在鄰近蒜頭國小周邊路邊白線，步行約 2 分鐘。',
+      parking_lat: '',
+      parking_lng: '',
       parking_query: '嘉義縣六腳鄉蒜頭村南宮路32號 停車',
-      team_review: '團隊一致大推！豆花口感綿密帶有淡淡炭香，手作粉圓 Q 彈不甜膩，糖水順口，逛完糖廠來一碗瞬間消暑。',
+      team_review: '豆花蠻綿密，粉圓 Q 又不會太甜，糖水也順口。逛完糖廠過來吃一碗剛好解熱。',
       signature: '綜合粉圓豆花、黑糖珍珠豆花、古早味花生豆花',
       google_quotes: [
         '「豆花非常細緻滑嫩，粉圓煮得恰到好處，價格親民是來六腳必吃的甜品店！」',
@@ -82,12 +102,16 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '春葵 書 咖啡': {
+      image: 'pic_assest/六腳鄉/spots/food-chunkui-cafe.svg',
+      map_pos: { x: 338, y: 214 },
       hours: '週三至週日 10:00 - 18:00（週一、二公休）',
       phone: '05-380-1567',
       parking_name: '春葵書咖啡斜對面空地與南宮路白線區',
       parking_tip: '老屋旁與南宮路寬敞路段均可輕鬆停放汽機車，對自駕大學生非常友善。',
+      parking_lat: '',
+      parking_lng: '',
       parking_query: '春葵 書 咖啡 嘉義縣六腳鄉',
-      team_review: '由舊碾米廠改造的質感藝廊咖啡廳！挑高木造結構加上書牆與自然採光，拿鐵與手作甜點水準超高，非常適合待整個下午。',
+      team_review: '舊米廠改建的咖啡廳，挑高空間和採光都不錯，咖啡跟甜點蠻穩的，很適合坐一下午。',
       signature: '手沖單品咖啡、老屋特調拿鐵、當日限定手作巴斯克',
       google_quotes: [
         '「舊米廠老屋再生太有味道了！咖啡好喝、書香氛圍迷人，完全不輸市區名店。」',
@@ -101,12 +125,16 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '新寶珍蒜頭餅': {
+      image: 'pic_assest/六腳鄉/spots/food-xinbaozhen-cake.svg',
+      map_pos: { x: 274, y: 232 },
       hours: '每日 08:30 - 19:30',
       phone: '05-380-2215',
       parking_name: '蒜頭老街（中正路）與蒜頭配天宮周邊停車區',
       parking_tip: '機車可直接停店門口；開車建議停靠蒜頭老街外圍或廟宇空地，步行 2 分鐘買伴手禮。',
+      parking_lat: '',
+      parking_lng: '',
       parking_query: '新寶珍蒜頭餅 嘉義縣六腳鄉',
-      team_review: '來六腳蒜頭村必買的百年在地餅舖！外皮層次酥鬆、內餡麥芽與微辛蒜香融合得恰到好處，鹹甜不膩，帶回宿舍分室友秒殺。',
+      team_review: '來蒜頭村常順手買的伴手禮，皮酥、蒜香夠味但不嗆，鹹甜剛剛好，分給室友很快就被拿完。',
       signature: '招牌古早味蒜頭餅、傳統黑糖糕、手工花生酥',
       google_quotes: [
         '「蒜頭餅香氣濃郁卻不會嗆口，剛出爐溫熱吃外酥內軟，價格超實在！」',
@@ -120,12 +148,16 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '蒜頭糖廠台糖冰品部': {
+      image: 'pic_assest/六腳鄉/spots/food-suantou-ice.svg',
+      map_pos: { x: 212, y: 202 },
       hours: '每日 09:00 - 17:30',
       phone: '05-380-0735',
       parking_name: '蒜頭糖廠園區內免費大型停車場',
       parking_tip: '就在糖廠停車場旁，停好車走路 1 分鐘直接買冰吹冷氣，超適合當自駕中繼站。',
+      parking_lat: '',
+      parking_lng: '',
       parking_query: '蒜頭糖廠冰品部 嘉義縣六腳鄉',
-      team_review: '大學生高 CP 值消暑首選！紅豆牛奶冰淇淋配料實在、古早味冰棒銅板價就能享受，夏天騎車來六腳絕對不能錯過。',
+      team_review: '就在糖廠停車場旁邊，價格便宜又消暑，夏天騎車過來停完車就可以先買一支。',
       signature: '紅豆酵母冰淇淋、花生脆餅冰棒、鮮奶冰淇淋',
       google_quotes: [
         '「銅板價就能吃到超濃郁的台糖冰品，紅豆份量給得很大方！」',
@@ -139,12 +171,16 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '蒜頭市場古早味麵攤': {
+      image: 'pic_assest/六腳鄉/spots/food-market-noodle.svg',
+      map_pos: { x: 256, y: 112 },
       hours: '每日 06:30 - 13:30（賣完為止）',
       phone: '依現場公告',
       parking_name: '蒜頭市場周邊路邊白線與公有停車空間',
       parking_tip: '市場巷弄清晨人車較多，建議停在市場外圍道路旁再步行 2 分鐘進入用餐。',
+      parking_lat: '',
+      parking_lng: '',
       parking_query: '嘉義縣六腳鄉蒜頭市場',
-      team_review: '在地人從小吃到大的平價早午餐！乾意麵淋上自製油蔥肉燥香氣逼人，再配一碗現煮豬血湯與黑白切，百元內吃得超飽足。',
+      team_review: '在地人常吃的早午餐，乾意麵油蔥很香，配一碗豬血湯跟小菜，一百塊內就能吃很飽。',
       signature: '古早味油蔥乾意麵、現切滷味拼盤、綜合豬血湯',
       google_quotes: [
         '「銅板價格大碗滿意，油蔥香氣讓人回味無窮，來六腳玩必吃在地早餐！」',
@@ -165,15 +201,15 @@ window.LIUJIAO_DATA = (function () {
       id: 4,
       name: '蒜頭糖廠－蔗埕文化園區',
       city: '嘉義縣六腳鄉',
-      address: '嘉義縣六腳鄉工廠村1號',
-      description: '坐落在1906年糖廠遺址上的文化園區，設有歷史博物館與庭園，可搭乘五分車、參觀糖業文物館，並販售冰淇淋。',
+      address: '蒜頭糖廠-蔗埕文化園區',
+      description: '坐落在1906年糖廠遺址上的文化園區，設有歷史博物館與庭園，可搭乘五分車、參觀糖業文物館，並販售冰淇淋。園區免費入園，五分車／體驗設施另計。',
       rating: '4.0'
     },
     {
       id: 5,
       name: '用九柑仔店',
       city: '嘉義縣六腳鄉',
-      address: '嘉義縣六腳鄉潭墘村90號',
+      address: '61546嘉義縣六腳鄉潭墘村90號',
       description: '《用九柑仔店》為阮光民的漫畫，以家鄉阿公開的柑仔店為原型，改編影集的拍攝場景位於嘉義縣六腳鄉。',
       rating: '4.4'
     },
@@ -181,7 +217,7 @@ window.LIUJIAO_DATA = (function () {
       id: 6,
       name: '蒜頭生態公園',
       city: '嘉義縣六腳鄉',
-      address: '嘉義縣六腳鄉蒜頭村',
+      address: '蒜頭生態公園 615嘉義縣六腳鄉',
       description: '位於嘉義縣六腳鄉的寬闊生態公園，24小時開放且狗狗友善，適合午後自駕順遊散步。',
       rating: '4.0'
     },
@@ -198,7 +234,7 @@ window.LIUJIAO_DATA = (function () {
   const CURATED_RESTAURANTS = [
     {
       id: 4,
-      name: '木精霊傳統豆花/粉圓',
+      name: '木精靈傳統豆花/粉圓',
       city: '嘉義縣六腳鄉',
       address: '嘉義縣六腳鄉蒜頭村南宮路32號',
       cuisine_type: '豆花/甜品',
@@ -248,23 +284,75 @@ window.LIUJIAO_DATA = (function () {
     }
   ];
 
+  function normalizeName(name) {
+    return String(name || '').trim().replace(/木精霊/g, '木精靈');
+  }
+
+  function normalizeDescription(name, desc) {
+    let text = String(desc || '');
+    if (name === '蒜頭糖廠－蔗埕文化園區') {
+      text = text.replace(/門票約\s*350\s*元（依Google地圖顯示，實際以官方公告為準）。?/g, '園區免費入園，五分車／體驗設施另計。');
+    }
+    return text;
+  }
+
+  function cleanAddressForMap(addr) {
+    return String(addr || '')
+      .replace(/（[^）]*）/g, '')
+      .replace(/\([^)]*\)/g, '')
+      .trim();
+  }
+
+  function hasCoords(lat, lng) {
+    return (
+      lat !== undefined && lat !== null && String(lat).trim() !== '' &&
+      lng !== undefined && lng !== null && String(lng).trim() !== ''
+    );
+  }
+
   function enrichItem(item, type) {
-    const extra = ENRICH_MAP[item.name] || {};
-    const address = item.address || item.city || '嘉義縣六腳鄉';
-    const mapQuery = encodeURIComponent(`${item.name} ${address}`.trim());
-    const parkingQuery = encodeURIComponent(extra.parking_query || `${item.name} 停車場 嘉義縣六腳鄉`);
+    const cleanName = normalizeName(item.name);
+    const extra = ENRICH_MAP[cleanName] || {};
+    let address = item.address || item.city || '嘉義縣六腳鄉';
+    if (cleanName === '蒜頭生態公園' && (address === '嘉義縣六腳鄉' || address === '嘉義縣六腳鄉蒜頭村')) {
+      address = '嘉義縣六腳鄉蒜頭村（近蒜頭糖廠蔗埕文化園區，確切門牌待補）';
+    }
+    const description = normalizeDescription(cleanName, item.description);
+
+    // 目的地：只用純地址搜尋（移除括號備註），避免 Google Maps 跳出多個模糊結果
+    const pureAddress = cleanAddressForMap(address) || cleanAddressForMap(item.city) || '嘉義縣六腳鄉';
+    const destPoint = extra.map_query || pureAddress;
+
+    // 停車點：若有填入經緯度（parking_lat / parking_lng）優先用經緯度精準定位
+    const parkingLat = extra.parking_lat;
+    const parkingLng = extra.parking_lng;
+    const parkingPoint = hasCoords(parkingLat, parkingLng)
+      ? `${String(parkingLat).trim()},${String(parkingLng).trim()}`
+      : (extra.parking_query || `${pureAddress} 停車場`);
+
+    // 單點導航連結（純地址）
+    const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destPoint)}`;
+    // 兩站點路線：目前位置 → 停車位（waypoint） → 目的地（destination）
+    const parkingRouteUrl = `https://www.google.com/maps/dir/?api=1&waypoints=${encodeURIComponent(parkingPoint)}&destination=${encodeURIComponent(destPoint)}&travelmode=driving`;
 
     return Object.assign({}, item, {
+      name: cleanName,
+      address,
+      description,
+      image: extra.image || item.image || 'pic_assest/六腳鄉/第一張.jpg',
+      map_pos: extra.map_pos || { x: 200, y: 160 },
       itemType: type, // 'attraction' | 'restaurant'
-      uniqueKey: `${type}:${item.id || item.name}`,
+      uniqueKey: `${type}:${item.id || cleanName}`,
       category: extra.category || item.cuisine_type || (type === 'attraction' ? '觀光景點' : '在地美食'),
       price_info: extra.price_info || item.price_range || '依現場公告',
       hours: extra.hours || '依店家現場公告',
       phone: extra.phone || '依 Google 地圖公告',
-      parking_name: extra.parking_name || `${item.name} 周邊路邊停車區`,
+      parking_name: extra.parking_name || `${cleanName} 周邊路邊停車區`,
       parking_tip: extra.parking_tip || '周邊道路寬敞，汽機車可依現場標線停放。',
-      map_url: `https://www.google.com/maps/search/?api=1&query=${mapQuery}`,
-      parking_map_url: `https://www.google.com/maps/search/?api=1&query=${parkingQuery}`,
+      parking_lat: hasCoords(parkingLat, parkingLng) ? String(parkingLat).trim() : '',
+      parking_lng: hasCoords(parkingLat, parkingLng) ? String(parkingLng).trim() : '',
+      map_url: mapUrl,
+      parking_map_url: parkingRouteUrl,
       team_review: extra.team_review || '團隊精選推薦的六腳在地好去處，適合自駕順遊停留。',
       signature: extra.signature || (type === 'restaurant' ? '在地招牌特色餐點' : '深度人文體驗'),
       google_quotes: extra.google_quotes || ['「環境舒適、充滿六腳在地人情味，值得專程開車來訪。」'],
@@ -278,12 +366,14 @@ window.LIUJIAO_DATA = (function () {
 
     (Array.isArray(dbList) ? dbList : []).forEach(item => {
       if (!item || !item.name) return;
-      seen.add(item.name.trim());
+      const cleanName = normalizeName(item.name);
+      seen.add(cleanName);
       merged.push(enrichItem(item, type));
     });
 
     curatedList.forEach(item => {
-      if (!seen.has(item.name.trim())) {
+      const cleanName = normalizeName(item.name);
+      if (!seen.has(cleanName)) {
         merged.push(enrichItem(item, type));
       }
     });
@@ -291,9 +381,39 @@ window.LIUJIAO_DATA = (function () {
     return merged;
   }
 
+  const ROUTES = [
+    {
+      id: 'food-route',
+      label: '路線一：半日老街吃貨線',
+      shortLabel: '半日老街吃貨線',
+      summary: '預估 3～4 小時・共 6 站・適合想邊逛邊吃、不想跑太遠的人',
+      stops: [
+        { name: '蒜頭市場古早味麵攤', transit: '開車約 5 分鐘' },
+        { name: '蒜頭糖廠－蔗埕文化園區', transit: '步行 1 分鐘' },
+        { name: '蒜頭糖廠台糖冰品部', transit: '開車約 4 分鐘' },
+        { name: '木精靈傳統豆花/粉圓', transit: '騎車或步行約 2 分鐘' },
+        { name: '春葵 書 咖啡', transit: '開車約 3 分鐘' },
+        { name: '新寶珍蒜頭餅', transit: '' }
+      ]
+    },
+    {
+      id: 'photo-route',
+      label: '路線二：糖廠與拍照兜風線',
+      shortLabel: '糖廠與拍照兜風線',
+      summary: '預估 2.5～3 小時・共 4 站・適合週末騎車兜風、愛拍照的人',
+      stops: [
+        { name: '蒜頭糖廠－蔗埕文化園區', transit: '開車約 8 分鐘' },
+        { name: '用九柑仔店', transit: '開車約 7 分鐘' },
+        { name: '朴子溪黃花風鈴木步道', transit: '開車約 6 分鐘' },
+        { name: '蒜頭生態公園', transit: '' }
+      ]
+    }
+  ];
+
   return {
     CURATED_ATTRACTIONS,
     CURATED_RESTAURANTS,
+    ROUTES,
     enrichItem,
     mergeWithCurated
   };

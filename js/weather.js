@@ -38,6 +38,45 @@
       });
   }
 
+  const ICONS = {
+    drop: `<svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c-3.8 5-6.5 8.5-6.5 12a6.5 6.5 0 0 0 13 0c0-3.5-2.7-7-6.5-12z"/></svg>`,
+    sun: `<svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.5 12H2M22 12h-2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>`,
+    comfort: `<svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.2 4.2 0 0 0 7 0M9.5 10h.01M14.5 10h.01"/></svg>`,
+    wind: `<svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 12h15a2.5 2.5 0 1 1-2.5 2.5M3 16h8a2 2 0 1 1-2 2"/></svg>`
+  };
+
+  function formatRain(raw) {
+    if (raw === null || raw === undefined) return null;
+    const cleaned = String(raw).trim();
+    if (!cleaned || cleaned === '-' || cleaned === '--' || cleaned === '-%' || cleaned === '--%') {
+      return null;
+    }
+    const numOnly = cleaned.replace(/%$/, '').trim();
+    if (numOnly === '' || isNaN(Number(numOnly))) {
+      return null;
+    }
+    return `${numOnly}%`;
+  }
+
+  function formatUvi(raw) {
+    if (raw === null || raw === undefined) return '暫無資料';
+    const cleaned = String(raw).trim();
+    if (!cleaned || cleaned === '-' || cleaned === '--' || cleaned === '一般') {
+      return '暫無資料';
+    }
+    const num = Number(cleaned);
+    if (!isNaN(num) && cleaned !== '') {
+      let level = '低量級';
+      if (num >= 11) level = '危險級';
+      else if (num >= 8) level = '過量級';
+      else if (num >= 6) level = '高量級';
+      else if (num >= 3) level = '中量級';
+      return `${num}（${level}）`;
+    }
+    if (cleaned === '普通') return '中量級';
+    return cleaned;
+  }
+
   function renderHorizontalCards(container, list) {
     container.innerHTML = '';
 
@@ -46,13 +85,22 @@
       card.className = 'weather-day-card';
       card.id = `day-card-${index}`;
       const displayDate = (day.date || '--').replace('-', '/');
+      const rainText = formatRain(day.rain);
+      const uviText = formatUvi(day.uvi);
+      const summaryRainHTML = rainText
+        ? `<span class="rain-tag weather-meta-line">${ICONS.drop}${rainText}</span>`
+        : '';
+      const detailRainHTML = rainText
+        ? `<span class="detail-item-val rain-tag weather-meta-line">${ICONS.drop}${rainText}</span>`
+        : `<span class="detail-item-val weather-muted">暫無資料</span>`;
+
       card.innerHTML = `
         <!-- 左側：簡易垂直概況 -->
         <div class="card-summary">
           <span class="card-date">${displayDate}</span>
           <span class="card-desc">${day.desc || '多雲'}</span>
           <span class="card-temp">${day.min_t}° ~ ${day.max_t}°</span>
-          <span class="rain-tag">💧 ${day.rain || '0%'}</span>
+          ${summaryRainHTML}
         </div>
 
         <!-- 右側：橫向展開詳細視圖 -->
@@ -60,23 +108,23 @@
           <div class="detail-items-grid">
             <div class="detail-item-col">
               <span class="detail-item-label">紫外線</span>
-              <span class="detail-item-val">☀️ ${day.uvi || '一般'}</span>
+              <span class="detail-item-val weather-meta-line">${ICONS.sun}${uviText}</span>
             </div>
             <div class="detail-item-col">
               <span class="detail-item-label">舒適度</span>
-              <span class="detail-item-val">🧘 ${day.comfort || '舒適'}</span>
+              <span class="detail-item-val weather-meta-line">${ICONS.comfort}${day.comfort || '舒適'}</span>
             </div>
             <div class="detail-item-col">
               <span class="detail-item-label">風速</span>
-              <span class="detail-item-val">🍃 ${day.wind || '微風'}</span>
+              <span class="detail-item-val weather-meta-line">${ICONS.wind}${day.wind || '微風'}</span>
             </div>
             <div class="detail-item-col">
               <span class="detail-item-label">降雨率</span>
-              <span class="detail-item-val rain-tag">💧 ${day.rain || '0%'}</span>
+              ${detailRainHTML}
             </div>
           </div>
           <p class="detail-narrative">${day.full_desc || '全日氣候穩定，外出請隨時留意早晚溫差。'}</p>
-          <button type="button" class="btn-collapse-card">收起 ◀</button>
+          <button type="button" class="btn-collapse-card">收起</button>
         </div>
       `;
 

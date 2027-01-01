@@ -100,7 +100,7 @@
 
     function startAuto() {
       stopAuto();
-      timer = setInterval(() => goTo(current + 1), 5000);
+      timer = setInterval(() => goTo(current + 1), 7500);
     }
 
     function stopAuto() {
@@ -1093,6 +1093,7 @@
     const spinBtn = document.getElementById('wheel-spin-btn');
     const retryBtn = document.getElementById('wheel-retry-btn');
     const acceptBtn = document.getElementById('wheel-accept-btn');
+    const canvasEl = document.getElementById('food-wheel-canvas');
     if (!selectEl) return;
 
     const attractions = getCatalog().attractions;
@@ -1108,6 +1109,12 @@
       selectEl.dataset.bound = '1';
       selectEl.addEventListener('change', () => updateWheelNearbyList(selectEl.value));
       if (spinBtn) spinBtn.addEventListener('click', spinFoodWheel);
+      if (canvasEl) {
+        canvasEl.style.cursor = 'pointer';
+        canvasEl.setAttribute('role', 'button');
+        canvasEl.setAttribute('aria-label', '點一下轉動美食輪盤');
+        canvasEl.addEventListener('click', spinFoodWheel);
+      }
       if (retryBtn) retryBtn.addEventListener('click', spinFoodWheel);
       if (acceptBtn) {
         acceptBtn.addEventListener('click', () => {

@@ -77,9 +77,10 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// 登出：清除 session
+// 登出：清除伺服器端 session 與瀏覽器 cookie
 router.post('/logout', (req, res) => {
   req.session.destroy(() => {
+    res.clearCookie('connect.sid');
     res.json({ message: '已登出' });
   });
 });

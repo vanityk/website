@@ -36,10 +36,22 @@ app.use(
     saveUninitialized: false,
     cookie: {
       httpOnly: true,            // 禁止前端 JS 讀取 cookie，降低 XSS 風險
+      sameSite: 'lax',
       maxAge: 1000 * 60 * 60 * 24, // cookie 有效一天
     },
   })
 );
+
+// 禁止瀏覽器與 CDN（例如 Cloudflare）快取會員／收藏／管理員等個人化 API 回應
+app.use(['/api/auth', '/api/favorites', '/api/admin', '/api/comments'], (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  res.set('Vary', 'Cookie');
+  res.set('CDN-Cache-Control', 'no-store');
+  res.set('Cloudflare-CDN-Cache-Control', 'no-store');
+  next();
+});
 
 // 提供前端靜態檔案（public 資料夾）
 app.use(express.static(path.join(__dirname, '..', 'public')));

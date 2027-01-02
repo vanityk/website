@@ -375,11 +375,29 @@
     const chooserRoutesHTML = routes.map(r => {
       const stopCount = Array.isArray(r.stops) ? r.stops.length : 0;
       const metaParts = (r.summary || '').split('·').map(s => s.trim());
-      const briefMeta = metaParts.slice(0, 2).join(' · ') || `${stopCount} 站`;
+      const briefMeta = r.badge || metaParts.slice(0, 2).join(' · ') || `${stopCount} 站`;
+      const coverSrc = r.cover || 'pic_assest/六腳鄉/spots/attraction-suantou-sugar.jpg';
+      const previewStops = Array.isArray(r.stopsPreview) && r.stopsPreview.length
+        ? r.stopsPreview
+        : (r.stops || []).map(s => s.name.slice(0, 2));
+      const previewHTML = previewStops
+        .map((label, idx) => {
+          const arrow = idx < previewStops.length - 1
+            ? '<span class="tf-route-preview-arrow" aria-hidden="true">→</span>'
+            : '';
+          return `<span class="tf-route-preview-stop">${escapeHTML(label)}</span>${arrow}`;
+        })
+        .join('');
+
       return `
         <button type="button" class="tf-chooser-route-card" data-choose-route="${escapeHTML(r.id)}">
-          <span class="tf-chooser-route-title">${escapeHTML(r.shortLabel || r.label)}</span>
-          <span class="tf-chooser-route-meta">${escapeHTML(briefMeta)}</span>
+          <img src="${escapeHTML(coverSrc)}" alt="${escapeHTML(r.shortLabel || r.label)}代表圖" class="tf-chooser-route-bg" loading="lazy">
+          <div class="tf-chooser-route-overlay">
+            <span class="tf-chooser-count tf-chooser-route-badge">${escapeHTML(briefMeta)}</span>
+            <span class="tf-chooser-route-title">${escapeHTML(r.shortLabel || r.label)}</span>
+            <div class="tf-chooser-route-path" aria-label="站點順序">${previewHTML}</div>
+            <span class="tf-chooser-route-cta">查看路線 <span class="tf-cta-arrow" aria-hidden="true">→</span></span>
+          </div>
         </button>
       `;
     }).join('');

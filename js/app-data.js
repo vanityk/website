@@ -448,6 +448,9 @@ window.LIUJIAO_DATA = (function () {
       id: 'lazy-route',
       label: '六腳半日慢逛懶人包',
       shortLabel: '半日慢逛懶人包',
+      badge: '3～4 hr · 5 站',
+      cover: 'pic_assest/六腳鄉/spots/attraction-yongjiu-grocery.jpg',
+      stopsPreview: ['用九', '糖廠', '豆花', '公園', '步道'],
       summary: '預估 3～4 小時 · 5 站 · 不用動腦照著走，有拍照、有冰、有豆花，最後看夕陽',
       note: '想先吃正餐的話，去糖廠前可順路彎去「蒜頭市場古早味麵攤」。',
       stops: [
@@ -462,6 +465,9 @@ window.LIUJIAO_DATA = (function () {
       id: 'food-route',
       label: '路線一：半日老街吃貨線',
       shortLabel: '半日老街吃貨線',
+      badge: '3～4 hr · 6 站',
+      cover: 'pic_assest/六腳鄉/spots/food-mujingling-tofu.jpg',
+      stopsPreview: ['麵攤', '糖廠', '冰品', '豆花', '咖啡', '餅舖'],
       summary: '預估 3～4 小時 · 6 站 · 適合想邊逛邊吃、不想跑太遠的人',
       stops: [
         { name: '蒜頭市場古早味麵攤', transit: '開車約 5 分鐘' },
@@ -476,6 +482,9 @@ window.LIUJIAO_DATA = (function () {
       id: 'photo-route',
       label: '路線二：糖廠與拍照兜風線',
       shortLabel: '糖廠與拍照兜風線',
+      badge: '2.5～3 hr · 4 站',
+      cover: 'pic_assest/六腳鄉/spots/attraction-suantou-park.jpg',
+      stopsPreview: ['糖廠', '用九', '步道', '公園'],
       summary: '預估 2.5～3 小時 · 4 站 · 適合週末騎車兜風、愛拍照的人',
       stops: [
         { name: '蒜頭糖廠－蔗埕文化園區', transit: '開車約 8 分鐘' },

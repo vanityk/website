@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>我的最愛｜六腳：時光慢行</title>
-    <link rel="stylesheet" href="css/main.css?v=20270102-12">
+    <link rel="stylesheet" href="css/main.css?v=20270102-14">
     <link rel="stylesheet" href="css/font.css?v=20270102-1">
     <link rel="icon" href="favicon.ico">
     <link rel="stylesheet" href="css/weather.css?v=20270102-12">
-    <link rel="stylesheet" href="css/travel-food.css?v=20270102-12">
+    <link rel="stylesheet" href="css/travel-food.css?v=20270102-13">
     <link rel="stylesheet" href="css/features.css?v=20270102-12">
 </head>
 <body id="top">
@@ -31,7 +31,14 @@
 
                 <!-- 語言下拉選單（點擊直接開啟原本的方案視窗） -->
                 <div class="dropdown-wrapper">
-                    <button type="button" class="text-only-btn nav-lang-btn" aria-haspopup="true">語言</button>
+                    <button type="button" class="text-only-btn nav-lang-btn" aria-haspopup="true" aria-label="切換語言" title="切換語言">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M3 12h18"></path>
+                            <path d="M12 3a14.5 14.5 0 0 1 0 18"></path>
+                            <path d="M12 3a14.5 14.5 0 0 0 0 18"></path>
+                        </svg>
+                    </button>
                     <div class="dropdown-menu">
                         <a href="#" onclick="event.preventDefault(); openPaywallModal();">中文</a>
                         <a href="#" onclick="event.preventDefault(); openPaywallModal();">English</a>
@@ -73,7 +80,6 @@
                 </div>
                 <aside class="fav-map-col" aria-label="我的自駕路線圖">
                     <div class="tf-map-panel">
-                        <div class="tf-map-heading">SVG 互動路線圖</div>
                         <div id="fav-map-stage" class="tf-map-stage"></div>
                         <div id="fav-map-focus-slot"></div>
                     </div>
@@ -276,9 +282,9 @@
     <!-- 字體fade in out --><script src="js/scroll-effects.js?v=20270102-1"></script>
     <!-- 付費視窗 --><script src="js/paywall.js?v=20270102-1"></script>
     <!-- 密碼雜湊工具 --><script src="js/auth-hash.js?v=20270102-1"></script>
-    <!-- 景點與美食擴充資料 --><script src="js/app-data.js?v=20270102-12"></script>
+    <!-- 景點與美食擴充資料 --><script src="js/app-data.js?v=20270102-13"></script>
     <!-- 天氣 --><script src="js/weather.js?v=20270102-1" defer></script>
-    <!-- 景點與美食 --><script src="js/travel-food.js?v=20270102-12" defer></script>
+    <!-- 景點與美食 --><script src="js/travel-food.js?v=20270102-13" defer></script>
     <!-- 全站互動功能（輪播、輪盤、會員與帳號管理、留言、最愛） --><script src="js/site-features.js?v=20270102-12" defer></script>
 </body>
 </html>

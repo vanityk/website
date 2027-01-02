@@ -120,10 +120,10 @@ html {
 /* 入口選擇畫面下方：長條型懶人包入口區 */
 .tf-chooser-routes-box {
   margin-top: 22px;
-  padding: 20px 22px;
+  padding: 0;
   border-radius: 16px;
-  background: rgba(250, 248, 245, 0.06);
-  border: 1px solid rgba(250, 248, 245, 0.14);
+  background: transparent;
+  border: none;
 }
 
 .tf-chooser-routes-title {
@@ -138,41 +138,140 @@ html {
 .tf-chooser-routes-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
 .tf-chooser-route-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: rgba(250, 248, 245, 0.07);
+  position: relative;
+  min-height: 186px;
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #38302C;
   border: 1px solid rgba(250, 248, 245, 0.16);
   color: #FAF8F5;
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+  display: flex;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tf-chooser-route-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.88);
+  transition: transform 0.45s ease, filter 0.3s ease;
+}
+
+.tf-chooser-route-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+  background: linear-gradient(
+    to top,
+    rgba(36, 27, 22, 0.94) 0%,
+    rgba(44, 33, 27, 0.78) 54%,
+    rgba(44, 33, 27, 0.46) 100%
+  );
+  transition: background 0.3s ease;
 }
 
 .tf-chooser-route-card:hover {
-  background: rgba(250, 248, 245, 0.13);
-  border-color: rgba(226, 190, 104, 0.55);
-  transform: translateY(-2px);
+  border-color: rgba(226, 190, 104, 0.65);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34);
+}
+
+.tf-chooser-route-card:hover .tf-chooser-route-bg {
+  transform: scale(1.03);
+  filter: brightness(1);
+}
+
+.tf-chooser-route-card:hover .tf-chooser-route-overlay {
+  background: linear-gradient(
+    to top,
+    rgba(36, 27, 22, 0.9) 0%,
+    rgba(44, 33, 27, 0.68) 56%,
+    rgba(44, 33, 27, 0.34) 100%
+  );
+}
+
+.tf-chooser-route-badge {
+  margin-bottom: 2px;
+  padding: 3px 10px;
+  font-size: 12px;
 }
 
 .tf-chooser-route-title {
-  font-size: 15px;
+  font-size: 1.2rem;
   font-weight: 700;
   color: #FAF8F5;
+  letter-spacing: 1.2px;
+  line-height: 1.3;
+}
+
+.tf-chooser-route-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 5px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(250, 248, 245, 0.9);
+}
+
+.tf-route-preview-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.tf-route-preview-stop::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #E2BE68;
+  flex-shrink: 0;
+}
+
+.tf-route-preview-arrow {
+  color: rgba(226, 190, 104, 0.78);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.tf-chooser-route-cta {
+  margin-top: 4px;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #E2BE68;
   letter-spacing: 0.5px;
 }
 
-.tf-chooser-route-meta {
-  font-size: 12.5px;
-  color: #D6CFC7;
+.tf-cta-arrow {
+  display: inline-block;
+  transition: transform 0.22s ease;
+}
+
+.tf-chooser-route-card:hover .tf-cta-arrow {
+  transform: translateX(4px);
 }
 
 .tf-route-entry-wrap {

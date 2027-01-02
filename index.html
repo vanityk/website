@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>六腳：時光慢行｜六腳風情漫遊</title>
-    <link rel="stylesheet" href="css/main.css?v=20270102-14">
+    <link rel="stylesheet" href="css/main.css?v=20270102-15">
     <link rel="stylesheet" href="css/font.css?v=20270102-1">
     <link rel="icon" href="favicon.ico">
-    <link rel="stylesheet" href="css/weather.css?v=20270102-12">
-    <link rel="stylesheet" href="css/travel-food.css?v=20270102-13">
-    <link rel="stylesheet" href="css/features.css?v=20270102-12">
+    <link rel="stylesheet" href="css/weather.css?v=20270102-15">
+    <link rel="stylesheet" href="css/travel-food.css?v=20270102-18">
+    <link rel="stylesheet" href="css/features.css?v=20270102-18">
+    <link rel="stylesheet" href="css/mobile.css?v=20270102-17">
 </head>
 <body id="top">
     <header>
@@ -22,6 +23,7 @@
                     <a href="spots.html">景點與美食</a>
                     <a href="wheel.html">美食輪盤</a>
                     <a href="trip.html">我的最愛 <span class="nav-fav-count" id="nav-fav-count">0</span></a>
+                    <a href="more.html">更多</a>
                 </div>
 
                 <!-- 會員登入 / 帳號管理狀態區 -->
@@ -43,8 +45,7 @@
                         <a href="#" onclick="event.preventDefault(); openPaywallModal();">中文</a>
                         <a href="#" onclick="event.preventDefault(); openPaywallModal();">English</a>
                         <a href="#" onclick="event.preventDefault(); openPaywallModal();">日本語</a>
-                        <a href="#" onclick="event.preventDefault(); openPaywallModal();">한국어</a>請幫我把 `trip.html`（我的最愛行程清單）升級為「可調整順序的清單＋即時連動 SVG 路線圖」，沿用目前網站的視覺風格與共用資料，並確保訪客模式（`localStorage`）與會員登入同步都能正常運作。
-
+                        <a href="#" onclick="event.preventDefault(); openPaywallModal();">한국어</a>
                     </div>
                 </div>
 
@@ -56,6 +57,7 @@
                         <a href="spots.html">景點與美食</a>
                         <a href="wheel.html">美食輪盤</a>
                         <a href="trip.html">我的最愛</a>
+                        <a href="more.html">更多</a>
                         <a href="about-us.html">關於我們</a>
                     </div>
                 </div>
@@ -112,97 +114,67 @@
             </div>
         </div>
 
+        <!-- 即時天氣浮動膠囊（點擊連至更多頁面天氣預報） -->
+        <a href="more.html#weather" class="hero-weather-pill" id="hero-weather-pill" aria-label="查看六腳一週天氣預報">
+            <span class="hero-weather-icon" id="hero-weather-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.5 12H2M22 12h-2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+            </span>
+            <span class="hero-weather-text" id="hero-weather-text">六腳即時 · 天氣載入中</span>
+            <span class="hero-weather-sep" aria-hidden="true">｜</span>
+            <span class="hero-weather-link">一週預報 <span class="hero-weather-arrow" aria-hidden="true">→</span></span>
+        </a>
+
         <button type="button" class="carousel-arrow carousel-prev" id="carousel-prev" aria-label="上一張">‹</button>
         <button type="button" class="carousel-arrow carousel-next" id="carousel-next" aria-label="下一張">›</button>
         <div class="carousel-dots" id="carousel-dots" aria-label="輪播指示器"></div>
     </section>
 
-    <main class="page-main">
-        <!-- 快速導覽 Bento 卡片區 -->
+    <main class="page-main home-main">
+        <!-- 快速入口三張實拍卡片區 -->
         <section class="bento-nav-section" aria-label="功能專頁導覽">
-            <h2 class="section-heading">出發前先逛這三頁</h2>
-            <div class="bento-grid">
-                <a href="spots.html" class="bento-card" aria-label="景點與美食">
-                    <div class="bento-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
-                    </div>
-                    <div class="bento-card-content">
-                        <h3>景點與美食</h3>
-                        <p>分類篩選、關鍵字搜尋，附上停車位與站點導航和我們去過的短評。</p>
-                    </div>
-                </a>
-
-                <a href="wheel.html" class="bento-card" aria-label="美食輪盤">
-                    <div class="bento-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="2.4"/></svg>
-                    </div>
-                    <div class="bento-card-content">
-                        <h3>美食輪盤</h3>
-                        <p>切換全部、美食或景點，點一下轉盤隨機幫你決定下一站去哪。</p>
-                    </div>
-                </a>
-
-                <a href="trip.html" class="bento-card" aria-label="我的最愛">
-                    <div class="bento-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7-4.4-8.8-8.5C1.9 9 3.6 5.5 7.2 5.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.6 0 5.3 3.5 4 6.5-1.8 4.1-8.8 8.5-8.8 8.5z"/></svg>
-                    </div>
-                    <div class="bento-card-content">
-                        <h3>我的最愛</h3>
-                        <p>管理收藏清單、寫備註，一鍵丟到 Google Maps 排路線。</p>
-                    </div>
-                </a>
-            </div>
-        </section>
-
-        <!-- 天氣模組掛載點 -->
-        <section id="weather" class="weather-section">
-            <div id="weather-app"></div>
-        </section>
-
-        <!-- 六腳簡介 -->
-          <!--
-        <section id="intro" data-aos="fade-up" class="intro-wrapper">
-            <div class="intro-card">
-                <div class="intro-content">
-                    <h2 class="intro-title">六腳鄉</h2>
-                    <p class="intro-text">六腳在嘉義縣西邊，舊名叫「六家佃」，台語念起來跟「六腳」很像所以沿用至今。<br> <br>這裡地很平，種了不少花生跟玉米，行政中心「蒜頭」以前叫「算頭」，是因為早年有錢人多。<br></p>
-                </div>
-                <div class="intro-media">
-                    <video autoplay muted loop playsinline preload="auto" disablepictureinpicture class="intro-video">
-                        <source src="pic_assest/六腳鄉/vid/花.mp4?v=20261228" type="video/mp4">
-                    </video>
-                </div>
-            </div>
-        </sectionbr>
-        -->
-
-        <!-- 實地探勘 Vlog 劇院專區 -->
-        <section id="vlog" data-aos="fade-up" class="vlog-section">
-            <h2 class="section-heading">實地探勘 Vlog</h2>
-            <div class="vlog-card">
-                <div class="vlog-player-col">
-                    <div class="video-frame-wrapper">
-                        <iframe class="video-frame" src="https://www.youtube.com/embed/KWCDV6PWBCc?si=fKTRqzyh5CKHt_22" title="六腳鄉實地探勘 Vlog" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                </div>
-                <div class="vlog-info-col">
-                    <span class="vlog-eyebrow">FIELD VLOG · 團隊實地走訪</span>
-                    <h3 class="vlog-title">跟著我們去六腳跑一圈</h3>
-                    <p class="vlog-desc">這是我們親自去六腳拍的紀錄，從路況、每個點車要停哪，到老街豆花跟舊米廠咖啡都有拍到。出發前花三分鐘看一下，心裡比較有底。</p>
-                    <div class="vlog-highlights">
-                        <div class="vlog-highlight-item">
-                            <span class="vlog-highlight-label">探訪路線</span>
-                            <span>蒜頭糖廠 → 蒜頭老街美食 → 用九柑仔店</span>
+            <h2 class="section-heading">快速入口</h2>
+            <div class="bento-grid bento-photo-grid">
+                <a href="spots.html" class="bento-photo-card" aria-label="景點與美食">
+                    <img src="pic_assest/六腳鄉/spots/attraction-suantou-sugar.jpg" alt="蒜頭糖廠實拍" class="bento-photo-bg">
+                    <div class="bento-photo-overlay">
+                        <span class="bento-photo-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+                        </span>
+                        <div class="bento-photo-body">
+                            <h3>景點與美食</h3>
+                            <p>分類瀏覽、停車導航與半日懶人包</p>
                         </div>
-                        <div class="vlog-highlight-item">
-                            <span class="vlog-highlight-label">拍攝重點</span>
-                            <span>真實路況、停車動線實測、店家環境與氛圍</span>
+                        <span class="bento-photo-arrow" aria-hidden="true">→</span>
+                    </div>
+                </a>
+
+                <a href="wheel.html" class="bento-photo-card" aria-label="美食輪盤">
+                    <img src="pic_assest/六腳鄉/spots/food-mujingling-tofu.jpg" alt="六腳傳統豆花實拍" class="bento-photo-bg">
+                    <div class="bento-photo-overlay">
+                        <span class="bento-photo-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="2.4"/></svg>
+                        </span>
+                        <div class="bento-photo-body">
+                            <h3>美食輪盤</h3>
+                            <p>決定困難？轉一下幫你挑下一站</p>
                         </div>
+                        <span class="bento-photo-arrow" aria-hidden="true">→</span>
                     </div>
-                    <div class="vlog-links">
-                        <a href="spots.html" class="vlog-link-btn">瀏覽完整景點與美食</a>
+                </a>
+
+                <a href="trip.html" class="bento-photo-card" aria-label="我的最愛">
+                    <img src="pic_assest/六腳鄉/spots/attraction-suantou-park.jpg" alt="朴子溪黃花風鈴木步道實拍" class="bento-photo-bg">
+                    <div class="bento-photo-overlay">
+                        <span class="bento-photo-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7-4.4-8.8-8.5C1.9 9 3.6 5.5 7.2 5.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.6 0 5.3 3.5 4 6.5-1.8 4.1-8.8 8.5-8.8 8.5z"/></svg>
+                        </span>
+                        <div class="bento-photo-body">
+                            <h3>我的最愛</h3>
+                            <p>拖曳排順序、一鍵丟進 Google Maps 導航</p>
+                        </div>
+                        <span class="bento-photo-arrow" aria-hidden="true">→</span>
                     </div>
-                </div>
+                </a>
             </div>
         </section>
     </main>
@@ -402,8 +374,8 @@
     <!-- 付費視窗 --><script src="js/paywall.js?v=20270102-1"></script>
     <!-- 密碼雜湊工具 --><script src="js/auth-hash.js?v=20270102-1"></script>
     <!-- 景點與美食擴充資料 --><script src="js/app-data.js?v=20270102-13"></script>
-    <!-- 天氣 --><script src="js/weather.js?v=20270102-1" defer></script>
-    <!-- 景點與美食 --><script src="js/travel-food.js?v=20270102-13" defer></script>
-    <!-- 全站互動功能（輪播、輪盤、會員與帳號管理、留言、最愛） --><script src="js/site-features.js?v=20270102-12" defer></script>
+    <!-- 天氣 --><script src="js/weather.js?v=20270102-16" defer></script>
+    <!-- 景點與美食 --><script src="js/travel-food.js?v=20270102-18" defer></script>
+    <!-- 全站互動功能（輪播、輪盤、會員與帳號管理、留言、最愛） --><script src="js/site-features.js?v=20270102-17" defer></script>
 </body>
 </html>

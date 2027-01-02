@@ -318,12 +318,21 @@
   function syncFavoritesUI() {
     const countEl = document.getElementById('nav-fav-count');
     if (countEl) countEl.textContent = String(appState.favorites.length);
+    const mobileBadge = document.getElementById('mobile-tab-fav-count');
+    if (mobileBadge) {
+      mobileBadge.textContent = String(appState.favorites.length);
+      mobileBadge.hidden = appState.favorites.length === 0;
+    }
 
     renderFavoritesSection();
 
     if (window.LIUJIAO_CATALOG && typeof window.LIUJIAO_CATALOG.refreshCards === 'function') {
       window.LIUJIAO_CATALOG.refreshCards();
     }
+
+    document.dispatchEvent(new CustomEvent('liujiao:favorites-changed', {
+      detail: { favorites: appState.favorites.slice() }
+    }));
   }
 
   function getFavOrderStorageKey() {
@@ -1766,6 +1775,7 @@
      ========================================================= */
   window.LiujiaoApp = {
     isFavorite,
+    getFavorites: () => appState.favorites.slice(),
     toggleFavoriteByKey,
     openDetailByKey,
     openAuthModal,
@@ -1802,8 +1812,77 @@
     });
   }
 
+  function initSmoothAnchorPills() {
+    document.querySelectorAll('[data-scroll-target]').forEach(link => {
+      link.addEventListener('click', e => {
+        const selector = link.getAttribute('data-scroll-target');
+        const target = selector ? document.querySelector(selector) : null;
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (history.replaceState) history.replaceState(null, '', selector);
+      });
+    });
+  }
+
+  function initMobileBottomNav() {
+    if (document.getElementById('mobile-tab-bar')) return;
+    const path = (window.location.pathname || '').split('/').pop() || 'index.html';
+    const isPage = name => path === name || (name === 'index.html' && (path === '' || path === '/'));
+
+    const bar = document.createElement('nav');
+    bar.id = 'mobile-tab-bar';
+    bar.className = 'mobile-tab-bar';
+    bar.setAttribute('aria-label', '手機底部主導覽');
+
+    const count = appState.favorites.length;
+    bar.innerHTML = `
+      <a href="index.html" class="mobile-tab-item ${isPage('index.html') ? 'is-active' : ''}" ${isPage('index.html') ? 'aria-current="page"' : ''}>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <span>首頁</span>
+      </a>
+      <a href="spots.html" class="mobile-tab-item ${isPage('spots.html') ? 'is-active' : ''}" ${isPage('spots.html') ? 'aria-current="page"' : ''}>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span>景點</span>
+      </a>
+      <a href="wheel.html" class="mobile-tab-item ${isPage('wheel.html') ? 'is-active' : ''}" ${isPage('wheel.html') ? 'aria-current="page"' : ''}>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="2.3"/></svg>
+        <span>輪盤</span>
+      </a>
+      <a href="trip.html" class="mobile-tab-item ${isPage('trip.html') ? 'is-active' : ''}" ${isPage('trip.html') ? 'aria-current="page"' : ''}>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.4-8.8-8.5C1.9 9 3.6 5.5 7.2 5.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.6 0 5.3 3.5 4 6.5-1.8 4.1-8.8 8.5-8.8 8.5z"/></svg>
+        <span class="mobile-tab-badge" id="mobile-tab-fav-count" ${count === 0 ? 'hidden' : ''}>${count}</span>
+        <span>行程</span>
+      </a>
+      <a href="more.html" class="mobile-tab-item ${isPage('more.html') ? 'is-active' : ''}" ${isPage('more.html') ? 'aria-current="page"' : ''}>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+        <span>更多</span>
+      </a>
+    `;
+    document.body.appendChild(bar);
+  }
+
+  function initTripMobileTabs() {
+    const toggle = document.getElementById('fav-mobile-view-toggle');
+    const split = document.getElementById('fav-split-layout');
+    if (!toggle || !split) return;
+
+    toggle.querySelectorAll('[data-fav-mobile-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-fav-mobile-tab') || 'list';
+        split.setAttribute('data-mobile-tab', tab);
+        toggle.querySelectorAll('[data-fav-mobile-tab]').forEach(b => {
+          b.classList.toggle('is-active', b === btn);
+        });
+      });
+    });
+  }
+
   function boot() {
+    initMobileBottomNav();
+    initTripMobileTabs();
     initMobileDropdowns();
+    initSmoothAnchorPills();
     initHeroCarousel();
     initAuthModal();
     initAccountModal();

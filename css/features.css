@@ -2092,3 +2092,329 @@
     margin-left: 0;
   }
 }
+
+/* ===== 首頁 Hero 右上角即時天氣浮動膠囊 ===== */
+.hero-weather-pill {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(36, 28, 24, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(250, 248, 245, 0.18);
+  color: #FAF8F5;
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.hero-weather-pill:hover {
+  background: rgba(36, 28, 24, 0.86);
+  border-color: rgba(226, 190, 104, 0.65);
+  transform: translateY(-1px);
+}
+
+.hero-weather-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #E2BE68;
+  flex-shrink: 0;
+}
+
+.hero-weather-text {
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.hero-weather-sep {
+  color: rgba(250, 248, 245, 0.35);
+}
+
+.hero-weather-link {
+  color: #E2BE68;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hero-weather-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.hero-weather-pill:hover .hero-weather-arrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 768px) {
+  .hero-weather-pill {
+    top: 12px;
+    right: 12px;
+    padding: 6px 11px;
+    font-size: 12px;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+  }
+
+  .hero-weather-sep,
+  .hero-weather-link {
+    display: none;
+  }
+}
+
+/* ===== 首頁精簡版：實拍快速入口三卡 ===== */
+.home-main {
+  gap: 36px;
+  padding-top: 38px;
+  padding-bottom: 56px;
+}
+
+.bento-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.bento-photo-card {
+  position: relative;
+  display: flex;
+  min-height: 220px;
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  background: #38302C;
+  border: 1px solid rgba(250, 248, 245, 0.16);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26);
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bento-photo-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.9);
+  transition: transform 0.45s ease, filter 0.3s ease;
+}
+
+.bento-photo-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  background: linear-gradient(
+    to top,
+    rgba(28, 22, 18, 0.92) 0%,
+    rgba(36, 28, 23, 0.62) 48%,
+    rgba(36, 28, 23, 0.22) 100%
+  );
+}
+
+.bento-photo-icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FAF8F5;
+  background: rgba(36, 28, 24, 0.56);
+  border: 1px solid rgba(250, 248, 245, 0.2);
+  backdrop-filter: blur(4px);
+}
+
+.bento-photo-body {
+  padding-right: 26px;
+}
+
+.bento-photo-body h3 {
+  margin: 0 0 5px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #FAF8F5;
+}
+
+.bento-photo-body p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: rgba(250, 248, 245, 0.86);
+}
+
+.bento-photo-arrow {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #E2BE68;
+  transition: transform 0.22s ease;
+}
+
+.bento-photo-card:hover,
+.bento-photo-card:focus-visible {
+  border-color: rgba(226, 190, 104, 0.65);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+}
+
+.bento-photo-card:hover .bento-photo-bg,
+.bento-photo-card:focus-visible .bento-photo-bg {
+  transform: scale(1.04);
+  filter: brightness(1);
+}
+
+.bento-photo-card:hover .bento-photo-arrow,
+.bento-photo-card:focus-visible .bento-photo-arrow {
+  transform: translateX(4px);
+}
+
+@media (max-width: 900px) {
+  .bento-photo-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .bento-photo-card {
+    min-height: 148px;
+  }
+}
+
+/* ===== more.html：行前導讀與實地紀錄專頁 ===== */
+.more-main {
+  gap: 0;
+}
+
+.more-page-header {
+  margin-bottom: 36px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(250, 248, 245, 0.12);
+}
+
+.more-page-title {
+  margin: 0 0 10px;
+}
+
+.more-page-sub {
+  margin: 0 0 18px;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #D6CFC7;
+}
+
+.more-anchor-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.more-anchor-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(250, 248, 245, 0.08);
+  border: 1px solid rgba(250, 248, 245, 0.2);
+  color: #FAF8F5;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.more-anchor-pill:hover,
+.more-anchor-pill:focus-visible {
+  background: rgba(200, 155, 60, 0.2);
+  border-color: #E2BE68;
+  color: #E2BE68;
+  transform: translateY(-1px);
+}
+
+.more-section {
+  scroll-margin-top: 98px;
+  margin-bottom: 56px;
+}
+
+.more-section:last-child {
+  margin-bottom: 12px;
+}
+
+.intro-facts-grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.intro-fact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(250, 248, 245, 0.07);
+  border: 1px solid rgba(250, 248, 245, 0.14);
+}
+
+.intro-fact-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #E2BE68;
+}
+
+.intro-fact-value {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #EDE7DF;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .more-page-header {
+    margin-bottom: 26px;
+    padding-bottom: 18px;
+  }
+
+  .more-anchor-nav {
+    gap: 8px;
+  }
+
+  .more-anchor-pill {
+    padding: 7px 14px;
+    font-size: 13px;
+    min-height: 36px;
+  }
+
+  .more-section {
+    scroll-margin-top: 80px;
+    margin-bottom: 40px;
+  }
+
+  .intro-facts-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

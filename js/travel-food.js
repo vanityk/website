@@ -14,6 +14,7 @@
     mapTab: 'svg',
     selectedKey: '',
     filterType: 'all', // 'all' | 'attraction' | 'restaurant'
+    mobileTab: 'list', // 'list' | 'map'
     keyword: '',
     sortBy: 'default', // 'default' | 'rating'
     sourceLabel: ''
@@ -261,11 +262,16 @@
       <div class="tf-map-focus" id="tf-map-focus">
         <div class="tf-map-focus-info">
           <h3 class="tf-map-focus-title">${escapeHTML(item.name)}</h3>
-          <p class="tf-map-focus-addr">停車：${escapeHTML(item.parking_name || item.address || '')}</p>
+          <p class="tf-map-focus-addr">P ${escapeHTML(item.parking_name || item.address || '')}</p>
         </div>
         <a href="${escapeHTML(item.map_url)}" target="_blank" rel="noopener noreferrer" class="tf-focus-nav-btn">
           Google 導航 ↗
         </a>
+        <div class="tf-focus-mobile-actions">
+          <a href="${escapeHTML(item.parking_map_url || item.map_url)}" target="_blank" rel="noopener noreferrer" class="tf-focus-parking-btn">P 停車</a>
+          <a href="${escapeHTML(item.map_url)}" target="_blank" rel="noopener noreferrer" class="tf-focus-go-btn">導航</a>
+          <button type="button" class="tf-focus-detail-btn" data-open-detail="${escapeHTML(item.uniqueKey)}">詳細</button>
+        </div>
       </div>
     `;
   }
@@ -341,19 +347,24 @@
                     type="button"
                     class="tf-fav-btn ${saved ? 'is-saved' : ''}"
                     data-fav-toggle="${escapeHTML(item.uniqueKey)}"
-                    aria-label="${saved ? '取消收藏' : '加入我的最愛'}"
-                  >${saved ? '已收藏' : '收藏'}</button>
+                    aria-label="${saved ? '從行程移除' : '加入行程'}"
+                  >${saved ? '✓ 已加入' : '+ 加入行程'}</button>
                 </div>
               </div>
 
               <div class="tf-compact-meta">
                 <span class="tf-compact-badges">${badgesHTML}</span>
-                <span class="tf-compact-parking" title="${parkingShort}">停車：${parkingShort}</span>
+              </div>
+
+              <div class="tf-compact-parking-row" title="${parkingShort}">
+                <span class="tf-parking-badge" aria-hidden="true">P</span>
+                <span class="tf-compact-parking-text">${parkingShort}</span>
               </div>
 
               <div class="tf-compact-bottom">
                 <p class="tf-compact-review" title="${escapeHTML(reviewText)}">${escapeHTML(reviewText)}</p>
                 <div class="tf-compact-actions">
+                  <a href="${escapeHTML(item.parking_map_url || item.map_url)}" target="_blank" rel="noopener noreferrer" class="tf-action-link tf-parking-link" title="先導航至停車處再前往目的地">P 停車</a>
                   <a href="${escapeHTML(item.map_url)}" target="_blank" rel="noopener noreferrer" class="tf-action-link" title="開啟 Google 地圖純地址導航">導航</a>
                   <button type="button" class="tf-detail-btn" data-open-detail="${escapeHTML(item.uniqueKey)}">詳細</button>
                 </div>
@@ -471,7 +482,12 @@
             </div>
           </div>
 
-          <div id="tf-split-layout" class="tf-split-layout">
+          <div class="tf-mobile-view-toggle" id="tf-mobile-view-toggle" role="tablist" aria-label="手機檢視切換">
+            <button type="button" class="tf-mobile-tab-btn is-active" data-tf-mobile-tab="list">清單</button>
+            <button type="button" class="tf-mobile-tab-btn" data-tf-mobile-tab="map">地圖</button>
+          </div>
+
+          <div id="tf-split-layout" class="tf-split-layout" data-mobile-tab="list">
             <div class="tf-list-col-wrap">
               <div id="tf-list-col" class="tf-list-col"></div>
             </div>
@@ -587,6 +603,20 @@
         renderContent();
       });
     }
+
+    const mobileToggle = mount.querySelector('#tf-mobile-view-toggle');
+    const splitLayout = mount.querySelector('#tf-split-layout');
+    if (mobileToggle && splitLayout) {
+      mobileToggle.querySelectorAll('[data-tf-mobile-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mobileTab = btn.getAttribute('data-tf-mobile-tab') || 'list';
+          splitLayout.setAttribute('data-mobile-tab', state.mobileTab);
+          mobileToggle.querySelectorAll('[data-tf-mobile-tab]').forEach(b => {
+            b.classList.toggle('is-active', b === btn);
+          });
+        });
+      });
+    }
   }
 
   function highlightSelection(key, scrollCardIntoView) {
@@ -620,11 +650,26 @@
 
     const selectedItem = getAllItems().find(i => i.uniqueKey === key) || null;
     const focusSlot = document.getElementById('tf-map-focus-slot');
-    if (focusSlot) focusSlot.innerHTML = buildFocusCard(selectedItem);
+    if (focusSlot) {
+      focusSlot.innerHTML = buildFocusCard(selectedItem);
+      bindFocusDetailBtn(focusSlot);
+    }
 
-    if (scrollCardIntoView && matchedCard) {
+    if (scrollCardIntoView && matchedCard && state.mobileTab !== 'map') {
       matchedCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+  }
+
+  function bindFocusDetailBtn(focusSlot) {
+    if (!focusSlot) return;
+    focusSlot.querySelectorAll('[data-open-detail]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-open-detail');
+        if (window.LiujiaoApp && typeof window.LiujiaoApp.openDetailByKey === 'function') {
+          window.LiujiaoApp.openDetailByKey(key);
+        }
+      });
+    });
   }
 
   function updateMapPanel(entries) {
@@ -649,6 +694,7 @@
     });
 
     focusSlot.innerHTML = buildFocusCard(selectedItem);
+    bindFocusDetailBtn(focusSlot);
   }
 
   function renderContent() {
@@ -807,6 +853,165 @@
     renderContent();
   }
 
+  function ensureFloatingTripBar() {
+    if (!document.getElementById('travel-food-app')) return null;
+    let bar = document.getElementById('floating-trip-bar');
+    if (bar) return bar;
+
+    bar = document.createElement('div');
+    bar.id = 'floating-trip-bar';
+    bar.className = 'floating-trip-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', '已加入行程快捷列');
+    bar.hidden = true;
+    bar.innerHTML = `
+      <div class="floating-trip-info">
+        <span class="floating-trip-count-wrap">已加入行程：<strong id="floating-trip-count">0</strong> 個地點</span>
+        <span class="floating-trip-preview" id="floating-trip-preview"></span>
+      </div>
+      <a href="trip.html" class="floating-trip-cta" id="floating-trip-cta">去排順序與導航 <span aria-hidden="true">→</span></a>
+    `;
+    document.body.appendChild(bar);
+    return bar;
+  }
+
+  function pulseTarget(el) {
+    if (!el) return;
+    el.classList.remove('is-bump');
+    // 強制重排以重播動畫
+    void el.offsetWidth;
+    el.classList.add('is-bump');
+    setTimeout(() => el.classList.remove('is-bump'), 360);
+  }
+
+  function updateFloatingTripBar(favsList) {
+    const bar = ensureFloatingTripBar();
+    if (!bar) return;
+
+    const list = Array.isArray(favsList)
+      ? favsList
+      : (window.LiujiaoApp && typeof window.LiujiaoApp.getFavorites === 'function'
+          ? window.LiujiaoApp.getFavorites()
+          : []);
+
+    const countEl = bar.querySelector('#floating-trip-count');
+    const previewEl = bar.querySelector('#floating-trip-preview');
+
+    if (countEl) countEl.textContent = String(list.length);
+    if (previewEl) {
+      const names = list.slice(0, 2).map(f => f.name).filter(Boolean);
+      const suffix = list.length > 2 ? ` 等 ${list.length} 站` : '';
+      previewEl.textContent = names.length ? `${names.join('、')}${suffix}` : '';
+    }
+
+    if (list.length >= 1) {
+      bar.hidden = false;
+      requestAnimationFrame(() => bar.classList.add('is-visible'));
+    } else {
+      bar.classList.remove('is-visible');
+      setTimeout(() => {
+        if (!bar.classList.contains('is-visible')) bar.hidden = true;
+      }, 260);
+    }
+  }
+
+  function animateFlyToTripBar(cardEl) {
+    if (!cardEl) return;
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bar = document.getElementById('floating-trip-bar');
+    const barVisible = bar && bar.classList.contains('is-visible') && !bar.hidden;
+    const targetEl = barVisible
+      ? (bar.querySelector('#floating-trip-count') || bar.querySelector('#floating-trip-cta') || bar)
+      : document.getElementById('nav-fav-count');
+
+    if (prefersReduced || !targetEl || typeof Element.prototype.animate !== 'function') {
+      pulseTarget(targetEl);
+      return;
+    }
+
+    const sourceEl = cardEl.querySelector('.tf-card-media img') || cardEl;
+    const srcRect = sourceEl.getBoundingClientRect();
+    const dstRect = targetEl.getBoundingClientRect();
+    if (!srcRect.width || !srcRect.height) {
+      pulseTarget(targetEl);
+      return;
+    }
+
+    const clone = sourceEl.cloneNode(true);
+    clone.classList.add('tf-fly-clone');
+    clone.style.position = 'fixed';
+    clone.style.left = `${srcRect.left}px`;
+    clone.style.top = `${srcRect.top}px`;
+    clone.style.width = `${srcRect.width}px`;
+    clone.style.height = `${srcRect.height}px`;
+    clone.style.margin = '0';
+    clone.style.borderRadius = '10px';
+    clone.style.objectFit = 'cover';
+    clone.style.pointerEvents = 'none';
+    clone.style.zIndex = '9999';
+    clone.style.boxShadow = '0 10px 26px rgba(0, 0, 0, 0.32)';
+    document.body.appendChild(clone);
+
+    const dx = (dstRect.left + dstRect.width / 2) - (srcRect.left + srcRect.width / 2);
+    const dy = (dstRect.top + dstRect.height / 2) - (srcRect.top + srcRect.height / 2);
+    // 柔和拋物線弧度：視水平距離微彎，並在中段向上抬升
+    const arcLift = Math.max(46, Math.min(110, Math.abs(dy) * 0.22 + 36));
+    const arcX = dx >= 0 ? -Math.min(32, Math.abs(dx) * 0.08) : Math.min(32, Math.abs(dx) * 0.08);
+
+    const anim = clone.animate(
+      [
+        {
+          offset: 0,
+          transform: 'translate(0, 0) scale(1)',
+          opacity: 1,
+          borderRadius: '10px',
+          boxShadow: '0 6px 16px rgba(0, 0, 0, 0.22)'
+        },
+        {
+          offset: 0.18,
+          transform: 'translate(0, -10px) scale(1.08)',
+          opacity: 1,
+          borderRadius: '10px',
+          boxShadow: '0 16px 32px rgba(0, 0, 0, 0.34)'
+        },
+        {
+          offset: 0.48,
+          transform: `translate(${dx * 0.44 + arcX}px, ${dy * 0.3 - arcLift}px) scale(0.76)`,
+          opacity: 1,
+          borderRadius: '18px',
+          boxShadow: '0 12px 26px rgba(0, 0, 0, 0.28)'
+        },
+        {
+          offset: 0.7,
+          transform: `translate(${dx * 0.78}px, ${dy * 0.74 - 16}px) scale(0.42)`,
+          opacity: 1,
+          borderRadius: '32px',
+          boxShadow: '0 8px 18px rgba(0, 0, 0, 0.2)'
+        },
+        {
+          offset: 1,
+          transform: `translate(${dx}px, ${dy}px) scale(0.18)`,
+          opacity: 0.15,
+          borderRadius: '50%',
+          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)'
+        }
+      ],
+      {
+        duration: 900,
+        easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+        fill: 'forwards'
+      }
+    );
+
+    const cleanup = () => {
+      if (clone.parentNode) clone.parentNode.removeChild(clone);
+      pulseTarget(barVisible ? (bar.querySelector('#floating-trip-cta') || targetEl) : targetEl);
+      if (barVisible) pulseTarget(bar.querySelector('#floating-trip-count'));
+    };
+    anim.onfinish = cleanup;
+    anim.oncancel = cleanup;
+  }
+
   function bindCardEvents(container) {
     container.querySelectorAll('.tf-card').forEach(card => {
       const key = card.getAttribute('data-item-key');
@@ -829,6 +1034,11 @@
     container.querySelectorAll('[data-fav-toggle]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-fav-toggle');
+        const wasSaved = btn.classList.contains('is-saved');
+        const cardEl = btn.closest('.tf-card');
+        if (!wasSaved && cardEl) {
+          animateFlyToTripBar(cardEl);
+        }
         if (window.LiujiaoApp && typeof window.LiujiaoApp.toggleFavoriteByKey === 'function') {
           window.LiujiaoApp.toggleFavoriteByKey(key);
         }
@@ -897,6 +1107,11 @@
     }
 
     await loadAllData();
+    ensureFloatingTripBar();
+    updateFloatingTripBar();
+    document.addEventListener('liujiao:favorites-changed', e => {
+      updateFloatingTripBar(e.detail && e.detail.favorites);
+    });
   }
 
   if (document.readyState === 'loading') {

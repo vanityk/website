@@ -1121,6 +1121,186 @@ html {
   }
 }
 
+/* ===== 停車資訊獨立一行（方形 P 徽章）與 P 停車按鈕 ===== */
+.tf-compact-parking-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tf-parking-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+  background: #5C3D2E;
+  color: #FAF8F5;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.tf-compact-parking-text {
+  font-size: 12px;
+  color: #5C4E45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.tf-compact-actions .tf-action-link.tf-parking-link {
+  background: rgba(200, 155, 60, 0.12);
+  color: #7A5410;
+  border: 1px solid rgba(200, 155, 60, 0.55);
+  font-weight: 700;
+}
+
+.tf-compact-actions .tf-action-link.tf-parking-link:hover {
+  background: rgba(200, 155, 60, 0.24);
+  border-color: #C89B3C;
+}
+
+/* ===== spots.html 底部浮動行程列（Floating Trip Bar） ===== */
+#spot2 {
+  padding-bottom: 84px;
+}
+
+.floating-trip-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 980;
+  width: min(calc(100% - 28px), 680px);
+  padding: 12px 16px 12px 20px;
+  border-radius: 999px;
+  background: rgba(44, 34, 28, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(226, 190, 104, 0.42);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  color: #FAF8F5;
+  transform: translate(-50%, 140%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+
+.floating-trip-bar[hidden] {
+  display: none;
+}
+
+.floating-trip-bar.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.floating-trip-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.floating-trip-count-wrap {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #FAF8F5;
+  white-space: nowrap;
+}
+
+.floating-trip-count-wrap strong {
+  display: inline-block;
+  color: #E2BE68;
+  font-size: 15.5px;
+  font-weight: 800;
+  padding: 0 2px;
+}
+
+.floating-trip-preview {
+  font-size: 12px;
+  color: rgba(250, 248, 245, 0.78);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.floating-trip-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #C89B3C;
+  color: #2C2623;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.floating-trip-cta:hover {
+  background: #E2BE68;
+  transform: translateY(-1px);
+}
+
+@keyframes tripBarBump {
+  0% {
+    transform: scale(1);
+    text-shadow: 0 0 0 rgba(226, 190, 104, 0);
+  }
+  38% {
+    transform: scale(1.22);
+    text-shadow: 0 0 12px rgba(226, 190, 104, 0.65);
+  }
+  72% {
+    transform: scale(0.95);
+    text-shadow: 0 0 6px rgba(226, 190, 104, 0.3);
+  }
+  100% {
+    transform: scale(1);
+    text-shadow: 0 0 0 rgba(226, 190, 104, 0);
+  }
+}
+
+.is-bump {
+  animation: tripBarBump 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 600px) {
+  .floating-trip-bar {
+    bottom: 14px;
+    border-radius: 16px;
+    padding: 11px 12px 11px 14px;
+    gap: 10px;
+  }
+
+  .floating-trip-cta {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-trip-bar,
+  .is-bump {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 @media (max-width: 768px) {
   #spot2 {
     scroll-margin-top: 84px;

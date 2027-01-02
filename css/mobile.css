@@ -1,0 +1,803 @@
+/* ==========================================================================
+   css/mobile.css — 專屬手機版 RWD（max-width: 768px / 480px）
+   桌面版（> 768px）完全不受影響；僅於桌面隱藏手機專用元件
+   ========================================================================== */
+
+.mobile-tab-bar,
+.tf-mobile-view-toggle,
+.fav-mobile-view-toggle,
+.tf-focus-mobile-actions {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --mobile-tab-h: 62px;
+    --mobile-safe-b: env(safe-area-inset-bottom, 0px);
+  }
+
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    font-size: 15px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    padding-bottom: calc(var(--mobile-tab-h) + var(--mobile-safe-b));
+  }
+
+  /* 觸控點擊回饋 */
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a:active,
+  button:active {
+    transform: scale(0.97);
+  }
+
+  /* 防止 iOS Safari 點擊輸入框時自動放大畫面 */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* ===== 1. 頂部列極簡化（左品牌＋右登入/語言，隱藏右上漢堡） ===== */
+  .navbar {
+    height: 58px;
+    padding: 0 14px;
+  }
+
+  .brand-logo {
+    font-size: 19px;
+    letter-spacing: 3px;
+  }
+
+  .nav-desktop-links,
+  .nav-burger-wrapper {
+    display: none !important;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .nav-pill-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .nav-lang-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+  }
+
+  main,
+  .page-main {
+    padding: 20px 16px 36px;
+    gap: 28px;
+  }
+
+  .subpage-main {
+    padding-top: 76px;
+  }
+
+  /* 返回頂部鍵避開底部導覽列 */
+  .scroll-top-btn {
+    bottom: calc(var(--mobile-tab-h) + var(--mobile-safe-b) + 14px);
+    right: 14px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .scroll-top-btn img {
+    width: 42px;
+    height: 42px;
+  }
+
+  /* ===== 2. 手機版底部固定 App 導覽列（5 格） ===== */
+  .mobile-tab-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1050;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: calc(var(--mobile-tab-h) + var(--mobile-safe-b));
+    padding-bottom: var(--mobile-safe-b);
+    background: rgba(36, 28, 24, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(250, 248, 245, 0.14);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.32);
+  }
+
+  .mobile-tab-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 44px;
+    text-decoration: none;
+    color: rgba(250, 248, 245, 0.68);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    transition: color 0.18s ease;
+  }
+
+  .mobile-tab-item svg {
+    width: 21px;
+    height: 21px;
+    display: block;
+  }
+
+  .mobile-tab-item.is-active {
+    color: #E2BE68;
+  }
+
+  .mobile-tab-item.is-active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 2.5px;
+    border-radius: 0 0 3px 3px;
+    background: #E2BE68;
+  }
+
+  .mobile-tab-badge {
+    position: absolute;
+    top: 6px;
+    right: calc(50% - 20px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #C89B3C;
+    color: #2C2623;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .mobile-tab-badge[hidden] {
+    display: none;
+  }
+
+  /* ===== 3. index.html（首頁） ===== */
+  .hero-carousel {
+    height: 62dvh;
+    min-height: 420px;
+    max-height: 540px;
+    margin-top: 58px;
+  }
+
+  /* 天氣膠囊置頂不與下方標題重疊 */
+  .hero-weather-pill {
+    top: 12px;
+    right: 12px;
+    left: auto;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+    min-height: 36px;
+  }
+
+  .hero-weather-sep,
+  .hero-weather-link {
+    display: none;
+  }
+
+  .carousel-overlay {
+    padding: 72px 18px 48px;
+    justify-content: flex-end;
+    background: linear-gradient(
+      to top,
+      rgba(24, 19, 16, 0.92) 0%,
+      rgba(28, 22, 19, 0.58) 54%,
+      rgba(28, 22, 19, 0.14) 100%
+    );
+  }
+
+  .carousel-caption h1,
+  .carousel-caption h2 {
+    font-size: 1.55rem;
+    line-height: 1.35;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .carousel-caption p {
+    font-size: 0.94rem;
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+
+  .hero-cta-btn {
+    min-height: 44px;
+    padding: 10px 22px;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .carousel-arrow {
+    display: none;
+  }
+
+  .home-main {
+    padding-top: 24px;
+    padding-bottom: 32px;
+    gap: 20px;
+  }
+
+  .bento-photo-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .bento-photo-card {
+    min-height: 122px;
+    border-radius: 14px;
+  }
+
+  .bento-photo-overlay {
+    padding: 14px 16px;
+  }
+
+  .bento-photo-body h3 {
+    font-size: 1.15rem;
+    margin-bottom: 3px;
+  }
+
+  .bento-photo-body p {
+    font-size: 0.88rem;
+  }
+
+  /* ===== 4. spots.html（景點與美食） ===== */
+  .tf-chooser-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .tf-chooser-card {
+    min-height: 152px;
+    border-radius: 14px;
+  }
+
+  .tf-chooser-overlay {
+    padding: 16px 18px;
+  }
+
+  .tf-chooser-overlay h3 {
+    font-size: 1.45rem;
+  }
+
+  /* 3 條懶人包：手機版改為橫向可滑動卡片（露出下一張提示可滑） */
+  .tf-chooser-routes-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 12px;
+    padding-bottom: 6px;
+    margin-right: -16px;
+    padding-right: 16px;
+    scrollbar-width: none;
+  }
+
+  .tf-chooser-routes-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tf-chooser-route-card {
+    flex: 0 0 82vw;
+    max-width: 320px;
+    min-height: 164px;
+    scroll-snap-align: start;
+  }
+
+  /* 清單 / 地圖手機專屬雙分頁切換列 */
+  .tf-mobile-view-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    background: rgba(250, 248, 245, 0.08);
+    border: 1px solid rgba(250, 248, 245, 0.16);
+  }
+
+  .tf-mobile-tab-btn {
+    min-height: 42px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: rgba(250, 248, 245, 0.78);
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .tf-mobile-tab-btn.is-active {
+    background: #C89B3C;
+    color: #2C2623;
+  }
+
+  .tf-view-nav {
+    gap: 10px;
+  }
+
+  .tf-back-btn,
+  .tf-quick-btn,
+  .tf-route-gmaps-btn {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tf-route-gmaps-btn {
+    width: 100%;
+  }
+
+  /* 依目前手機分頁切換顯示「清單」或「地圖」 */
+  .tf-split-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .tf-split-layout[data-mobile-tab="list"] .tf-map-col {
+    display: none;
+  }
+
+  .tf-split-layout[data-mobile-tab="map"] .tf-list-col-wrap {
+    display: none;
+  }
+
+  .tf-split-layout[data-mobile-tab="map"] .tf-map-col {
+    display: block;
+    position: static;
+  }
+
+  .tf-split-layout[data-mobile-tab="map"] .tf-map-panel {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .tf-split-layout[data-mobile-tab="map"] .tf-map-stage svg {
+    min-height: 52dvh;
+  }
+
+  /* 地圖模式點圖釘後：Bottom Sheet 風格預覽卡 */
+  .tf-split-layout[data-mobile-tab="map"] .tf-map-focus {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1px solid rgba(92, 61, 46, 0.16);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  }
+
+  .tf-split-layout[data-mobile-tab="map"] .tf-map-focus > .tf-focus-nav-btn {
+    display: none;
+  }
+
+  .tf-split-layout[data-mobile-tab="map"] .tf-focus-mobile-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .tf-focus-mobile-actions a,
+  .tf-focus-mobile-actions button {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .tf-focus-mobile-actions .tf-focus-parking-btn {
+    background: rgba(200, 155, 60, 0.15);
+    color: #7A5410;
+    border: 1px solid rgba(200, 155, 60, 0.55);
+  }
+
+  .tf-focus-mobile-actions .tf-focus-go-btn {
+    background: #5C3D2E;
+    color: #FAF8F5;
+    border: none;
+  }
+
+  .tf-focus-mobile-actions .tf-focus-detail-btn {
+    background: #EFEAE1;
+    color: #332C27;
+    border: 1px solid rgba(92, 61, 46, 0.2);
+  }
+
+  /* 手機版地點卡片：窄螢幕專屬俐落結構 */
+  .tf-card.tf-card-compact {
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .tf-card.tf-card-compact .tf-card-media {
+    width: 100%;
+    height: 156px;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+  }
+
+  .tf-card.tf-card-compact .tf-card-body {
+    gap: 8px;
+  }
+
+  .tf-card.tf-card-compact .tf-card-header {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .tf-card.tf-card-compact .tf-card-header h3 {
+    font-size: 16.5px;
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .tf-card.tf-card-compact .tf-fav-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .tf-compact-parking-row {
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: #F6F2EB;
+  }
+
+  .tf-compact-parking-text {
+    font-size: 13px;
+    white-space: normal;
+    line-height: 1.4;
+  }
+
+  .tf-compact-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .tf-compact-review {
+    font-size: 14px;
+    white-space: normal;
+    line-height: 1.55;
+    padding-right: 0;
+  }
+
+  /* 底部 3 顆按鈕均分寬度、不擁擠不截斷 */
+  .tf-compact-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  .tf-compact-actions .tf-action-link,
+  .tf-compact-actions .tf-detail-btn {
+    min-height: 40px;
+    padding: 6px 4px;
+    font-size: 13px;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+
+  /* 底部浮動行程列：定位在底部 Tab Bar 正上方，不互相遮擋 */
+  #spot2 {
+    padding-bottom: 100px;
+  }
+
+  .floating-trip-bar {
+    bottom: calc(var(--mobile-tab-h) + var(--mobile-safe-b) + 10px);
+    width: calc(100% - 24px);
+    border-radius: 14px;
+    padding: 10px 12px 10px 14px;
+  }
+
+  .floating-trip-cta {
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+  }
+
+  /* ===== 5. wheel.html（美食輪盤：一屏容納標籤＋轉盤＋按鈕） ===== */
+  .wheel-section .section-heading {
+    font-size: 1.35rem;
+    margin-bottom: 4px;
+  }
+
+  .wheel-header-center {
+    margin-bottom: 6px;
+  }
+
+  .wheel-centered-card {
+    gap: 12px;
+    padding: 2px 0 8px;
+  }
+
+  .wheel-mode-pills {
+    gap: 8px;
+  }
+
+  .wheel-mode-pills .wheel-type-pill {
+    min-height: 42px;
+    padding: 8px 18px;
+    font-size: 14.5px;
+  }
+
+  .wheel-stage-center .wheel-canvas-wrap {
+    max-width: min(78vw, 300px);
+    padding: 8px;
+  }
+
+  .wheel-spin-center-btn {
+    width: 100%;
+    max-width: 300px;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .wheel-result-card {
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  .wheel-result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .wheel-result-actions .wheel-nav-link {
+    grid-column: 1 / -1;
+    order: -1;
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wheel-result-actions button {
+    min-height: 44px;
+  }
+
+  /* ===== 6. trip.html（我的最愛：清單 / 路線圖切換＋大顆上下移＋底部固定規劃鍵） ===== */
+  .fav-mobile-view-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    background: rgba(250, 248, 245, 0.08);
+    border: 1px solid rgba(250, 248, 245, 0.16);
+  }
+
+  .fav-split-layout[data-mobile-tab="list"] .fav-map-col {
+    display: none;
+  }
+
+  .fav-split-layout[data-mobile-tab="map"] .fav-list-col {
+    display: none;
+  }
+
+  .fav-split-layout[data-mobile-tab="map"] .fav-map-col {
+    display: block;
+    position: static;
+  }
+
+  .fav-drag-handle {
+    display: none; /* 手機用大顆 ↑ ↓ 按鈕排序，避免與捲動衝突 */
+  }
+
+  .fav-move-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  .fav-note-input {
+    min-height: 44px;
+  }
+
+  .fav-card-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .fav-card-actions a,
+  .fav-card-actions button {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6px 4px;
+    font-size: 13px;
+  }
+
+  /* 固定在 Tab Bar 上方的「一鍵規劃自駕路線」大按鈕 */
+  .favorites-section {
+    padding-bottom: 72px;
+  }
+
+  .favorites-header-actions {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: calc(var(--mobile-tab-h) + var(--mobile-safe-b) + 10px);
+    z-index: 970;
+  }
+
+  .favorites-header-actions #favorites-route-btn {
+    width: 100%;
+    min-height: 48px;
+    font-size: 15.5px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .favorites-header-actions #favorites-route-btn:disabled {
+    display: none;
+  }
+
+  /* ===== 7. more.html（單行橫向錨點＋精簡天氣＋影片 16:9） ===== */
+  .more-anchor-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-right: -16px;
+    padding-right: 16px;
+  }
+
+  .more-anchor-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .more-anchor-pill {
+    flex-shrink: 0;
+    min-height: 42px;
+    padding: 8px 16px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .intro-video {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .vlog-links .vlog-link-btn {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* ===== 8. 所有彈窗：手機版 Bottom Sheet 風格 + 大顆關閉鍵 ===== */
+  .site-modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .site-modal-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 18px calc(24px + var(--mobile-safe-b));
+  }
+
+  .site-modal-close {
+    width: 44px;
+    height: 44px;
+    top: 10px;
+    right: 10px;
+    font-size: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .auth-tab,
+  .auth-submit-btn {
+    min-height: 44px;
+  }
+
+  /* ===== 9. about-us.html 與 admin.html 手機防爆版 ===== */
+  .side-back-btn {
+    width: 100% !important;
+    height: 52px !important;
+    bottom: auto;
+    right: 0;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .credits-container {
+    padding: 72px 16px 40px !important;
+  }
+
+  .admin-main {
+    padding-top: 76px;
+  }
+
+  .admin-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-logo {
+    font-size: 17.5px;
+    letter-spacing: 2px;
+  }
+
+  .hero-carousel {
+    min-height: 420px;
+  }
+
+  .carousel-caption h1,
+  .carousel-caption h2 {
+    font-size: 1.42rem;
+  }
+
+  .wheel-stage-center .wheel-canvas-wrap {
+    max-width: min(80vw, 286px);
+  }
+}

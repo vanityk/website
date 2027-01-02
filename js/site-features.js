@@ -1772,7 +1772,38 @@
     openAccountModal
   };
 
+  function initMobileDropdowns() {
+    const wrappers = Array.from(document.querySelectorAll('.dropdown-wrapper'));
+    if (!wrappers.length) return;
+
+    function closeAll(except) {
+      wrappers.forEach(w => {
+        if (w !== except) w.classList.remove('is-open');
+      });
+    }
+
+    wrappers.forEach(wrapper => {
+      const trigger = wrapper.querySelector('button');
+      if (!trigger) return;
+      trigger.addEventListener('click', e => {
+        e.stopPropagation();
+        const willOpen = !wrapper.classList.contains('is-open');
+        closeAll(wrapper);
+        wrapper.classList.toggle('is-open', willOpen);
+      });
+      wrapper.querySelectorAll('.dropdown-menu a').forEach(link => {
+        link.addEventListener('click', () => wrapper.classList.remove('is-open'));
+      });
+    });
+
+    document.addEventListener('click', () => closeAll(null));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeAll(null);
+    });
+  }
+
   function boot() {
+    initMobileDropdowns();
     initHeroCarousel();
     initAuthModal();
     initAccountModal();

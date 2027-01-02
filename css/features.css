@@ -150,14 +150,32 @@
 
 @media (hover: none), (max-width: 768px) {
   .bento-card {
-    min-height: auto;
-    padding: 22px 20px;
-    gap: 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: left;
+    min-height: 76px;
+    padding: 16px 18px;
+    gap: 14px;
+    border-radius: 14px;
+  }
+
+  .bento-card::after {
+    content: '›';
+    margin-left: auto;
+    font-size: 24px;
+    line-height: 1;
+    color: rgba(250, 248, 245, 0.55);
+    flex-shrink: 0;
   }
 
   .bento-icon {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
+    padding: 9px;
+    border-radius: 12px;
+    background: rgba(226, 190, 104, 0.14);
+    flex-shrink: 0;
   }
 
   .bento-card-content {
@@ -165,10 +183,22 @@
     opacity: 1;
     transform: none;
     padding: 0;
+    align-items: flex-start;
+    text-align: left;
+    min-width: 0;
+  }
+
+  .bento-card h3 {
+    font-size: 16.5px;
+    margin: 0 0 3px;
   }
 
   .bento-card p {
-    display: none;
+    display: block;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #D6CFC7;
+    margin: 0;
   }
 }
 
@@ -1219,7 +1249,7 @@
 
   .fav-map-col {
     position: static;
-    order: -1;
+    order: 1; /* 手機版：先看清單，地圖放下方 */
   }
 }
 
@@ -1848,93 +1878,190 @@
 
 @media (max-width: 768px) {
   .nav-pill-btn {
-    padding: 6px 11px;
-    font-size: 13px;
+    padding: 7px 11px;
+    font-size: 12.5px;
+    min-height: 36px;
   }
 
   .hero-carousel {
-    height: 58vh;
+    height: 56dvh;
     min-height: 360px;
-    margin-top: 68px;
+    max-height: 500px;
+    margin-top: 64px;
   }
 
   .carousel-overlay {
-    padding: 28px 18px 50px;
+    padding: 36px 20px 54px;
+    background: linear-gradient(
+      to top,
+      rgba(28, 22, 19, 0.88) 0%,
+      rgba(28, 22, 19, 0.56) 52%,
+      rgba(28, 22, 19, 0.12) 100%
+    );
   }
 
   .carousel-arrow {
-    width: 38px;
-    height: 38px;
-    font-size: 22px;
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
   }
 
   .carousel-prev {
-    left: 10px;
+    left: 8px;
   }
 
   .carousel-next {
-    right: 10px;
+    right: 8px;
+  }
+
+  .carousel-dots {
+    bottom: 16px;
+    gap: 10px;
   }
 
   .vlog-card {
-    padding: 22px 18px;
-    gap: 20px;
+    padding: 20px 16px;
+    gap: 18px;
   }
 
   .tf-filter-bar {
-    padding: 16px;
+    padding: 14px;
   }
 
   .tf-filter-inputs {
-    justify-content: stretch;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
   }
 
   .tf-search-input,
   .tf-sort-select {
     max-width: none;
     width: 100%;
+    font-size: 16px; /* 防止 iOS 自動放大 */
+    min-height: 44px;
+  }
+
+  .favorites-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
   }
 
   .favorites-grid {
     grid-template-columns: 1fr;
   }
 
+  .fav-move-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .fav-note-input {
+    font-size: 16px;
+  }
+
+  .fav-card-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .site-modal-overlay {
-    padding: 12px;
+    padding: 10px;
+    align-items: flex-end;
   }
 
   .site-modal-card {
-    padding: 28px 20px 24px;
-    border-radius: 16px;
-    max-height: calc(100vh - 24px);
+    padding: 24px 18px 22px;
+    border-radius: 18px 18px 14px 14px;
+    max-height: 90dvh;
+    width: 100%;
+  }
+
+  .auth-field input,
+  .detail-comment-form input,
+  .detail-comment-form textarea,
+  .account-delete-form input {
+    font-size: 16px;
   }
 
   .detail-comment-form,
   .account-delete-form {
     flex-direction: column;
   }
+
+  .wheel-type-pill {
+    min-height: 40px;
+    padding: 8px 20px;
+  }
+
+  .wheel-stage-center .wheel-canvas-wrap {
+    max-width: min(84vw, 330px);
+    padding: 10px;
+  }
+
+  .wheel-spin-center-btn {
+    width: 100%;
+    max-width: 280px;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .wheel-result-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .wheel-result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .wheel-result-actions .wheel-nav-link {
+    grid-column: 1 / -1;
+    order: -1;
+    text-align: center;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .wheel-result-actions button {
+    min-height: 42px;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 480px) {
   .hero-carousel {
-    height: 54vh;
-    min-height: 330px;
-    margin-top: 62px;
+    height: 52dvh;
+    min-height: 340px;
+    margin-top: 60px;
+  }
+
+  .carousel-arrow {
+    display: none;
   }
 
   .carousel-caption h1,
   .carousel-caption h2 {
-    letter-spacing: 2px;
+    font-size: 1.55rem;
+    letter-spacing: 1.5px;
+    line-height: 1.35;
   }
 
   .carousel-caption p {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
+    line-height: 1.6;
     margin-bottom: 16px;
   }
 
   .hero-cta-btn {
-    padding: 9px 18px;
+    padding: 10px 20px;
     font-size: 14px;
+    min-height: 42px;
   }
 
   .vlog-card {
@@ -1944,11 +2071,12 @@
 
   .vlog-links .vlog-link-btn {
     width: 100%;
+    text-align: center;
   }
 
   .wheel-centered-card {
-    padding: 24px 16px;
-    gap: 18px;
+    padding: 6px 0 10px;
+    gap: 14px;
   }
 
   .wheel-layout {
@@ -1962,6 +2090,5 @@
 
   .tf-detail-btn {
     margin-left: 0;
-    width: 100%;
   }
 }

@@ -313,7 +313,7 @@
     const reviewText = (isRouteMode && tip)
       ? tip
       : (isRestaurant ? item.team_review : item.signature);
-    const imageSrc = escapeHTML(item.image || 'pic_assest/六腳鄉/第一張.jpg');
+    const imageSrc = escapeHTML(item.image || 'pic_assest/六腳鄉/spots/attraction-suantou-sugar.jpg');
     const parkingShort = escapeHTML(item.parking_name || '周邊路邊停車');
 
     const transitRowHTML = isRouteMode && transit
@@ -391,7 +391,7 @@
           
           <div class="tf-chooser-grid">
             <button type="button" class="tf-chooser-card" data-choose-type="attraction">
-              <img src="pic_assest/六腳鄉/slides/製糖廠.jpg" alt="觀光景點代表圖" class="tf-chooser-bg">
+              <img src="pic_assest/六腳鄉/spots/attraction-suantou-sugar.jpg" alt="觀光景點代表圖" class="tf-chooser-bg">
               <div class="tf-chooser-overlay">
                 <span class="tf-chooser-count" id="tf-count-attraction">4 個地點</span>
                 <h3>觀光景點</h3>
@@ -400,7 +400,7 @@
             </button>
 
             <button type="button" class="tf-chooser-card" data-choose-type="restaurant">
-              <img src="pic_assest/六腳鄉/第一張.jpg" alt="在地美食代表圖" class="tf-chooser-bg">
+              <img src="pic_assest/六腳鄉/spots/food-chunkui-cafe.jpg" alt="在地美食代表圖" class="tf-chooser-bg">
               <div class="tf-chooser-overlay">
                 <span class="tf-chooser-count" id="tf-count-restaurant">5 間店家</span>
                 <h3>在地美食</h3>

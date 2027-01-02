@@ -239,25 +239,28 @@
 @media (max-width: 768px) {
   .weather-card-container {
     padding: 20px 16px;
-    border-radius: 14px;
+    border-radius: 16px;
   }
 
   .weather-title {
-    font-size: 1.12rem;
+    font-size: 1.08rem;
   }
 
   .weather-cards-row {
     scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
     gap: 10px;
+    padding-bottom: 6px;
   }
 
   .weather-day-card {
-    scroll-snap-align: center;
+    scroll-snap-align: start;
+    min-height: 118px;
   }
 
-  /* 手機版展開卡片改為上下堆疊，避免 380px 超出螢幕 */
+  /* 手機版展開卡片改為上下堆疊，避免超出螢幕 */
   .weather-day-card.is-expanded {
-    flex: 0 0 min(100%, 340px);
+    flex: 0 0 min(88vw, 330px);
     flex-direction: column;
     padding: 16px 14px;
   }
@@ -266,6 +269,7 @@
     width: 100%;
     flex-direction: row;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: 6px 12px;
   }
@@ -280,6 +284,11 @@
     padding-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.18);
   }
+
+  .detail-items-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -288,20 +297,16 @@
   }
 
   .weather-hint {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
   }
 
   .weather-day-card {
-    flex: 0 0 104px;
-    min-width: 104px;
+    flex: 0 0 100px;
+    min-width: 100px;
     padding: 12px 8px;
   }
 
   .weather-day-card.is-expanded {
-    flex: 0 0 100%;
-  }
-
-  .detail-items-grid {
-    gap: 8px;
+    flex: 0 0 min(88vw, 320px);
   }
 }

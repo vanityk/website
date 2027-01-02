@@ -237,15 +237,43 @@ html {
 @media (max-width: 768px) {
   .tf-chooser-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 14px;
   }
 
   .tf-chooser-card {
-    min-height: 220px;
+    min-height: 170px;
   }
 
   .tf-chooser-overlay {
-    padding: 20px 22px;
+    padding: 18px 20px;
+  }
+
+  .tf-chooser-routes-title {
+    font-size: 1.35rem;
+  }
+
+  .tf-view-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .tf-back-btn {
+    align-self: flex-start;
+    min-height: 38px;
+  }
+
+  .tf-quick-switch {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .tf-quick-btn {
+    flex: 1;
+    text-align: center;
+    padding: 9px 8px;
+    min-height: 40px;
   }
 }
 
@@ -916,18 +944,81 @@ html {
 
   .tf-map-col {
     position: static;
-    order: -1; /* 手機版：上方地圖、下方清單 */
+    order: 1; /* 手機版：先顯示清單，地圖置於下方參考 */
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
+  .tf-timeline-row {
+    gap: 8px;
+  }
+
+  .tf-timeline-rail {
+    width: 22px;
+  }
+
   .tf-card.tf-card-compact {
     gap: 10px;
-    padding: 9px 10px;
+    padding: 10px;
+    align-items: flex-start;
   }
 
   .tf-card.tf-card-compact .tf-card-media {
-    width: 96px;
+    width: 88px;
+    height: 88px;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .tf-card.tf-card-compact .tf-card-head {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .tf-card.tf-card-compact .tf-card-title {
+    font-size: 15.5px;
+    line-height: 1.3;
+  }
+
+  .tf-card.tf-card-compact .tf-card-review {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.45;
+  }
+
+  .tf-card.tf-card-compact .tf-card-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .tf-card.tf-card-compact .tf-card-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tf-card.tf-card-compact .tf-card-actions a,
+  .tf-card.tf-card-compact .tf-card-actions button {
+    min-height: 32px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+  }
+
+  .tf-map-focus {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .tf-focus-nav-btn {
+    text-align: center;
+    padding: 9px 12px;
   }
 }
 

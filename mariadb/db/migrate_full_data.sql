@@ -71,7 +71,7 @@ UPDATE attractions SET
   parking_tip = '園區入口旁即有超大汽機車停車場，開車或騎車都非常方便，步行 1 分鐘進園區。',
   team_review = '木造車站跟舊宿舍很好拍，有空可以搭五分車繞一圈，離開前記得順手買支紅豆酵母冰。',
   signature = '五分車鐵道體驗、百年木造車站、紅豆酵母冰',
-  image = 'pic_assest/六腳鄉/slides/製糖廠.jpg'
+  image = 'pic_assest/六腳鄉/spots/attraction-suantou-sugar.jpg'
 WHERE name = '蒜頭糖廠－蔗埕文化園區';
 
 UPDATE attractions SET

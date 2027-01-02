@@ -6,7 +6,7 @@ window.LIUJIAO_DATA = (function () {
       category: '歷史文化',
       price_info: '園區免費入園，五分車／體驗設施另計',
       visited: true,
-      image: 'pic_assest/六腳鄉/slides/製糖廠.jpg',
+      image: 'pic_assest/六腳鄉/spots/attraction-suantou-sugar.jpg',
       map_pos: { x: 176, y: 152 },
       hours: '每日 08:00 - 17:00',
       phone: '05-380-0735',
@@ -382,6 +382,10 @@ window.LIUJIAO_DATA = (function () {
     // 兩站點路線：目前位置 → 停車位（waypoint） → 目的地（destination）
     const parkingRouteUrl = `https://www.google.com/maps/dir/?api=1&waypoints=${encodeURIComponent(parkingPoint)}&destination=${encodeURIComponent(destPoint)}&travelmode=driving`;
 
+    const resolvedImage = (item.image && !String(item.image).toLowerCase().endsWith('.svg'))
+      ? item.image
+      : (extra.image || item.image || 'pic_assest/六腳鄉/spots/attraction-suantou-sugar.jpg');
+
     return Object.assign({}, item, {
       name: finalName,
       city: finalCity,
@@ -390,7 +394,7 @@ window.LIUJIAO_DATA = (function () {
       cuisine_type: ov.cuisine_type !== undefined ? ov.cuisine_type : item.cuisine_type,
       price_range: ov.price_range !== undefined ? ov.price_range : item.price_range,
       rating: ov.rating !== undefined && ov.rating !== '' ? String(ov.rating) : item.rating,
-      image: item.image || extra.image || 'pic_assest/六腳鄉/第一張.jpg',
+      image: resolvedImage,
       map_pos: extra.map_pos || { x: 200, y: 160 },
       itemType: type, // 'attraction' | 'restaurant'
       uniqueKey,

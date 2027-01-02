@@ -881,7 +881,7 @@
     // 強制重排以重播動畫
     void el.offsetWidth;
     el.classList.add('is-bump');
-    setTimeout(() => el.classList.remove('is-bump'), 360);
+    setTimeout(() => el.classList.remove('is-bump'), 250);
   }
 
   function updateFloatingTripBar(favsList) {
@@ -954,9 +954,8 @@
 
     const dx = (dstRect.left + dstRect.width / 2) - (srcRect.left + srcRect.width / 2);
     const dy = (dstRect.top + dstRect.height / 2) - (srcRect.top + srcRect.height / 2);
-    // 柔和拋物線弧度：視水平距離微彎，並在中段向上抬升
-    const arcLift = Math.max(46, Math.min(110, Math.abs(dy) * 0.22 + 36));
-    const arcX = dx >= 0 ? -Math.min(32, Math.abs(dx) * 0.08) : Math.min(32, Math.abs(dx) * 0.08);
+    // 輕微弧度，按下去立刻啟動、尾段柔順減速收進底部行程列
+    const arcLift = Math.max(24, Math.min(64, Math.abs(dy) * 0.12 + 16));
 
     const anim = clone.animate(
       [
@@ -965,40 +964,26 @@
           transform: 'translate(0, 0) scale(1)',
           opacity: 1,
           borderRadius: '10px',
-          boxShadow: '0 6px 16px rgba(0, 0, 0, 0.22)'
+          boxShadow: '0 8px 20px rgba(0, 0, 0, 0.26)'
         },
         {
-          offset: 0.18,
-          transform: 'translate(0, -10px) scale(1.08)',
-          opacity: 1,
-          borderRadius: '10px',
-          boxShadow: '0 16px 32px rgba(0, 0, 0, 0.34)'
-        },
-        {
-          offset: 0.48,
-          transform: `translate(${dx * 0.44 + arcX}px, ${dy * 0.3 - arcLift}px) scale(0.76)`,
-          opacity: 1,
+          offset: 0.5,
+          transform: `translate(${dx * 0.5}px, ${dy * 0.42 - arcLift}px) scale(0.62)`,
+          opacity: 0.96,
           borderRadius: '18px',
-          boxShadow: '0 12px 26px rgba(0, 0, 0, 0.28)'
-        },
-        {
-          offset: 0.7,
-          transform: `translate(${dx * 0.78}px, ${dy * 0.74 - 16}px) scale(0.42)`,
-          opacity: 1,
-          borderRadius: '32px',
-          boxShadow: '0 8px 18px rgba(0, 0, 0, 0.2)'
+          boxShadow: '0 10px 22px rgba(0, 0, 0, 0.22)'
         },
         {
           offset: 1,
-          transform: `translate(${dx}px, ${dy}px) scale(0.18)`,
-          opacity: 0.15,
+          transform: `translate(${dx}px, ${dy}px) scale(0.2)`,
+          opacity: 0.18,
           borderRadius: '50%',
           boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)'
         }
       ],
       {
-        duration: 900,
-        easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+        duration: 600,
+        easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)',
         fill: 'forwards'
       }
     );

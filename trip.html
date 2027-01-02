@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="css/font.css?v=20270102-1">
     <link rel="icon" href="favicon.ico">
     <link rel="stylesheet" href="css/weather.css?v=20270102-15">
-    <link rel="stylesheet" href="css/travel-food.css?v=20270102-18">
+    <link rel="stylesheet" href="css/travel-food.css?v=20270102-20">
     <link rel="stylesheet" href="css/features.css?v=20270102-18">
-    <link rel="stylesheet" href="css/mobile.css?v=20270102-17">
+    <link rel="stylesheet" href="css/mobile.css?v=20270102-19">
 </head>
 <body id="top">
     <header>
@@ -291,7 +291,31 @@
     <!-- 密碼雜湊工具 --><script src="js/auth-hash.js?v=20270102-1"></script>
     <!-- 景點與美食擴充資料 --><script src="js/app-data.js?v=20270102-13"></script>
     <!-- 天氣 --><script src="js/weather.js?v=20270102-16" defer></script>
-    <!-- 景點與美食 --><script src="js/travel-food.js?v=20270102-18" defer></script>
+    <!-- 景點與美食 --><script src="js/travel-food.js?v=20270102-20" defer></script>
     <!-- 全站互動功能（輪播、輪盤、會員與帳號管理、留言、最愛） --><script src="js/site-features.js?v=20270102-17" defer></script>
+    <!-- 手機版底部固定導覽列 -->
+    <nav id="mobile-tab-bar" class="mobile-tab-bar" aria-label="手機底部主導覽">
+      <a href="index.html" class="mobile-tab-item">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <span>首頁</span>
+      </a>
+      <a href="spots.html" class="mobile-tab-item">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span>景點</span>
+      </a>
+      <a href="wheel.html" class="mobile-tab-item">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="2.3"/></svg>
+        <span>輪盤</span>
+      </a>
+      <a href="trip.html" class="mobile-tab-item is-active" aria-current="page">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.4-8.8-8.5C1.9 9 3.6 5.5 7.2 5.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.6 0 5.3 3.5 4 6.5-1.8 4.1-8.8 8.5-8.8 8.5z"/></svg>
+        <span class="mobile-tab-badge" id="mobile-tab-fav-count" hidden>0</span>
+        <span>行程</span>
+      </a>
+      <a href="more.html" class="mobile-tab-item">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+        <span>更多</span>
+      </a>
+    </nav>
 </body>
 </html>

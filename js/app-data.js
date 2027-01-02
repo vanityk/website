@@ -131,7 +131,7 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '新寶珍蒜頭餅': {
-      visited: flase,
+      visited: false,
       image: 'pic_assest/六腳鄉/spots/food-xinbaozhen-cake.jpg',
       map_pos: { x: 274, y: 232 },
       hours: '每日 08:30 - 19:30',
@@ -179,7 +179,7 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '蒜頭市場古早味麵攤': {
-      visited: flase,
+      visited: false,
       image: 'pic_assest/六腳鄉/spots/food-market-noodle.jpg',
       map_pos: { x: 256, y: 112 },
       hours: '每日 06:30 - 13:30（賣完為止）',

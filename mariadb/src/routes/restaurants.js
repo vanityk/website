@@ -69,7 +69,9 @@ router.post('/', requireAdmin, async (req, res) => {
     team_review,
     signature,
     image,
+    visited,
   } = req.body;
+  const visitedVal = visited === undefined || visited === null ? 1 : (visited && visited !== '0' && visited !== 0 ? 1 : 0);
   if (!name) {
     return res.status(400).json({ error: '店家名稱 (name) 為必填' });
   }
@@ -78,9 +80,9 @@ router.post('/', requireAdmin, async (req, res) => {
       `INSERT INTO restaurants (
          name, city, address, cuisine_type, price_range, description, rating,
          hours, phone, parking_name, parking_tip, parking_lat, parking_lng,
-         team_review, signature, image
+         team_review, signature, image, visited
        )
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         name,
         city || null,
@@ -98,6 +100,7 @@ router.post('/', requireAdmin, async (req, res) => {
         team_review || null,
         signature || null,
         image || null,
+        visitedVal,
       ]
     );
     res.status(201).json({ id: result.insertId, message: '店家新增成功' });
@@ -126,7 +129,9 @@ router.put('/:id', requireAdmin, async (req, res) => {
     team_review,
     signature,
     image,
+    visited,
   } = req.body;
+  const visitedVal = visited === undefined || visited === null ? null : (visited && visited !== '0' && visited !== 0 ? 1 : 0);
   if (!name) {
     return res.status(400).json({ error: '店家名稱 (name) 為必填' });
   }
@@ -148,7 +153,8 @@ router.put('/:id', requireAdmin, async (req, res) => {
            parking_lng = COALESCE(?, parking_lng),
            team_review = COALESCE(?, team_review),
            signature = COALESCE(?, signature),
-           image = COALESCE(?, image)
+           image = COALESCE(?, image),
+           visited = COALESCE(?, visited)
        WHERE id = ?`,
       [
         name,
@@ -167,6 +173,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
         team_review ?? null,
         signature ?? null,
         image ?? null,
+        visitedVal,
         req.params.id,
       ]
     );

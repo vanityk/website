@@ -497,6 +497,7 @@
         const reviewText = document.getElementById('edit-place-review').value.trim();
         const hours = document.getElementById('edit-place-hours').value.trim();
         const phone = document.getElementById('edit-place-phone').value.trim();
+        const visited = document.getElementById('edit-place-visited').value === '1' ? 1 : 0;
         const msgEl = document.getElementById('admin-edit-place-msg');
 
         if (!name) {
@@ -518,7 +519,8 @@
               hours,
               phone,
               parking_name,
-              team_review: reviewText
+              team_review: reviewText,
+              visited
             }
           : {
               name,
@@ -529,7 +531,8 @@
               hours,
               phone,
               parking_name,
-              signature: reviewText
+              signature: reviewText,
+              visited
             };
 
         if (mode === 'create') {
@@ -584,7 +587,8 @@
             rating: String(rating),
             parking_name,
             hours,
-            phone
+            phone,
+            visited
           };
           if (type === 'restaurant') {
             overridePatch.cuisine_type = cuisine_type;
@@ -747,6 +751,7 @@
       const isRest = item.itemType === 'restaurant';
       const typeBadge = isRest ? '在地美食' : '觀光景點';
       const sourceBadge = item.source === 'db' ? 'MariaDB' : '前端補充';
+      const visitBadge = item.visited === false ? '口袋名單' : '團隊實訪';
       const ovBadge = item.hasOverride ? ' · 已覆寫' : '';
       const meta = isRest
         ? [item.city, item.cuisine_type, item.price_range].filter(Boolean).join(' · ')
@@ -760,6 +765,7 @@
             <div class="admin-row-title">
               <strong>${escapeHTML(item.name)}</strong>
               <span class="admin-role-badge">${typeBadge}</span>
+              <span class="admin-role-badge">${visitBadge}</span>
               <span class="admin-role-badge">★ ${escapeHTML(item.rating ?? '0.0')}</span>
               <span class="admin-role-badge ${item.source === 'db' ? 'is-admin' : ''}">${sourceBadge}${ovBadge}</span>
             </div>
@@ -829,6 +835,7 @@
     document.getElementById('edit-place-review').value = '';
     document.getElementById('edit-place-hours').value = '';
     document.getElementById('edit-place-phone').value = '';
+    document.getElementById('edit-place-visited').value = '1';
 
     const isRest = document.getElementById('edit-place-type').value === 'restaurant';
     document.getElementById('edit-place-cuisine-wrap').hidden = !isRest;
@@ -862,6 +869,7 @@
     document.getElementById('edit-place-review').value = (type === 'restaurant' ? item.team_review : item.signature) || '';
     document.getElementById('edit-place-hours').value = item.hours || '';
     document.getElementById('edit-place-phone').value = item.phone || '';
+    document.getElementById('edit-place-visited').value = item.visited === false ? '0' : '1';
     document.getElementById('edit-place-cuisine-wrap').hidden = type !== 'restaurant';
     document.getElementById('edit-place-price-wrap').hidden = type !== 'restaurant';
     document.getElementById('admin-edit-place-title').textContent = type === 'restaurant' ? '編輯餐廳資料' : '編輯景點資料';

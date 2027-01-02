@@ -131,7 +131,7 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '新寶珍蒜頭餅': {
-      visited: true,
+      visited: flase,
       image: 'pic_assest/六腳鄉/spots/food-xinbaozhen-cake.jpg',
       map_pos: { x: 274, y: 232 },
       hours: '每日 08:30 - 19:30',
@@ -179,7 +179,7 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '蒜頭市場古早味麵攤': {
-      visited: true,
+      visited: flase,
       image: 'pic_assest/六腳鄉/spots/food-market-noodle.jpg',
       map_pos: { x: 256, y: 112 },
       hours: '每日 06:30 - 13:30（賣完為止）',
@@ -408,7 +408,11 @@ window.LIUJIAO_DATA = (function () {
       signature: ov.signature !== undefined && ov.signature !== '' ? ov.signature : (item.signature || extra.signature || (type === 'restaurant' ? '在地招牌特色餐點' : '深度人文體驗')),
       google_quotes: extra.google_quotes || ['「環境舒適、充滿六腳在地人情味，值得專程開車來訪。」'],
       distances: extra.distances || {},
-      visited: extra.visited !== false,
+      visited: ov.visited !== undefined
+        ? Boolean(ov.visited && ov.visited !== '0' && ov.visited !== 0)
+        : (item.visited !== undefined && item.visited !== null
+            ? Boolean(item.visited && item.visited !== '0' && item.visited !== 0)
+            : extra.visited !== false),
       hasOverride: Boolean(overrides[uniqueKey] || overrides[`${type}:${cleanName}`]),
       source: item._source || 'curated'
     });

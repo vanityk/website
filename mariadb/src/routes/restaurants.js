@@ -3,6 +3,23 @@ const express = require('express');
 const router = express.Router();
 const { pool } = require('../db');
 
+// 嚴格驗證管理員身分（寫入／修改／刪除用）
+async function requireAdmin(req, res, next) {
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: '請先登入管理員帳號' });
+  }
+  try {
+    const [rows] = await pool.query('SELECT id, role FROM users WHERE id = ?', [req.session.userId]);
+    if (rows.length === 0 || rows[0].role !== 'admin') {
+      return res.status(403).json({ error: '此功能僅限管理員使用' });
+    }
+    next();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: '權限驗證失敗' });
+  }
+}
+
 // 取得所有店家
 router.get('/', async (req, res) => {
   try {
@@ -33,8 +50,8 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// 新增店家
-router.post('/', async (req, res) => {
+// 新增店家（僅限管理員）
+router.post('/', requireAdmin, async (req, res) => {
   const { name, city, address, cuisine_type, price_range, description, rating } = req.body;
   if (!name) {
     return res.status(400).json({ error: '店家名稱 (name) 為必填' });
@@ -60,9 +77,12 @@ router.post('/', async (req, res) => {
   }
 });
 
-// 更新店家
-router.put('/:id', async (req, res) => {
+// 更新店家（僅限管理員）
+router.put('/:id', requireAdmin, async (req, res) => {
   const { name, city, address, cuisine_type, price_range, description, rating } = req.body;
+  if (!name) {
+    return res.status(400).json({ error: '店家名稱 (name) 為必填' });
+  }
   try {
     const [result] = await pool.query(
       `UPDATE restaurants
@@ -89,8 +109,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// 刪除店家
-router.delete('/:id', async (req, res) => {
+// 刪除店家（僅限管理員）
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     const [result] = await pool.query(
       'DELETE FROM restaurants WHERE id = ?',

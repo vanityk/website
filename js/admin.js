@@ -11,6 +11,8 @@
     currentUser: null,
     users: [],
     comments: [],
+    restaurants: [],
+    attractions: [],
     activeTab: 'users',
     userQuery: '',
     commentQuery: ''
@@ -425,8 +427,65 @@
         document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
         document.getElementById('admin-users-panel').hidden = tab !== 'users';
         document.getElementById('admin-comments-panel').hidden = tab !== 'comments';
+        document.getElementById('admin-restaurants-panel').hidden = tab !== 'restaurants';
+        document.getElementById('admin-attractions-panel').hidden = tab !== 'attractions';
+        if (tab === 'restaurants' || tab === 'attractions') {
+          loadPlacesData();
+        }
       });
     });
+
+    // 編輯餐廳／景點彈窗
+    const placeOverlay = document.getElementById('admin-edit-place-overlay');
+    const placeClose = document.getElementById('admin-edit-place-close');
+    if (placeClose) placeClose.addEventListener('click', closeEditPlaceModal);
+    if (placeOverlay) {
+      placeOverlay.addEventListener('click', e => {
+        if (e.target === placeOverlay) closeEditPlaceModal();
+      });
+    }
+
+    const placeForm = document.getElementById('admin-edit-place-form');
+    if (placeForm) {
+      placeForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const type = document.getElementById('edit-place-type').value;
+        const id = document.getElementById('edit-place-id').value;
+        const name = document.getElementById('edit-place-name').value.trim();
+        const city = document.getElementById('edit-place-city').value.trim();
+        const cuisine_type = document.getElementById('edit-place-cuisine').value.trim();
+        const price_range = document.getElementById('edit-place-price').value.trim();
+        const address = document.getElementById('edit-place-address').value.trim();
+        const rating = parseFloat(document.getElementById('edit-place-rating').value) || 0;
+        const description = document.getElementById('edit-place-desc').value.trim();
+        const msgEl = document.getElementById('admin-edit-place-msg');
+
+        if (!name) {
+          msgEl.textContent = '名稱不可為空。';
+          return;
+        }
+        msgEl.textContent = '儲存中...';
+
+        const payload = type === 'restaurant'
+          ? { name, city, address, cuisine_type, price_range, description, rating }
+          : { name, city, address, description, rating };
+
+        try {
+          const endpoint = type === 'restaurant' ? `restaurants/${id}` : `attractions/${id}`;
+          const res = await apiProxy(endpoint, { method: 'PUT', body: payload });
+          if (!res.ok) {
+            msgEl.textContent = (res.data && res.data.error) || `儲存失敗（HTTP ${res.status}）`;
+            return;
+          }
+          closeEditPlaceModal();
+          const statusMsg = document.getElementById('admin-places-msg');
+          if (statusMsg) statusMsg.textContent = `已儲存「${name}」至資料庫。`;
+          await loadPlacesData();
+        } catch (err) {
+          msgEl.textContent = '無法連線至後端資料庫伺服器，請確認後端已啟動。';
+        }
+      });
+    }
 
     document.getElementById('admin-refresh-btn').addEventListener('click', loadAdminData);
     document.getElementById('admin-user-search').addEventListener('input', e => {
@@ -495,6 +554,99 @@
       closeEditUserModal();
       await loadAdminData();
     });
+  }
+
+  async function loadPlacesData() {
+    const restListEl = document.getElementById('admin-restaurants-list');
+    const attrListEl = document.getElementById('admin-attractions-list');
+    if (!restListEl || !attrListEl) return;
+
+    if (!state.backendOnline) {
+      const offlineMsg = '<p class="tf-status">目前為本機離線備援模式，無法直接寫入 MariaDB 資料庫。</p>';
+      restListEl.innerHTML = offlineMsg;
+      attrListEl.innerHTML = offlineMsg;
+      return;
+    }
+
+    try {
+      const [rRes, aRes] = await Promise.all([
+        apiProxy('restaurants'),
+        apiProxy('attractions')
+      ]);
+      state.restaurants = Array.isArray(rRes.data) ? rRes.data : [];
+      state.attractions = Array.isArray(aRes.data) ? aRes.data : [];
+      renderPlacesList(restListEl, state.restaurants, 'restaurant');
+      renderPlacesList(attrListEl, state.attractions, 'attraction');
+    } catch (_) {
+      const errMsg = '<p class="tf-status">讀取資料庫清單失敗，請稍後再試。</p>';
+      restListEl.innerHTML = errMsg;
+      attrListEl.innerHTML = errMsg;
+    }
+  }
+
+  function renderPlacesList(container, list, type) {
+    if (!list.length) {
+      container.innerHTML = '<p class="tf-status">目前資料庫沒有資料。</p>';
+      return;
+    }
+
+    container.innerHTML = list.map(item => {
+      const meta = type === 'restaurant'
+        ? [item.city, item.cuisine_type, item.price_range].filter(Boolean).join(' · ')
+        : [item.city].filter(Boolean).join(' · ');
+      return `
+        <div class="admin-row-card">
+          <div class="admin-row-main">
+            <div class="admin-row-title">
+              <strong>${escapeHTML(item.name)}</strong>
+              <span class="admin-role-badge">★ ${escapeHTML(item.rating ?? '0.0')}</span>
+            </div>
+            <p class="admin-row-meta">${escapeHTML(meta || '未分類')} ｜ ${escapeHTML(item.address || '未填寫地址')}</p>
+            <p class="admin-row-meta">${escapeHTML(item.description || '無介紹描述')}</p>
+          </div>
+          <div class="admin-row-actions">
+            <button type="button" class="tf-action-link" data-edit-place="${type}:${escapeHTML(item.id)}">編輯</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('[data-edit-place]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [t, id] = btn.getAttribute('data-edit-place').split(':');
+        const source = t === 'restaurant' ? state.restaurants : state.attractions;
+        const found = source.find(x => String(x.id) === String(id));
+        if (found) openEditPlaceModal(found, t);
+      });
+    });
+  }
+
+  function openEditPlaceModal(item, type) {
+    document.getElementById('edit-place-type').value = type;
+    document.getElementById('edit-place-id').value = item.id;
+    document.getElementById('edit-place-name').value = item.name || '';
+    document.getElementById('edit-place-city').value = item.city || '';
+    document.getElementById('edit-place-cuisine').value = item.cuisine_type || '';
+    document.getElementById('edit-place-price').value = item.price_range || '';
+    document.getElementById('edit-place-address').value = item.address || '';
+    document.getElementById('edit-place-rating').value = item.rating ?? '';
+    document.getElementById('edit-place-desc').value = item.description || '';
+    document.getElementById('edit-place-cuisine-wrap').hidden = type !== 'restaurant';
+    document.getElementById('edit-place-price-wrap').hidden = type !== 'restaurant';
+    document.getElementById('admin-edit-place-title').textContent = type === 'restaurant' ? '編輯餐廳資料' : '編輯景點資料';
+    document.getElementById('admin-edit-place-sub').textContent = `資料編號 #${item.id}`;
+    document.getElementById('admin-edit-place-msg').textContent = '';
+
+    const overlay = document.getElementById('admin-edit-place-overlay');
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeEditPlaceModal() {
+    const overlay = document.getElementById('admin-edit-place-overlay');
+    if (!overlay) return;
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
   }
 
   document.addEventListener('DOMContentLoaded', () => {

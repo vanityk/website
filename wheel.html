@@ -21,7 +21,7 @@
                     <a href="index.html">首頁</a>
                     <a href="spots.html">景點與美食</a>
                     <a href="wheel.html" aria-current="page">美食輪盤</a>
-                    <a href="trip.html">我的最愛與天氣 <span class="nav-fav-count" id="nav-fav-count">0</span></a>
+                    <a href="trip.html">我的最愛 <span class="nav-fav-count" id="nav-fav-count">0</span></a>
                 </div>
 
                 <!-- 會員登入 / 帳號管理狀態區 -->
@@ -47,7 +47,7 @@
                         <a href="index.html">首頁</a>
                         <a href="spots.html">景點與美食</a>
                         <a href="wheel.html" aria-current="page">美食輪盤</a>
-                        <a href="trip.html">我的最愛與天氣</a>
+                        <a href="trip.html">我的最愛</a>
                         <a href="about-us.html">關於我們</a>
                     </div>
                 </div>
@@ -56,49 +56,41 @@
     </header>
 
     <main class="page-main subpage-main">
-        <!-- 景點美食幸運輪盤 -->
+        <!-- 景點美食幸運輪盤（單一置中轉盤） -->
         <section id="wheel" data-aos="fade-up" class="wheel-section">
-            <div class="section-header-row">
-                <div>
-                    <h2 class="section-heading">景點美食幸運輪盤</h2>
-                    <p class="section-sub">選你現在所在的景點，直接點一下轉盤（或下方按鈕）隨機抽附近的店，省得大家站路邊想半天。</p>
-                </div>
+            <div class="wheel-header-center">
+                <h2 class="section-heading">景點美食幸運輪盤</h2>
+                <p class="section-sub">選好要抽「全部」、「美食」或「景點」，直接點一下轉盤或按鈕就開轉。</p>
             </div>
 
-            <div class="wheel-layout">
-                <div class="wheel-controls-panel">
-                    <div class="wheel-step">
-                        <label for="wheel-spot-select" class="wheel-label">1. 選擇目前所在景點</label>
-                        <select id="wheel-spot-select" class="wheel-select"></select>
-                    </div>
-
-                    <div class="wheel-nearby-box">
-                        <p class="wheel-label">2. 附近納入輪盤的美食店家</p>
-                        <ul id="wheel-nearby-list" class="wheel-nearby-list"></ul>
-                    </div>
-
-                    <button type="button" id="wheel-spin-btn" class="wheel-primary-btn">開始轉動輪盤</button>
+            <div class="wheel-centered-card">
+                <div class="wheel-mode-pills" id="wheel-mode-pills" role="tablist" aria-label="輪盤範圍切換">
+                    <button type="button" class="wheel-type-pill" data-wheel-mode="all">全部</button>
+                    <button type="button" class="wheel-type-pill is-active" data-wheel-mode="restaurant">美食</button>
+                    <button type="button" class="wheel-type-pill" data-wheel-mode="attraction">景點</button>
                 </div>
 
-                <div class="wheel-stage">
+                <div class="wheel-stage wheel-stage-center">
                     <div class="wheel-pointer" aria-hidden="true">▼</div>
                     <div class="wheel-canvas-wrap">
-                        <canvas id="food-wheel-canvas" width="420" height="420"></canvas>
+                        <canvas id="food-wheel-canvas" width="440" height="440"></canvas>
                     </div>
                 </div>
+
+                <button type="button" id="wheel-spin-btn" class="wheel-primary-btn wheel-spin-center-btn">開始轉動輪盤</button>
             </div>
 
             <!-- 轉盤抽中結果 -->
             <div id="wheel-result-card" class="wheel-result-card" hidden>
                 <div class="wheel-result-info">
-                    <span class="wheel-result-kicker">輪盤推薦結果</span>
+                    <span class="wheel-result-kicker">輪盤抽中</span>
                     <h3 id="wheel-result-name"></h3>
-                    <p id="wheel-result-meta"></p>
                     <p id="wheel-result-review"></p>
                 </div>
                 <div class="wheel-result-actions">
-                    <button type="button" id="wheel-retry-btn" class="wheel-secondary-btn">再玩一次</button>
-                    <button type="button" id="wheel-accept-btn" class="wheel-primary-btn">就決定是你了</button>
+                    <button type="button" id="wheel-retry-btn" class="wheel-secondary-btn">再轉一次</button>
+                    <button type="button" id="wheel-fav-btn" class="wheel-secondary-btn">加入最愛</button>
+                    <a id="wheel-nav-link" href="#" target="_blank" rel="noopener noreferrer" class="wheel-primary-btn wheel-nav-link">Google 導航 ↗</a>
                 </div>
             </div>
         </section>

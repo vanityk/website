@@ -3,7 +3,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 $endpoint = isset($_GET['endpoint']) ? trim($_GET['endpoint']) : '';
 // 僅允許白名單路徑，避免 SSRF
-$allowed = '#^(auth/(register|login|logout|me|profile|password|account|forgot-password|reset-password)|favorites/(attractions|restaurants)(/\d+)?|comments(/\d+)?|admin/(users(/\d+)?|comments(/\d+)?)|attractions|restaurants)$#';
+$allowed = '#^(auth/(register|login|logout|me|profile|password|account|forgot-password|reset-password)|favorites/(attractions|restaurants)(/\d+)?|comments(/\d+)?|admin/(users(/\d+)?|comments(/\d+)?)|(attractions|restaurants)(/\d+)?)$#';
 if (!preg_match($allowed, $endpoint)) {
     http_response_code(400);
     echo json_encode(['error' => '不合法的 API 路徑'], JSON_UNESCAPED_UNICODE);

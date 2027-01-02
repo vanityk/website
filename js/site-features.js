@@ -961,6 +961,9 @@
     if (!items.length) return;
 
     const sliceAngle = (Math.PI * 2) / items.length;
+    const isDense = items.length >= 8;
+    const fontSize = isDense ? 13 : 15;
+    const maxChars = isDense ? 7 : 9;
 
     ctx.beginPath();
     ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
@@ -982,57 +985,65 @@
       ctx.strokeStyle = '#2C2623';
       ctx.stroke();
 
+      // 修正左側切片文字顛倒問題：90°～270° 自動翻轉 180° 並改用 left 對齊
+      const midAngle = start + sliceAngle / 2;
+      const normAngle = ((midAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const isLeftHalf = normAngle > Math.PI / 2 && normAngle < (Math.PI * 3) / 2;
+
+      const label = item.name.length > maxChars
+        ? `${item.name.slice(0, maxChars - 1)}…`
+        : item.name;
+
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(start + sliceAngle / 2);
-      ctx.textAlign = 'right';
+      ctx.rotate(isLeftHalf ? midAngle + Math.PI : midAngle);
+      ctx.textAlign = isLeftHalf ? 'left' : 'right';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = color.text;
-      ctx.font = '700 16px "Noto Serif TC", sans-serif';
-      const label = item.name.length > 9 ? `${item.name.slice(0, 8)}…` : item.name;
-      ctx.fillText(label, radius - 22, 0);
+      ctx.font = `700 ${fontSize}px "Noto Serif TC", sans-serif`;
+      ctx.fillText(label, isLeftHalf ? -(radius - 20) : (radius - 20), 0);
       ctx.restore();
     });
 
     ctx.beginPath();
-    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 38, 0, Math.PI * 2);
     ctx.fillStyle = '#2C2623';
     ctx.fill();
     ctx.lineWidth = 4;
     ctx.strokeStyle = '#E5B54B';
     ctx.stroke();
 
+    const mode = appState.wheelMode || 'restaurant';
+    const centerText = mode === 'restaurant' ? '吃什麼' : '去哪裡';
     ctx.fillStyle = '#F7F4EE';
-    ctx.font = '700 14px "Noto Serif TC", sans-serif';
+    ctx.font = '700 15px "Noto Serif TC", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('吃什麼', cx, cy);
+    ctx.fillText(centerText, cx, cy);
   }
 
-  function updateWheelNearbyList(spotName) {
-    const listEl = document.getElementById('wheel-nearby-list');
-    if (!listEl) return;
+  function updateWheelItemsByMode(mode) {
+    appState.wheelMode = mode || 'restaurant';
+    const catalog = getCatalog();
+    if (appState.wheelMode === 'all') {
+      appState.wheelRestaurants = catalog.attractions.concat(catalog.restaurants);
+    } else if (appState.wheelMode === 'attraction') {
+      appState.wheelRestaurants = catalog.attractions;
+    } else {
+      appState.wheelRestaurants = catalog.restaurants;
+    }
 
-    const restaurants = getCatalog().restaurants;
-    appState.wheelRestaurants = restaurants;
+    const resultCard = document.getElementById('wheel-result-card');
+    if (resultCard) resultCard.hidden = true;
 
-    listEl.innerHTML = restaurants
-      .map(r => {
-        const dist = (r.distances && r.distances[spotName]) || '車程約 5-8 分鐘';
-        return `
-          <li>
-            <span>${escapeHTML(r.name)}</span>
-            <span class="wheel-nearby-dist">${escapeHTML(dist)}</span>
-          </li>
-        `;
-      })
-      .join('');
+    const spinBtn = document.getElementById('wheel-spin-btn');
+    if (spinBtn) spinBtn.disabled = appState.wheelRestaurants.length < 2 || appState.wheelSpinning;
 
     drawFoodWheel();
   }
 
   function spinFoodWheel() {
-    if (appState.wheelSpinning || !appState.wheelRestaurants.length) return;
+    if (appState.wheelSpinning || appState.wheelRestaurants.length < 2) return;
     const spinBtn = document.getElementById('wheel-spin-btn');
     const resultCard = document.getElementById('wheel-result-card');
     if (resultCard) resultCard.hidden = true;
@@ -1044,7 +1055,7 @@
     const extraSpins = Math.PI * 2 * (5 + Math.random() * 3);
     const randomOffset = Math.random() * Math.PI * 2;
     const targetRot = startRot + extraSpins + randomOffset;
-    const duration = 3800;
+    const duration = 3500;
     const startTime = performance.now();
 
     function animate(now) {
@@ -1076,50 +1087,70 @@
     const winner = items[winIdx];
     appState.wheelWinner = winner;
 
-    const selectEl = document.getElementById('wheel-spot-select');
-    const spotName = selectEl ? selectEl.value : '';
-    const dist = (winner.distances && winner.distances[spotName]) || '車程約 5 分鐘';
-
     const card = document.getElementById('wheel-result-card');
-    document.getElementById('wheel-result-name').textContent = `${winner.name}（★ ${winner.rating || '4.5'}）`;
-    document.getElementById('wheel-result-meta').textContent = `從「${spotName}」出發 ${dist} ｜ ${winner.cuisine_type || '在地美食'} ｜ ${winner.price_range || '$1-200'}`;
-    document.getElementById('wheel-result-review').textContent = `團隊推薦：${winner.team_review}`;
-    card.hidden = false;
-    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const nameEl = document.getElementById('wheel-result-name');
+    const reviewEl = document.getElementById('wheel-result-review');
+    const favBtn = document.getElementById('wheel-fav-btn');
+    const navLink = document.getElementById('wheel-nav-link');
+
+    if (nameEl) nameEl.textContent = `${winner.name}（★ ${winner.rating || '4.5'}）`;
+    if (reviewEl) {
+      const text = winner.itemType === 'restaurant' ? winner.team_review : (winner.signature || winner.team_review);
+      reviewEl.textContent = text || '';
+    }
+    if (navLink) navLink.href = winner.map_url || '#';
+    if (favBtn) {
+      const saved = isFavorite(winner.itemType, winner.id, winner.name);
+      favBtn.textContent = saved ? '已收藏' : '加入最愛';
+    }
+    if (card) {
+      card.hidden = false;
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   }
 
   function initFoodWheel() {
-    const selectEl = document.getElementById('wheel-spot-select');
+    const canvasEl = document.getElementById('food-wheel-canvas');
     const spinBtn = document.getElementById('wheel-spin-btn');
     const retryBtn = document.getElementById('wheel-retry-btn');
-    const acceptBtn = document.getElementById('wheel-accept-btn');
-    const canvasEl = document.getElementById('food-wheel-canvas');
-    if (!selectEl) return;
+    const favBtn = document.getElementById('wheel-fav-btn');
+    const modePills = document.querySelectorAll('[data-wheel-mode]');
+    if (!canvasEl) return;
 
-    const attractions = getCatalog().attractions;
-    if (!attractions.length) return;
+    const catalog = getCatalog();
+    if (!catalog.attractions.length && !catalog.restaurants.length) return;
 
-    selectEl.innerHTML = attractions
-      .map(a => `<option value="${escapeHTML(a.name)}">${escapeHTML(a.name)}</option>`)
-      .join('');
+    appState.wheelMode = appState.wheelMode || 'restaurant';
+    updateWheelItemsByMode(appState.wheelMode);
 
-    updateWheelNearbyList(selectEl.value);
+    if (!canvasEl.dataset.bound) {
+      canvasEl.dataset.bound = '1';
+      canvasEl.style.cursor = 'pointer';
+      canvasEl.setAttribute('role', 'button');
+      canvasEl.setAttribute('aria-label', '點一下轉動輪盤');
+      canvasEl.addEventListener('click', spinFoodWheel);
 
-    if (!selectEl.dataset.bound) {
-      selectEl.dataset.bound = '1';
-      selectEl.addEventListener('change', () => updateWheelNearbyList(selectEl.value));
+      modePills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          if (appState.wheelSpinning) return;
+          modePills.forEach(p => p.classList.remove('is-active'));
+          pill.classList.add('is-active');
+          updateWheelItemsByMode(pill.getAttribute('data-wheel-mode') || 'restaurant');
+        });
+      });
+
       if (spinBtn) spinBtn.addEventListener('click', spinFoodWheel);
-      if (canvasEl) {
-        canvasEl.style.cursor = 'pointer';
-        canvasEl.setAttribute('role', 'button');
-        canvasEl.setAttribute('aria-label', '點一下轉動美食輪盤');
-        canvasEl.addEventListener('click', spinFoodWheel);
-      }
       if (retryBtn) retryBtn.addEventListener('click', spinFoodWheel);
-      if (acceptBtn) {
-        acceptBtn.addEventListener('click', () => {
+      if (favBtn) {
+        favBtn.addEventListener('click', () => {
           if (appState.wheelWinner) {
-            openDetailByKey(appState.wheelWinner.uniqueKey);
+            toggleFavoriteByKey(appState.wheelWinner.uniqueKey);
+            const saved = isFavorite(
+              appState.wheelWinner.itemType,
+              appState.wheelWinner.id,
+              appState.wheelWinner.name
+            );
+            favBtn.textContent = saved ? '已收藏' : '加入最愛';
           }
         });
       }

@@ -75,6 +75,8 @@
             <div class="admin-tab-bar">
                 <button type="button" class="tf-filter-tab is-active" data-admin-tab="users">會員帳號管理</button>
                 <button type="button" class="tf-filter-tab" data-admin-tab="comments">全站留言管理</button>
+                <button type="button" class="tf-filter-tab" data-admin-tab="restaurants">餐廳清單</button>
+                <button type="button" class="tf-filter-tab" data-admin-tab="attractions">景點清單</button>
             </div>
 
             <!-- 分頁 1：會員帳號管理 -->
@@ -92,8 +94,65 @@
                 </div>
                 <div id="admin-comments-list" class="admin-list"></div>
             </div>
+
+            <!-- 分頁 3：餐廳清單管理 -->
+            <div id="admin-restaurants-panel" class="admin-panel" hidden>
+                <p class="section-sub" style="margin: 0 0 12px;">直接修改 MariaDB 中的餐廳資料（需以管理員 Session 驗證）。停車資訊與短評目前存放於前端資料檔。</p>
+                <p class="auth-msg" id="admin-places-msg"></p>
+                <div id="admin-restaurants-list" class="admin-list"></div>
+            </div>
+
+            <!-- 分頁 4：景點清單管理 -->
+            <div id="admin-attractions-panel" class="admin-panel" hidden>
+                <p class="section-sub" style="margin: 0 0 12px;">直接修改 MariaDB 中的景點資料（需以管理員 Session 驗證）。停車資訊與特色亮點目前存放於前端資料檔。</p>
+                <div id="admin-attractions-list" class="admin-list"></div>
+            </div>
         </section>
     </main>
+
+    <!-- 編輯餐廳／景點彈窗 -->
+    <div id="admin-edit-place-overlay" class="site-modal-overlay" aria-hidden="true">
+        <div class="site-modal-card auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-edit-place-title">
+            <button type="button" class="site-modal-close" id="admin-edit-place-close" aria-label="關閉">&times;</button>
+            <h2 id="admin-edit-place-title" class="auth-heading">編輯資料</h2>
+            <p class="auth-sub" id="admin-edit-place-sub"></p>
+
+            <form id="admin-edit-place-form" class="auth-form">
+                <input type="hidden" id="edit-place-type">
+                <input type="hidden" id="edit-place-id">
+                <label class="auth-field">
+                    <span>名稱</span>
+                    <input type="text" id="edit-place-name" required maxlength="150">
+                </label>
+                <label class="auth-field">
+                    <span>地區 / 鄉鎮</span>
+                    <input type="text" id="edit-place-city" maxlength="100">
+                </label>
+                <label class="auth-field" id="edit-place-cuisine-wrap">
+                    <span>分類 / 料理類型</span>
+                    <input type="text" id="edit-place-cuisine" maxlength="100" placeholder="例如：豆花/甜品、在地小吃">
+                </label>
+                <label class="auth-field" id="edit-place-price-wrap">
+                    <span>價位標籤</span>
+                    <input type="text" id="edit-place-price" maxlength="50" placeholder="例如：$1-200">
+                </label>
+                <label class="auth-field">
+                    <span>地址</span>
+                    <input type="text" id="edit-place-address" maxlength="255">
+                </label>
+                <label class="auth-field">
+                    <span>評分（0.0 ~ 5.0）</span>
+                    <input type="number" id="edit-place-rating" min="0" max="5" step="0.1">
+                </label>
+                <label class="auth-field">
+                    <span>介紹描述</span>
+                    <textarea id="edit-place-desc" rows="3" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(92,61,46,0.25);background:#FAF8F5;color:#2C2623;font-family:inherit;font-size:14px;resize:vertical;"></textarea>
+                </label>
+                <p class="auth-msg" id="admin-edit-place-msg"></p>
+                <button type="submit" class="wheel-primary-btn auth-submit-btn">儲存變更至資料庫</button>
+            </form>
+        </div>
+    </div>
 
     <!-- 編輯會員資料彈窗 -->
     <div id="admin-edit-user-overlay" class="site-modal-overlay" aria-hidden="true">
@@ -136,7 +195,7 @@
                 <span class="footer-sep">|</span>
                 <a href="about-us.html">關於我們</a>
             </div>
-            <p class="footer-copy">&copy; 2006-2026 六腳：時光慢行 ｜ 管理員後台</p>
+            <p class="footer-copy">&copy; 2026 六腳：時光慢行 ｜ 管理員後台</p>
         </div>
     </footer>
 

@@ -51,7 +51,7 @@
 
 /* 專頁內頁頂部留白（避開固定 80px 導覽列） */
 .subpage-main {
-  padding-top: 124px;
+  padding-top: 108px;
 }
 
 /* 首頁 Bento Grid 功能導覽區 */
@@ -66,55 +66,110 @@
 }
 
 .bento-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 26px 24px;
-  background: #FAF8F5;
-  border: 1px solid rgba(92, 61, 46, 0.12);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 210px;
+  padding: 28px 24px;
+  background: rgba(250, 248, 245, 0.06);
+  border: 1px solid rgba(250, 248, 245, 0.14);
   border-radius: 16px;
-  box-shadow: 0 6px 20px rgba(44, 38, 35, 0.06);
   text-decoration: none;
-  color: #332C27;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  color: #FAF8F5;
+  overflow: hidden;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
 }
 
-.bento-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 26px rgba(44, 38, 35, 0.1);
-  border-color: rgba(92, 61, 46, 0.3);
+.bento-icon {
+  width: 52px;
+  height: 52px;
+  color: #FAF8F5;
+  transition: transform 0.3s ease, opacity 0.3s ease, color 0.3s ease;
 }
 
-.bento-eyebrow {
-  display: inline-block;
-  align-self: flex-start;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: #B47B2B;
-  margin-bottom: 6px;
+.bento-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+}
+
+.bento-card-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 22px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .bento-card h3 {
   margin: 0 0 8px;
-  font-size: 1.25rem;
-  color: #332C27;
+  font-size: 1.2rem;
+  color: #FAF8F5;
   letter-spacing: 1.5px;
 }
 
 .bento-card p {
   margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.65;
-  color: #6E635B;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(250, 248, 245, 0.8);
 }
 
-.bento-card-link {
-  font-size: 14px;
-  font-weight: 700;
-  color: #5C3D2E;
-  letter-spacing: 0.5px;
+.bento-card:hover,
+.bento-card:focus-visible {
+  background: rgba(250, 248, 245, 0.11);
+  border-color: rgba(226, 190, 104, 0.45);
+  transform: translateY(-3px);
+}
+
+.bento-card:hover .bento-icon,
+.bento-card:focus-visible .bento-icon {
+  color: #E2BE68;
+  opacity: 0.18;
+  transform: scale(0.82) translateY(-10px);
+}
+
+.bento-card:hover .bento-card-content,
+.bento-card:focus-visible .bento-card-content {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (hover: none), (max-width: 768px) {
+  .bento-card {
+    min-height: auto;
+    padding: 22px 20px;
+    gap: 10px;
+  }
+
+  .bento-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .bento-card-content {
+    position: static;
+    opacity: 1;
+    transform: none;
+    padding: 0;
+  }
+
+  .bento-card p {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -530,9 +585,9 @@
 }
 
 .tf-filter-tab.is-active {
-  background: #E5B54B;
+  background: #C89B3C;
   color: #2C2623;
-  border-color: #E5B54B;
+  border-color: #C89B3C;
   font-weight: 700;
 }
 
@@ -682,6 +737,74 @@
   width: 100%;
 }
 
+.wheel-header-center {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.wheel-header-center .section-sub {
+  margin-bottom: 8px;
+}
+
+.wheel-centered-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 0 14px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.wheel-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.wheel-mode-pills .wheel-type-pill {
+  background: rgba(250, 248, 245, 0.08);
+  color: #FAF8F5;
+  border: 1px solid rgba(250, 248, 245, 0.24);
+}
+
+.wheel-mode-pills .wheel-type-pill:hover {
+  border-color: #E2BE68;
+}
+
+.wheel-mode-pills .wheel-type-pill.is-active {
+  background: #C89B3C;
+  color: #2C2623;
+  border-color: #C89B3C;
+}
+
+.wheel-stage-center {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wheel-stage-center .wheel-canvas-wrap {
+  position: relative;
+  max-width: 350px;
+  padding: 14px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(226, 190, 104, 0.22) 0%,
+    rgba(226, 190, 104, 0.06) 48%,
+    transparent 74%
+  );
+}
+
+.wheel-spin-center-btn {
+  min-width: 200px;
+}
+
 .wheel-layout {
   display: grid;
   grid-template-columns: minmax(280px, 1fr) minmax(300px, 460px);
@@ -748,8 +871,63 @@
 
 .wheel-nearby-dist {
   font-size: 12px;
-  color: #E5B54B;
+  color: #B47B2B;
   white-space: nowrap;
+}
+
+.wheel-type-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wheel-type-pill {
+  background: #FFFFFF;
+  color: #5C3D2E;
+  border: 1px solid rgba(92, 61, 46, 0.22);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.wheel-type-pill.is-active {
+  background: #C89B3C;
+  color: #2C2623;
+  border-color: #C89B3C;
+}
+
+.wheel-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.wheel-check-label input[type="checkbox"] {
+  accent-color: #5C3D2E;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wheel-min-hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #B43C2F;
+}
+
+.wheel-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
 .wheel-primary-btn,
@@ -1626,6 +1804,11 @@
 
   .vlog-links .vlog-link-btn {
     width: 100%;
+  }
+
+  .wheel-centered-card {
+    padding: 24px 16px;
+    gap: 18px;
   }
 
   .wheel-layout {

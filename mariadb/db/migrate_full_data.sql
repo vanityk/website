@@ -69,7 +69,7 @@ UPDATE attractions SET
   parking_tip = '園區入口旁即有超大汽機車停車場，開車或騎車都非常方便，步行 1 分鐘進園區。',
   team_review = '木造車站跟舊宿舍很好拍，有空可以搭五分車繞一圈，離開前記得順手買支紅豆酵母冰。',
   signature = '五分車鐵道體驗、百年木造車站、紅豆酵母冰',
-  image = 'pic_assest/六腳鄉/spots/attraction-suantou-sugar.svg'
+  image = 'pic_assest/六腳鄉/slides/製糖廠.jpg'
 WHERE name = '蒜頭糖廠－蔗埕文化園區';
 
 UPDATE attractions SET
@@ -85,7 +85,7 @@ UPDATE attractions SET
   parking_tip = '柑仔店巷口較窄，建議汽機車停在慶和宮廟前廣場（免費），步行約 2 分鐘即可抵達。',
   team_review = '劇裡的柑仔店現場看真的很有懷舊感，裡面能買古早味零食和汽水，旁邊紅磚巷也順便拍個照。',
   signature = '古早味抽抽樂零食、懷舊柑仔店布景、老街紅磚巷',
-  image = 'pic_assest/六腳鄉/spots/attraction-yongjiu-grocery.svg'
+  image = 'pic_assest/六腳鄉/spots/attraction-yongjiu-grocery.jpg'
 WHERE name = '用九柑仔店';
 
 UPDATE attractions SET
@@ -101,7 +101,7 @@ UPDATE attractions SET
   parking_tip = '公園外圍道路寬敞好停，汽機車可直接臨停於園區外圍白線區域，零距離入場。',
   team_review = '下午過來風蠻涼的，步道平緩乾淨，吃完老街小吃過來散個步消化一下剛好。',
   signature = '黃昏散步步道、大片草地野餐、寵物友善空間',
-  image = 'pic_assest/六腳鄉/spots/attraction-suantou-park.svg'
+  image = 'pic_assest/六腳鄉/spots/attraction-suantou-eco-park.jpg'
 WHERE name = '蒜頭生態公園';
 
 UPDATE attractions SET
@@ -117,7 +117,7 @@ UPDATE attractions SET
   parking_tip = '堤防防汛道路外圍設有多處避車彎可停放汽機車，建議停在入口處再步行賞花避免會車。',
   team_review = '三月花開的時候整排黃色很亮眼，沿著堤防騎車吹風很舒服，平日早上人少比較好拍。',
   signature = '春季黃金風鈴木隧道、苦楝花大道、自行車騎行',
-  image = 'pic_assest/六腳鄉/spots/attraction-puziriver-trail.svg'
+  image = 'pic_assest/六腳鄉/spots/attraction-suantou-park.jpg'
 WHERE name = '朴子溪黃花風鈴木步道';
 
 -- 6. 補齊 5 筆美食完整資料（含停車、短評、營業時間、圖片）
@@ -134,7 +134,7 @@ UPDATE restaurants SET
   parking_tip = '店門口可停放數台機車；開車族建議停在鄰近蒜頭國小周邊路邊白線，步行約 2 分鐘。',
   team_review = '豆花蠻綿密，粉圓 Q 又不會太甜，糖水也順口。逛完糖廠過來吃一碗剛好解熱。',
   signature = '綜合粉圓豆花、黑糖珍珠豆花、古早味花生豆花',
-  image = 'pic_assest/六腳鄉/spots/food-mujingling-tofu.svg'
+  image = 'pic_assest/六腳鄉/spots/food-mujingling-tofu.jpg'
 WHERE name = '木精靈傳統豆花/粉圓';
 
 UPDATE restaurants SET
@@ -150,7 +150,7 @@ UPDATE restaurants SET
   parking_tip = '老屋旁與南宮路寬敞路段均可輕鬆停放汽機車，對自駕大學生非常友善。',
   team_review = '舊米廠改建的咖啡廳，挑高空間和採光都不錯，咖啡跟甜點蠻穩的，很適合坐一下午。',
   signature = '手沖單品咖啡、老屋特調拿鐵、當日限定手作巴斯克',
-  image = 'pic_assest/六腳鄉/spots/food-chunkui-cafe.svg'
+  image = 'pic_assest/六腳鄉/spots/food-chunkui-cafe.jpg'
 WHERE name = '春葵 書 咖啡';
 
 UPDATE restaurants SET
@@ -166,7 +166,7 @@ UPDATE restaurants SET
   parking_tip = '機車可直接停店門口；開車建議停靠蒜頭老街外圍或廟宇空地，步行 2 分鐘買伴手禮。',
   team_review = '來蒜頭村常順手買的伴手禮，皮酥、蒜香夠味但不嗆，鹹甜剛剛好，分給室友很快就被拿完。',
   signature = '招牌古早味蒜頭餅、傳統黑糖糕、手工花生酥',
-  image = 'pic_assest/六腳鄉/spots/food-xinbaozhen-cake.svg'
+  image = 'pic_assest/六腳鄉/spots/food-xinbaozhen-cake.jpg'
 WHERE name = '新寶珍蒜頭餅';
 
 UPDATE restaurants SET
@@ -182,7 +182,7 @@ UPDATE restaurants SET
   parking_tip = '就在糖廠停車場旁，停好車走路 1 分鐘直接買冰吹冷氣，超適合當自駕中繼站。',
   team_review = '就在糖廠停車場旁邊，價格便宜又消暑，夏天騎車過來停完車就可以先買一支。',
   signature = '紅豆酵母冰淇淋、花生脆餅冰棒、鮮奶冰淇淋',
-  image = 'pic_assest/六腳鄉/spots/food-suantou-ice.svg'
+  image = 'pic_assest/六腳鄉/spots/food-suantou-ice.jpg'
 WHERE name = '蒜頭糖廠台糖冰品部';
 
 UPDATE restaurants SET
@@ -198,5 +198,5 @@ UPDATE restaurants SET
   parking_tip = '市場巷弄清晨人車較多，建議停在市場外圍道路旁再步行 2 分鐘進入用餐。',
   team_review = '在地人常吃的早午餐，乾意麵油蔥很香，配一碗豬血湯跟小菜，一百塊內就能吃很飽。',
   signature = '古早味油蔥乾意麵、現切滷味拼盤、綜合豬血湯',
-  image = 'pic_assest/六腳鄉/spots/food-market-noodle.svg'
+  image = 'pic_assest/六腳鄉/spots/food-market-noodle.jpg'
 WHERE name = '蒜頭市場古早味麵攤';

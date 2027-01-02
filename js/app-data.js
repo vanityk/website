@@ -5,7 +5,8 @@ window.LIUJIAO_DATA = (function () {
     '蒜頭糖廠－蔗埕文化園區': {
       category: '歷史文化',
       price_info: '園區免費入園，五分車／體驗設施另計',
-      image: 'pic_assest/六腳鄉/spots/attraction-suantou-sugar.svg',
+      visited: true,
+      image: 'pic_assest/六腳鄉/slides/製糖廠.jpg',
       map_pos: { x: 176, y: 152 },
       hours: '每日 08:00 - 17:00',
       phone: '05-380-0735',
@@ -24,7 +25,8 @@ window.LIUJIAO_DATA = (function () {
     '用九柑仔店': {
       category: '影劇地標',
       price_info: '免費參觀',
-      image: 'pic_assest/六腳鄉/spots/attraction-yongjiu-grocery.svg',
+      visited: true,
+      image: 'pic_assest/六腳鄉/spots/attraction-yongjiu-grocery.jpg',
       map_pos: { x: 132, y: 266 },
       hours: '每日 09:00 - 17:30（週一視店家公告）',
       phone: '05-380-3672',
@@ -43,7 +45,8 @@ window.LIUJIAO_DATA = (function () {
     '蒜頭生態公園': {
       category: '自然休憩',
       price_info: '免費開放',
-      image: 'pic_assest/六腳鄉/spots/attraction-suantou-park.svg',
+      visited: true,
+      image: 'pic_assest/六腳鄉/spots/attraction-suantou-eco-park.jpg',
       map_pos: { x: 112, y: 184 },
       hours: '24 小時開放',
       phone: '05-380-1121（六腳鄉公所）',
@@ -62,7 +65,8 @@ window.LIUJIAO_DATA = (function () {
     '朴子溪黃花風鈴木步道': {
       category: '季節秘境',
       price_info: '免費參觀',
-      image: 'pic_assest/六腳鄉/spots/attraction-puziriver-trail.svg',
+      visited: true,
+      image: 'pic_assest/六腳鄉/spots/attraction-suantou-park.jpg',
       map_pos: { x: 86, y: 74 },
       hours: '24 小時開放（建議 3 月花季造訪）',
       phone: '05-380-1121（六腳鄉公所）',
@@ -79,7 +83,8 @@ window.LIUJIAO_DATA = (function () {
       ]
     },
     '木精靈傳統豆花/粉圓': {
-      image: 'pic_assest/六腳鄉/spots/food-mujingling-tofu.svg',
+      visited: true,
+      image: 'pic_assest/六腳鄉/spots/food-mujingling-tofu.jpg',
       map_pos: { x: 296, y: 162 },
       hours: '週二至週日 10:30 - 18:30（週一公休）',
       phone: '05-380-2218',
@@ -102,7 +107,8 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '春葵 書 咖啡': {
-      image: 'pic_assest/六腳鄉/spots/food-chunkui-cafe.svg',
+      visited: true,
+      image: 'pic_assest/六腳鄉/spots/food-chunkui-cafe.jpg',
       map_pos: { x: 338, y: 214 },
       hours: '週三至週日 10:00 - 18:00（週一、二公休）',
       phone: '05-380-1567',
@@ -125,7 +131,8 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '新寶珍蒜頭餅': {
-      image: 'pic_assest/六腳鄉/spots/food-xinbaozhen-cake.svg',
+      visited: true,
+      image: 'pic_assest/六腳鄉/spots/food-xinbaozhen-cake.jpg',
       map_pos: { x: 274, y: 232 },
       hours: '每日 08:30 - 19:30',
       phone: '05-380-2215',
@@ -148,7 +155,8 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '蒜頭糖廠台糖冰品部': {
-      image: 'pic_assest/六腳鄉/spots/food-suantou-ice.svg',
+      visited: true,
+      image: 'pic_assest/六腳鄉/spots/food-suantou-ice.jpg',
       map_pos: { x: 212, y: 202 },
       hours: '每日 09:00 - 17:30',
       phone: '05-380-0735',
@@ -171,7 +179,8 @@ window.LIUJIAO_DATA = (function () {
       }
     },
     '蒜頭市場古早味麵攤': {
-      image: 'pic_assest/六腳鄉/spots/food-market-noodle.svg',
+      visited: true,
+      image: 'pic_assest/六腳鄉/spots/food-market-noodle.jpg',
       map_pos: { x: 256, y: 112 },
       hours: '每日 06:30 - 13:30（賣完為止）',
       phone: '依現場公告',
@@ -399,6 +408,7 @@ window.LIUJIAO_DATA = (function () {
       signature: ov.signature !== undefined && ov.signature !== '' ? ov.signature : (item.signature || extra.signature || (type === 'restaurant' ? '在地招牌特色餐點' : '深度人文體驗')),
       google_quotes: extra.google_quotes || ['「環境舒適、充滿六腳在地人情味，值得專程開車來訪。」'],
       distances: extra.distances || {},
+      visited: extra.visited !== false,
       hasOverride: Boolean(overrides[uniqueKey] || overrides[`${type}:${cleanName}`]),
       source: item._source || 'curated'
     });
@@ -427,10 +437,24 @@ window.LIUJIAO_DATA = (function () {
 
   const ROUTES = [
     {
+      id: 'lazy-route',
+      label: '六腳半日慢逛懶人包',
+      shortLabel: '半日慢逛懶人包',
+      summary: '預估 3～4 小時 · 5 站 · 不用動腦照著走，有拍照、有冰、有豆花，最後看夕陽',
+      note: '想先吃正餐的話，去糖廠前可順路彎去「蒜頭市場古早味麵攤」。',
+      stops: [
+        { name: '用九柑仔店', tip: '先拍懷舊雜貨店、買點古早味零食，車停旁邊廟口。', transit: '開車約 8 分鐘' },
+        { name: '蒜頭糖廠－蔗埕文化園區', tip: '免費停車、逛老宿舍與五分車，順便吃一支台糖冰。', transit: '開車約 4 分鐘' },
+        { name: '木精靈傳統豆花/粉圓', tip: '逛累了來吃碗豆花休息（注意營業時間 08:00–18:00，週一公休）。', transit: '開車約 3 分鐘' },
+        { name: '蒜頭生態公園', tip: '傍晚涼快來草地散步放空。', transit: '開車約 6 分鐘' },
+        { name: '朴子溪黃花風鈴木步道', tip: '壓軸散步吹風（3 月花季最美，非花季當兜風看夕陽）。', transit: '' }
+      ]
+    },
+    {
       id: 'food-route',
       label: '路線一：半日老街吃貨線',
       shortLabel: '半日老街吃貨線',
-      summary: '預估 3～4 小時・共 6 站・適合想邊逛邊吃、不想跑太遠的人',
+      summary: '預估 3～4 小時 · 6 站 · 適合想邊逛邊吃、不想跑太遠的人',
       stops: [
         { name: '蒜頭市場古早味麵攤', transit: '開車約 5 分鐘' },
         { name: '蒜頭糖廠－蔗埕文化園區', transit: '步行 1 分鐘' },
@@ -444,7 +468,7 @@ window.LIUJIAO_DATA = (function () {
       id: 'photo-route',
       label: '路線二：糖廠與拍照兜風線',
       shortLabel: '糖廠與拍照兜風線',
-      summary: '預估 2.5～3 小時・共 4 站・適合週末騎車兜風、愛拍照的人',
+      summary: '預估 2.5～3 小時 · 4 站 · 適合週末騎車兜風、愛拍照的人',
       stops: [
         { name: '蒜頭糖廠－蔗埕文化園區', transit: '開車約 8 分鐘' },
         { name: '用九柑仔店', transit: '開車約 7 分鐘' },

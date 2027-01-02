@@ -451,6 +451,8 @@
         e.preventDefault();
         const type = document.getElementById('edit-place-type').value;
         const id = document.getElementById('edit-place-id').value;
+        const uniqueKey = document.getElementById('edit-place-key').value;
+        const source = document.getElementById('edit-place-source').value;
         const name = document.getElementById('edit-place-name').value.trim();
         const city = document.getElementById('edit-place-city').value.trim();
         const cuisine_type = document.getElementById('edit-place-cuisine').value.trim();
@@ -458,6 +460,10 @@
         const address = document.getElementById('edit-place-address').value.trim();
         const rating = parseFloat(document.getElementById('edit-place-rating').value) || 0;
         const description = document.getElementById('edit-place-desc').value.trim();
+        const parking_name = document.getElementById('edit-place-parking').value.trim();
+        const reviewText = document.getElementById('edit-place-review').value.trim();
+        const hours = document.getElementById('edit-place-hours').value.trim();
+        const phone = document.getElementById('edit-place-phone').value.trim();
         const msgEl = document.getElementById('admin-edit-place-msg');
 
         if (!name) {
@@ -466,24 +472,98 @@
         }
         msgEl.textContent = '儲存中...';
 
-        const payload = type === 'restaurant'
-          ? { name, city, address, cuisine_type, price_range, description, rating }
-          : { name, city, address, description, rating };
-
-        try {
-          const endpoint = type === 'restaurant' ? `restaurants/${id}` : `attractions/${id}`;
-          const res = await apiProxy(endpoint, { method: 'PUT', body: payload });
-          if (!res.ok) {
-            msgEl.textContent = (res.data && res.data.error) || `儲存失敗（HTTP ${res.status}）`;
+        let savedDb = false;
+        if (source === 'db' && state.backendOnline && state.currentUser && state.currentUser.mode === 'server') {
+          const payload = type === 'restaurant'
+            ? {
+                name,
+                city,
+                address,
+                cuisine_type,
+                price_range,
+                description,
+                rating,
+                hours,
+                phone,
+                parking_name,
+                team_review: reviewText
+              }
+            : {
+                name,
+                city,
+                address,
+                description,
+                rating,
+                hours,
+                phone,
+                parking_name,
+                signature: reviewText
+              };
+          try {
+            const endpoint = type === 'restaurant' ? `restaurants/${id}` : `attractions/${id}`;
+            const res = await apiProxy(endpoint, { method: 'PUT', body: payload });
+            if (!res.ok) {
+              msgEl.textContent = (res.data && res.data.error) || `資料庫儲存失敗（HTTP ${res.status}）`;
+              return;
+            }
+            savedDb = true;
+          } catch (_) {
+            msgEl.textContent = '無法連線至後端資料庫伺服器，請確認後端已啟動。';
             return;
           }
-          closeEditPlaceModal();
-          const statusMsg = document.getElementById('admin-places-msg');
-          if (statusMsg) statusMsg.textContent = `已儲存「${name}」至資料庫。`;
-          await loadPlacesData();
-        } catch (err) {
-          msgEl.textContent = '無法連線至後端資料庫伺服器，請確認後端已啟動。';
         }
+
+        if (savedDb) {
+          if (window.LIUJIAO_DATA && typeof window.LIUJIAO_DATA.clearOverride === 'function') {
+            window.LIUJIAO_DATA.clearOverride(uniqueKey);
+          }
+        } else {
+          // 後端離線或尚在前端補充清單時，先存入本機覆寫層
+          const overridePatch = {
+            name,
+            city,
+            address,
+            description,
+            rating: String(rating),
+            parking_name,
+            hours,
+            phone
+          };
+          if (type === 'restaurant') {
+            overridePatch.cuisine_type = cuisine_type;
+            overridePatch.price_range = price_range;
+            overridePatch.team_review = reviewText;
+          } else {
+            overridePatch.signature = reviewText;
+          }
+          if (window.LIUJIAO_DATA && typeof window.LIUJIAO_DATA.saveOverride === 'function') {
+            window.LIUJIAO_DATA.saveOverride(uniqueKey, overridePatch);
+          }
+        }
+
+        closeEditPlaceModal();
+        const statusMsg = document.getElementById('admin-places-msg');
+        if (statusMsg) {
+          statusMsg.textContent = savedDb
+            ? `已儲存「${name}」至 MariaDB 資料庫（所有訪客立即同步）。`
+            : `已儲存「${name}」至前端覆寫層（本機瀏覽器生效）。`;
+        }
+        await loadPlacesData();
+      });
+    }
+
+    const resetOverrideBtn = document.getElementById('edit-place-reset-btn');
+    if (resetOverrideBtn) {
+      resetOverrideBtn.addEventListener('click', async () => {
+        const uniqueKey = document.getElementById('edit-place-key').value;
+        const name = document.getElementById('edit-place-name').value;
+        if (window.LIUJIAO_DATA && typeof window.LIUJIAO_DATA.clearOverride === 'function') {
+          window.LIUJIAO_DATA.clearOverride(uniqueKey);
+        }
+        closeEditPlaceModal();
+        const statusMsg = document.getElementById('admin-places-msg');
+        if (statusMsg) statusMsg.textContent = `已清除「${name}」的前端覆寫，恢復預設資料。`;
+        await loadPlacesData();
       });
     }
 
@@ -561,51 +641,59 @@
     const attrListEl = document.getElementById('admin-attractions-list');
     if (!restListEl || !attrListEl) return;
 
-    if (!state.backendOnline) {
-      const offlineMsg = '<p class="tf-status">目前為本機離線備援模式，無法直接寫入 MariaDB 資料庫。</p>';
-      restListEl.innerHTML = offlineMsg;
-      attrListEl.innerHTML = offlineMsg;
-      return;
+    let dbRestaurants = [];
+    let dbAttractions = [];
+
+    if (state.backendOnline) {
+      try {
+        const [rRes, aRes] = await Promise.all([
+          apiProxy('restaurants'),
+          apiProxy('attractions')
+        ]);
+        dbRestaurants = Array.isArray(rRes.data) ? rRes.data : [];
+        dbAttractions = Array.isArray(aRes.data) ? aRes.data : [];
+      } catch (_) {}
     }
 
-    try {
-      const [rRes, aRes] = await Promise.all([
-        apiProxy('restaurants'),
-        apiProxy('attractions')
-      ]);
-      state.restaurants = Array.isArray(rRes.data) ? rRes.data : [];
-      state.attractions = Array.isArray(aRes.data) ? aRes.data : [];
-      renderPlacesList(restListEl, state.restaurants, 'restaurant');
-      renderPlacesList(attrListEl, state.attractions, 'attraction');
-    } catch (_) {
-      const errMsg = '<p class="tf-status">讀取資料庫清單失敗，請稍後再試。</p>';
-      restListEl.innerHTML = errMsg;
-      attrListEl.innerHTML = errMsg;
+    const helper = window.LIUJIAO_DATA;
+    if (helper && typeof helper.mergeWithCurated === 'function') {
+      state.restaurants = helper.mergeWithCurated(dbRestaurants, helper.CURATED_RESTAURANTS, 'restaurant');
+      state.attractions = helper.mergeWithCurated(dbAttractions, helper.CURATED_ATTRACTIONS, 'attraction');
+    } else {
+      state.restaurants = dbRestaurants;
+      state.attractions = dbAttractions;
     }
+
+    renderPlacesList(restListEl, state.restaurants, 'restaurant');
+    renderPlacesList(attrListEl, state.attractions, 'attraction');
   }
 
   function renderPlacesList(container, list, type) {
     if (!list.length) {
-      container.innerHTML = '<p class="tf-status">目前資料庫沒有資料。</p>';
+      container.innerHTML = '<p class="tf-status">目前沒有資料。</p>';
       return;
     }
 
     container.innerHTML = list.map(item => {
+      const sourceBadge = item.source === 'db' ? 'MariaDB' : '前端補充';
+      const ovBadge = item.hasOverride ? ' · 已覆寫' : '';
       const meta = type === 'restaurant'
         ? [item.city, item.cuisine_type, item.price_range].filter(Boolean).join(' · ')
-        : [item.city].filter(Boolean).join(' · ');
+        : [item.category || item.city].filter(Boolean).join(' · ');
+      const snippet = type === 'restaurant' ? item.team_review : item.signature;
       return `
         <div class="admin-row-card">
           <div class="admin-row-main">
             <div class="admin-row-title">
               <strong>${escapeHTML(item.name)}</strong>
               <span class="admin-role-badge">★ ${escapeHTML(item.rating ?? '0.0')}</span>
+              <span class="admin-role-badge ${item.source === 'db' ? 'is-admin' : ''}">${sourceBadge}${ovBadge}</span>
             </div>
             <p class="admin-row-meta">${escapeHTML(meta || '未分類')} ｜ ${escapeHTML(item.address || '未填寫地址')}</p>
-            <p class="admin-row-meta">${escapeHTML(item.description || '無介紹描述')}</p>
+            <p class="admin-row-meta">停車：${escapeHTML(item.parking_name || '未填寫')} ｜ ${escapeHTML(snippet || '')}</p>
           </div>
           <div class="admin-row-actions">
-            <button type="button" class="tf-action-link" data-edit-place="${type}:${escapeHTML(item.id)}">編輯</button>
+            <button type="button" class="tf-action-link" data-edit-place="${escapeHTML(item.uniqueKey)}">編輯</button>
           </div>
         </div>
       `;
@@ -613,10 +701,10 @@
 
     container.querySelectorAll('[data-edit-place]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const [t, id] = btn.getAttribute('data-edit-place').split(':');
-        const source = t === 'restaurant' ? state.restaurants : state.attractions;
-        const found = source.find(x => String(x.id) === String(id));
-        if (found) openEditPlaceModal(found, t);
+        const key = btn.getAttribute('data-edit-place');
+        const all = state.restaurants.concat(state.attractions);
+        const found = all.find(x => x.uniqueKey === key);
+        if (found) openEditPlaceModal(found, found.itemType);
       });
     });
   }
@@ -624,6 +712,8 @@
   function openEditPlaceModal(item, type) {
     document.getElementById('edit-place-type').value = type;
     document.getElementById('edit-place-id').value = item.id;
+    document.getElementById('edit-place-key').value = item.uniqueKey;
+    document.getElementById('edit-place-source').value = item.source || 'curated';
     document.getElementById('edit-place-name').value = item.name || '';
     document.getElementById('edit-place-city').value = item.city || '';
     document.getElementById('edit-place-cuisine').value = item.cuisine_type || '';
@@ -631,11 +721,19 @@
     document.getElementById('edit-place-address').value = item.address || '';
     document.getElementById('edit-place-rating').value = item.rating ?? '';
     document.getElementById('edit-place-desc').value = item.description || '';
+    document.getElementById('edit-place-parking').value = item.parking_name || '';
+    document.getElementById('edit-place-review').value = (type === 'restaurant' ? item.team_review : item.signature) || '';
+    document.getElementById('edit-place-hours').value = item.hours || '';
+    document.getElementById('edit-place-phone').value = item.phone || '';
     document.getElementById('edit-place-cuisine-wrap').hidden = type !== 'restaurant';
     document.getElementById('edit-place-price-wrap').hidden = type !== 'restaurant';
     document.getElementById('admin-edit-place-title').textContent = type === 'restaurant' ? '編輯餐廳資料' : '編輯景點資料';
-    document.getElementById('admin-edit-place-sub').textContent = `資料編號 #${item.id}`;
+    const srcLabel = item.source === 'db' ? '來源：MariaDB 資料庫（含 JS 擴充欄位）' : '來源：前端 JS 補充清單';
+    document.getElementById('admin-edit-place-sub').textContent = `${srcLabel} ｜ 編號 #${item.id}`;
     document.getElementById('admin-edit-place-msg').textContent = '';
+
+    const resetBtn = document.getElementById('edit-place-reset-btn');
+    if (resetBtn) resetBtn.hidden = !item.hasOverride;
 
     const overlay = document.getElementById('admin-edit-place-overlay');
     overlay.classList.add('is-open');

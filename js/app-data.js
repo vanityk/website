@@ -310,22 +310,60 @@ window.LIUJIAO_DATA = (function () {
     );
   }
 
+  const OVERRIDES_KEY = 'liujiao_admin_overrides_v1';
+
+  function loadOverrides() {
+    try {
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(OVERRIDES_KEY) : null;
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveOverride(key, patch) {
+    const all = loadOverrides();
+    all[key] = Object.assign({}, all[key] || {}, patch);
+    try {
+      localStorage.setItem(OVERRIDES_KEY, JSON.stringify(all));
+    } catch (_) {}
+    return all;
+  }
+
+  function clearOverride(key) {
+    const all = loadOverrides();
+    delete all[key];
+    try {
+      localStorage.setItem(OVERRIDES_KEY, JSON.stringify(all));
+    } catch (_) {}
+    return all;
+  }
+
   function enrichItem(item, type) {
     const cleanName = normalizeName(item.name);
     const extra = ENRICH_MAP[cleanName] || {};
-    let address = item.address || item.city || '嘉義縣六腳鄉';
-    if (cleanName === '蒜頭生態公園' && (address === '嘉義縣六腳鄉' || address === '嘉義縣六腳鄉蒜頭村')) {
+    const overrides = loadOverrides();
+    const uniqueKey = `${type}:${item.id || cleanName}`;
+    const ov = overrides[uniqueKey] || overrides[`${type}:${cleanName}`] || {};
+
+    const finalName = ov.name !== undefined && ov.name !== '' ? ov.name : cleanName;
+    const finalCity = ov.city !== undefined ? ov.city : item.city;
+    let address = ov.address !== undefined && ov.address !== '' ? ov.address : (item.address || finalCity || '嘉義縣六腳鄉');
+    if (finalName === '蒜頭生態公園' && (address === '嘉義縣六腳鄉' || address === '嘉義縣六腳鄉蒜頭村')) {
       address = '嘉義縣六腳鄉蒜頭村（近蒜頭糖廠蔗埕文化園區，確切門牌待補）';
     }
-    const description = normalizeDescription(cleanName, item.description);
+    const description = ov.description !== undefined && ov.description !== ''
+      ? ov.description
+      : normalizeDescription(finalName, item.description);
 
     // 目的地：只用純地址搜尋（移除括號備註），避免 Google Maps 跳出多個模糊結果
-    const pureAddress = cleanAddressForMap(address) || cleanAddressForMap(item.city) || '嘉義縣六腳鄉';
+    const pureAddress = cleanAddressForMap(address) || cleanAddressForMap(finalCity) || '嘉義縣六腳鄉';
     const destPoint = extra.map_query || pureAddress;
 
     // 停車點：若有填入經緯度（parking_lat / parking_lng）優先用經緯度精準定位
-    const parkingLat = extra.parking_lat;
-    const parkingLng = extra.parking_lng;
+    const parkingLat = ov.parking_lat !== undefined ? ov.parking_lat : extra.parking_lat;
+    const parkingLng = ov.parking_lng !== undefined ? ov.parking_lng : extra.parking_lng;
     const parkingPoint = hasCoords(parkingLat, parkingLng)
       ? `${String(parkingLat).trim()},${String(parkingLng).trim()}`
       : (extra.parking_query || `${pureAddress} 停車場`);
@@ -336,27 +374,33 @@ window.LIUJIAO_DATA = (function () {
     const parkingRouteUrl = `https://www.google.com/maps/dir/?api=1&waypoints=${encodeURIComponent(parkingPoint)}&destination=${encodeURIComponent(destPoint)}&travelmode=driving`;
 
     return Object.assign({}, item, {
-      name: cleanName,
+      name: finalName,
+      city: finalCity,
       address,
       description,
-      image: extra.image || item.image || 'pic_assest/六腳鄉/第一張.jpg',
+      cuisine_type: ov.cuisine_type !== undefined ? ov.cuisine_type : item.cuisine_type,
+      price_range: ov.price_range !== undefined ? ov.price_range : item.price_range,
+      rating: ov.rating !== undefined && ov.rating !== '' ? String(ov.rating) : item.rating,
+      image: item.image || extra.image || 'pic_assest/六腳鄉/第一張.jpg',
       map_pos: extra.map_pos || { x: 200, y: 160 },
       itemType: type, // 'attraction' | 'restaurant'
-      uniqueKey: `${type}:${item.id || cleanName}`,
-      category: extra.category || item.cuisine_type || (type === 'attraction' ? '觀光景點' : '在地美食'),
-      price_info: extra.price_info || item.price_range || '依現場公告',
-      hours: extra.hours || '依店家現場公告',
-      phone: extra.phone || '依 Google 地圖公告',
-      parking_name: extra.parking_name || `${cleanName} 周邊路邊停車區`,
-      parking_tip: extra.parking_tip || '周邊道路寬敞，汽機車可依現場標線停放。',
-      parking_lat: hasCoords(parkingLat, parkingLng) ? String(parkingLat).trim() : '',
-      parking_lng: hasCoords(parkingLat, parkingLng) ? String(parkingLng).trim() : '',
+      uniqueKey,
+      category: ov.cuisine_type || item.category || extra.category || item.cuisine_type || (type === 'attraction' ? '觀光景點' : '在地美食'),
+      price_info: ov.price_range || item.price_info || extra.price_info || item.price_range || '依現場公告',
+      hours: ov.hours !== undefined && ov.hours !== '' ? ov.hours : (item.hours || extra.hours || '依店家現場公告'),
+      phone: ov.phone !== undefined && ov.phone !== '' ? ov.phone : (item.phone || extra.phone || '依 Google 地圖公告'),
+      parking_name: ov.parking_name !== undefined && ov.parking_name !== '' ? ov.parking_name : (item.parking_name || extra.parking_name || `${finalName} 周邊路邊停車區`),
+      parking_tip: ov.parking_tip !== undefined && ov.parking_tip !== '' ? ov.parking_tip : (item.parking_tip || extra.parking_tip || '周邊道路寬敞，汽機車可依現場標線停放。'),
+      parking_lat: hasCoords(parkingLat, parkingLng) ? String(parkingLat).trim() : (item.parking_lat || ''),
+      parking_lng: hasCoords(parkingLat, parkingLng) ? String(parkingLng).trim() : (item.parking_lng || ''),
       map_url: mapUrl,
       parking_map_url: parkingRouteUrl,
-      team_review: extra.team_review || '團隊精選推薦的六腳在地好去處，適合自駕順遊停留。',
-      signature: extra.signature || (type === 'restaurant' ? '在地招牌特色餐點' : '深度人文體驗'),
+      team_review: ov.team_review !== undefined && ov.team_review !== '' ? ov.team_review : (item.team_review || extra.team_review || '團隊精選推薦的六腳在地好去處，適合自駕順遊停留。'),
+      signature: ov.signature !== undefined && ov.signature !== '' ? ov.signature : (item.signature || extra.signature || (type === 'restaurant' ? '在地招牌特色餐點' : '深度人文體驗')),
       google_quotes: extra.google_quotes || ['「環境舒適、充滿六腳在地人情味，值得專程開車來訪。」'],
-      distances: extra.distances || {}
+      distances: extra.distances || {},
+      hasOverride: Boolean(overrides[uniqueKey] || overrides[`${type}:${cleanName}`]),
+      source: item._source || 'curated'
     });
   }
 
@@ -368,13 +412,13 @@ window.LIUJIAO_DATA = (function () {
       if (!item || !item.name) return;
       const cleanName = normalizeName(item.name);
       seen.add(cleanName);
-      merged.push(enrichItem(item, type));
+      merged.push(enrichItem(Object.assign({}, item, { _source: 'db' }), type));
     });
 
     curatedList.forEach(item => {
       const cleanName = normalizeName(item.name);
       if (!seen.has(cleanName)) {
-        merged.push(enrichItem(item, type));
+        merged.push(enrichItem(Object.assign({}, item, { _source: 'curated' }), type));
       }
     });
 
@@ -414,6 +458,10 @@ window.LIUJIAO_DATA = (function () {
     CURATED_ATTRACTIONS,
     CURATED_RESTAURANTS,
     ROUTES,
+    OVERRIDES_KEY,
+    loadOverrides,
+    saveOverride,
+    clearOverride,
     enrichItem,
     mergeWithCurated
   };

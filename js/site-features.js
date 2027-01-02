@@ -326,18 +326,186 @@
     }
   }
 
+  function getFavOrderStorageKey() {
+    return `liujiao_fav_order_${appState.user ? appState.user.username : 'guest'}`;
+  }
+
+  function saveFavOrder() {
+    try {
+      const order = appState.favorites.map(f => f.uniqueKey);
+      localStorage.setItem(getFavOrderStorageKey(), JSON.stringify(order));
+    } catch (_) {}
+  }
+
+  function applySavedFavOrder() {
+    try {
+      const raw = localStorage.getItem(getFavOrderStorageKey());
+      if (!raw) return;
+      const order = JSON.parse(raw);
+      if (!Array.isArray(order) || !order.length) return;
+      const rank = new Map(order.map((k, idx) => [k, idx]));
+      appState.favorites.sort((a, b) => {
+        const ra = rank.has(a.uniqueKey) ? rank.get(a.uniqueKey) : 9999;
+        const rb = rank.has(b.uniqueKey) ? rank.get(b.uniqueKey) : 9999;
+        return ra - rb;
+      });
+    } catch (_) {}
+  }
+
+  function moveFavorite(fromIdx, toIdx) {
+    if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return;
+    if (fromIdx >= appState.favorites.length || toIdx >= appState.favorites.length) return;
+    const [moved] = appState.favorites.splice(fromIdx, 1);
+    appState.favorites.splice(toIdx, 0, moved);
+    saveFavOrder();
+    renderFavoritesSection();
+  }
+
+  function buildFavFocusCard(item) {
+    if (!item) {
+      return '<div class="tf-map-focus"><p class="tf-map-focus-empty">收藏景點後，這裡會顯示站點資訊與導航按鈕。</p></div>';
+    }
+    return `
+      <div class="tf-map-focus">
+        <div class="tf-map-focus-info">
+          <h3 class="tf-map-focus-title">${escapeHTML(item.name)}</h3>
+          <p class="tf-map-focus-addr">停車：${escapeHTML(item.parking_name || item.address || '')}</p>
+        </div>
+        <a href="${escapeHTML(item.map_url || '#')}" target="_blank" rel="noopener noreferrer" class="tf-focus-nav-btn">
+          Google 導航 ↗
+        </a>
+      </div>
+    `;
+  }
+
+  function highlightFavSelection(key, scrollIntoView) {
+    if (!key) return;
+    appState.selectedFavKey = key;
+
+    document.querySelectorAll('#fav-map-stage .tf-map-pin').forEach(pin => {
+      const active = pin.getAttribute('data-fav-pin-key') === key;
+      pin.classList.toggle('is-active', active);
+      const num = pin.querySelector('.tf-pin-num');
+      if (num) num.setAttribute('fill', active ? '#332C27' : '#FAF8F5');
+    });
+
+    let matched = null;
+    document.querySelectorAll('#favorites-list .fav-item-card').forEach(card => {
+      const active = card.getAttribute('data-fav-card-key') === key;
+      card.classList.toggle('is-selected', active);
+      if (active) matched = card;
+    });
+
+    const fav = appState.favorites.find(f => f.uniqueKey === key);
+    const full = fav ? (findItemByKey(fav.uniqueKey) || findItemByTypeAndIdOrName(fav.itemType, fav.id, fav.name)) : null;
+    const focusSlot = document.getElementById('fav-map-focus-slot');
+    if (focusSlot) focusSlot.innerHTML = buildFavFocusCard(full || fav || null);
+
+    if (scrollIntoView && matched) {
+      matched.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function renderFavoritesSvgMap() {
+    const stage = document.getElementById('fav-map-stage');
+    const focusSlot = document.getElementById('fav-map-focus-slot');
+    if (!stage) return;
+
+    const entries = appState.favorites.map((fav, idx) => {
+      const full = findItemByKey(fav.uniqueKey) || findItemByTypeAndIdOrName(fav.itemType, fav.id, fav.name);
+      return {
+        fav,
+        full,
+        stepNumber: idx + 1,
+        pos: (full && full.map_pos) || { x: 200, y: 160 }
+      };
+    });
+
+    if (!entries.length) {
+      stage.innerHTML = `
+        <svg class="tf-svg-map" viewBox="0 0 400 320" role="img" aria-label="六腳互動路線圖">
+          <rect width="400" height="320" rx="14" fill="#FAF8F5" />
+          <path d="M 10 92 Q 110 42 210 74 T 390 52" fill="none" stroke="#C9D3C0" stroke-width="18" stroke-linecap="round" opacity="0.65" />
+          <text x="292" y="54" fill="#68735E" font-size="10" letter-spacing="1">朴子溪</text>
+          <path d="M 24 176 L 376 196" fill="none" stroke="#E6DFD3" stroke-width="6" stroke-linecap="round" />
+          <path d="M 192 26 L 166 298" fill="none" stroke="#E6DFD3" stroke-width="6" stroke-linecap="round" />
+          <text x="316" y="191" fill="#8A7F76" font-size="9">南宮路</text>
+          <text x="200" y="160" text-anchor="middle" dominant-baseline="central" fill="#6E635B" font-size="13" font-weight="600">收藏景點後，這裡會自動連出你的路線</text>
+        </svg>
+      `;
+      if (focusSlot) focusSlot.innerHTML = buildFavFocusCard(null);
+      return;
+    }
+
+    if (!entries.some(e => e.fav.uniqueKey === appState.selectedFavKey)) {
+      appState.selectedFavKey = entries[0].fav.uniqueKey;
+    }
+
+    const pathD = entries.length > 1
+      ? entries.map((e, i) => `${i === 0 ? 'M' : 'L'} ${e.pos.x} ${e.pos.y}`).join(' ')
+      : '';
+
+    const routeLineHTML = pathD
+      ? `<path d="${pathD}" fill="none" stroke="#5C3D2E" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.72" />`
+      : '';
+
+    const pinsHTML = entries.map(e => {
+      const active = e.fav.uniqueKey === appState.selectedFavKey;
+      const pinColor = e.fav.itemType === 'restaurant' ? '#B47B2B' : '#5C3D2E';
+      const label = e.fav.name.length > 7 ? `${e.fav.name.slice(0, 7)}…` : e.fav.name;
+      const labelY = e.pos.y > 240 ? e.pos.y - 22 : e.pos.y + 28;
+      return `
+        <g class="tf-map-pin ${active ? 'is-active' : ''}" data-fav-pin-key="${escapeHTML(e.fav.uniqueKey)}" transform="translate(${e.pos.x}, ${e.pos.y})" role="button" tabindex="0" aria-label="${escapeHTML(e.fav.name)}">
+          <circle class="tf-pin-halo" r="18" fill="${pinColor}" opacity="0.16" />
+          <circle class="tf-pin-dot" r="13" fill="${active ? '#E5B54B' : pinColor}" stroke="#FAF8F5" stroke-width="2.5" />
+          <text class="tf-pin-num" text-anchor="middle" dominant-baseline="central" fill="${active ? '#332C27' : '#FAF8F5'}" font-size="11" font-weight="700">${e.stepNumber}</text>
+          <text class="tf-pin-label" x="0" y="${labelY - e.pos.y}" text-anchor="middle" fill="#332C27" font-size="11" font-weight="600">${escapeHTML(label)}</text>
+        </g>
+      `;
+    }).join('');
+
+    stage.innerHTML = `
+      <svg class="tf-svg-map" viewBox="0 0 400 320" role="img" aria-label="我的最愛互動路線圖">
+        <rect width="400" height="320" rx="14" fill="#FAF8F5" />
+        <path d="M 10 92 Q 110 42 210 74 T 390 52" fill="none" stroke="#C9D3C0" stroke-width="18" stroke-linecap="round" opacity="0.65" />
+        <text x="292" y="54" fill="#68735E" font-size="10" letter-spacing="1">朴子溪</text>
+        <path d="M 24 176 L 376 196" fill="none" stroke="#E6DFD3" stroke-width="6" stroke-linecap="round" />
+        <path d="M 192 26 L 166 298" fill="none" stroke="#E6DFD3" stroke-width="6" stroke-linecap="round" />
+        <text x="316" y="191" fill="#8A7F76" font-size="9">南宮路</text>
+        ${routeLineHTML}
+        ${pinsHTML}
+      </svg>
+    `;
+
+    stage.querySelectorAll('[data-fav-pin-key]').forEach(pin => {
+      const activate = () => highlightFavSelection(pin.getAttribute('data-fav-pin-key'), true);
+      pin.addEventListener('click', activate);
+      pin.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
+      });
+    });
+
+    const selectedEntry = entries.find(e => e.fav.uniqueKey === appState.selectedFavKey) || entries[0];
+    if (focusSlot) focusSlot.innerHTML = buildFavFocusCard(selectedEntry.full || selectedEntry.fav);
+  }
+
   function renderFavoritesSection() {
     const listEl = document.getElementById('favorites-list');
     const routeBtn = document.getElementById('favorites-route-btn');
     const hintEl = document.getElementById('favorites-mode-hint');
     if (!listEl) return;
 
+    applySavedFavOrder();
+
     if (hintEl) {
       if (appState.user) {
         const modeText = appState.user.mode === 'server' ? '已同步 MariaDB 會員資料庫' : '已於本機瀏覽器儲存';
-        hintEl.textContent = `你好，${appState.user.display_name || appState.user.username}！你的收藏清單${modeText}，可加備註並一鍵開啟 Google Maps 自駕路線。`;
+        hintEl.textContent = `你好，${appState.user.display_name || appState.user.username}！你的收藏清單${modeText}，拖曳或點上下鈕就能調整路線順序。`;
       } else {
-        hintEl.textContent = '目前為訪客收藏模式（登入後可綁定專屬帳號），收藏喜歡的景點與餐廳即可一鍵規劃自駕動線。';
+        hintEl.textContent = '目前為訪客收藏模式（登入後可綁定專屬帳號），拖曳或點上下鈕調整順序即可連動右側路線圖。';
       }
     }
 
@@ -345,70 +513,156 @@
       listEl.innerHTML = `
         <div class="favorites-empty">
           目前還沒有收藏任何景點或美食。<br>
-          到上方「六腳的目的地」點擊卡片上的 <strong>收藏</strong>，就能在這裡建立專屬自駕行程表。
+          到「<a href="spots.html" style="color:#E2BE68;">景點與美食</a>」點擊卡片上的 <strong>收藏</strong>，就能在這裡排專屬路線。
         </div>
       `;
       if (routeBtn) routeBtn.disabled = true;
+      renderFavoritesSvgMap();
       return;
     }
 
     if (routeBtn) routeBtn.disabled = false;
 
+    const total = appState.favorites.length;
     listEl.innerHTML = appState.favorites
-      .map(fav => {
+      .map((fav, idx) => {
         const full = findItemByKey(fav.uniqueKey) || findItemByTypeAndIdOrName(fav.itemType, fav.id, fav.name);
         const typeLabel = fav.itemType === 'attraction' ? '觀光景點' : '在地美食';
         const parking = full ? full.parking_name : '附近停車區';
         const mapUrl = full ? full.map_url : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fav.name + ' 嘉義縣六腳鄉')}`;
         const parkingUrl = full ? full.parking_map_url : mapUrl;
+        const selected = fav.uniqueKey === appState.selectedFavKey;
 
         return `
-          <article class="fav-item-card">
-            <div class="fav-item-head">
-              <h3>${escapeHTML(fav.name)}</h3>
-              <span class="fav-type-pill">${typeLabel}</span>
+          <div class="fav-sort-row" draggable="true" data-fav-idx="${idx}">
+            <div class="fav-order-col" aria-label="第 ${idx + 1} 站">
+              <span class="fav-step-badge">${idx + 1}</span>
+              <span class="fav-drag-handle" title="拖曳調整順序" aria-hidden="true">⋮⋮</span>
             </div>
-            <p class="tf-address">停車：${escapeHTML(parking)}</p>
-            <input
-              type="text"
-              class="fav-note-input"
-              placeholder="新增行程備註（例：下午三點來吃豆花）"
-              value="${escapeHTML(fav.note || '')}"
-              data-fav-note="${escapeHTML(fav.uniqueKey)}"
-            >
-            <div class="fav-item-actions">
-              <a href="${escapeHTML(mapUrl)}" target="_blank" rel="noopener noreferrer" class="tf-action-link">地點導航</a>
-              <a href="${escapeHTML(parkingUrl)}" target="_blank" rel="noopener noreferrer" class="tf-action-link">停車位置</a>
-              <button type="button" class="fav-remove-btn" data-fav-remove="${escapeHTML(fav.uniqueKey)}">移除</button>
-            </div>
-          </article>
+            <article class="fav-item-card ${selected ? 'is-selected' : ''}" data-fav-card-key="${escapeHTML(fav.uniqueKey)}">
+              <div class="fav-item-head">
+                <h3>${escapeHTML(fav.name)}</h3>
+                <div class="fav-head-right">
+                  <span class="fav-type-pill">${typeLabel}</span>
+                  <div class="fav-move-btns">
+                    <button type="button" class="fav-move-btn" data-fav-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="上移" title="上移">↑</button>
+                    <button type="button" class="fav-move-btn" data-fav-move-down="${idx}" ${idx === total - 1 ? 'disabled' : ''} aria-label="下移" title="下移">↓</button>
+                  </div>
+                </div>
+              </div>
+              <p class="tf-address">停車：${escapeHTML(parking)}</p>
+              <input
+                type="text"
+                class="fav-note-input"
+                placeholder="新增行程備註（例：下午三點來吃豆花）"
+                value="${escapeHTML(fav.note || '')}"
+                data-fav-note="${escapeHTML(fav.uniqueKey)}"
+              >
+              <div class="fav-item-actions">
+                <a href="${escapeHTML(mapUrl)}" target="_blank" rel="noopener noreferrer" class="tf-action-link">地點導航</a>
+                <a href="${escapeHTML(parkingUrl)}" target="_blank" rel="noopener noreferrer" class="tf-action-link">停車位置</a>
+                <button type="button" class="fav-remove-btn" data-fav-remove="${escapeHTML(fav.uniqueKey)}">移除</button>
+              </div>
+            </article>
+          </div>
         `;
       })
       .join('');
 
     listEl.querySelectorAll('[data-fav-remove]').forEach(btn => {
-      btn.addEventListener('click', () => toggleFavoriteByKey(btn.getAttribute('data-fav-remove')));
+      btn.addEventListener('click', () => {
+        toggleFavoriteByKey(btn.getAttribute('data-fav-remove'));
+        saveFavOrder();
+      });
     });
 
     listEl.querySelectorAll('[data-fav-note]').forEach(input => {
       input.addEventListener('change', () => updateFavoriteNote(input.getAttribute('data-fav-note'), input.value));
     });
+
+    listEl.querySelectorAll('[data-fav-move-up]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-fav-move-up'));
+        moveFavorite(i, i - 1);
+      });
+    });
+
+    listEl.querySelectorAll('[data-fav-move-down]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-fav-move-down'));
+        moveFavorite(i, i + 1);
+      });
+    });
+
+    let dragFromIdx = -1;
+    listEl.querySelectorAll('.fav-sort-row').forEach(row => {
+      const idx = Number(row.getAttribute('data-fav-idx'));
+      const card = row.querySelector('.fav-item-card');
+      if (card) {
+        const key = card.getAttribute('data-fav-card-key');
+        card.addEventListener('mouseenter', () => highlightFavSelection(key, false));
+        card.addEventListener('click', e => {
+          if (e.target.closest('a, button, input')) return;
+          highlightFavSelection(key, false);
+        });
+      }
+
+      row.addEventListener('dragstart', e => {
+        dragFromIdx = idx;
+        row.classList.add('is-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(idx));
+        }
+      });
+
+      row.addEventListener('dragover', e => {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        row.classList.add('is-drag-over');
+      });
+
+      row.addEventListener('dragleave', () => {
+        row.classList.remove('is-drag-over');
+      });
+
+      row.addEventListener('drop', e => {
+        e.preventDefault();
+        row.classList.remove('is-drag-over');
+        if (dragFromIdx >= 0 && dragFromIdx !== idx) {
+          moveFavorite(dragFromIdx, idx);
+        }
+        dragFromIdx = -1;
+      });
+
+      row.addEventListener('dragend', () => {
+        dragFromIdx = -1;
+        listEl.querySelectorAll('.fav-sort-row').forEach(r => {
+          r.classList.remove('is-dragging', 'is-drag-over');
+        });
+      });
+    });
+
+    renderFavoritesSvgMap();
   }
 
   function openGoogleMapsDrivingRoute() {
     if (!appState.favorites.length) return;
     const places = appState.favorites.map(fav => {
-      const full = findItemByKey(fav.uniqueKey);
-      return `${fav.name} ${full && full.address ? full.address : '嘉義縣六腳鄉'}`.trim();
+      const full = findItemByKey(fav.uniqueKey) || findItemByTypeAndIdOrName(fav.itemType, fav.id, fav.name);
+      const rawAddr = (full && full.address) || fav.name || '嘉義縣六腳鄉';
+      return String(rawAddr).replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '').trim();
     });
 
     let url = '';
     if (places.length === 1) {
       url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(places[0])}&travelmode=driving`;
     } else {
+      const origin = places[0];
       const destination = places[places.length - 1];
-      const waypoints = places.slice(0, -1).join('|');
-      url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}&waypoints=${encodeURIComponent(waypoints)}&travelmode=driving`;
+      const midStops = places.slice(1, -1);
+      const wpParam = midStops.length ? `&waypoints=${encodeURIComponent(midStops.join('|'))}` : '';
+      url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}${wpParam}&travelmode=driving`;
     }
     window.open(url, '_blank', 'noopener,noreferrer');
   }

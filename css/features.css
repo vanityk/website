@@ -1083,6 +1083,146 @@
   margin: 0;
 }
 
+/* ===== 我的最愛雙欄排序清單 + 右側 SVG 路線圖 ===== */
+.fav-split-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 52%) minmax(0, 48%);
+  gap: 24px;
+  align-items: start;
+}
+
+.fav-list-col {
+  min-width: 0;
+}
+
+.fav-map-col {
+  position: sticky;
+  top: 96px;
+}
+
+.fav-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fav-sort-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  border-radius: 14px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.fav-sort-row.is-dragging {
+  opacity: 0.45;
+}
+
+.fav-sort-row.is-drag-over {
+  outline: 2px dashed #E2BE68;
+  outline-offset: 3px;
+}
+
+.fav-order-col {
+  width: 28px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.fav-step-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #C89B3C;
+  color: #2C2623;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fav-drag-handle {
+  font-size: 15px;
+  line-height: 1;
+  color: rgba(250, 248, 245, 0.55);
+  cursor: grab;
+  user-select: none;
+}
+
+.fav-drag-handle:active {
+  cursor: grabbing;
+}
+
+.fav-sort-row .fav-item-card {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  gap: 8px;
+  border: 1.5px solid rgba(92, 61, 46, 0.16);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fav-sort-row .fav-item-card.is-selected {
+  border-color: #C89B3C;
+  box-shadow: 0 8px 22px rgba(200, 155, 60, 0.22);
+}
+
+.fav-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fav-move-btns {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.fav-move-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(92, 61, 46, 0.25);
+  background: #FAF8F5;
+  color: #5C3D2E;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fav-move-btn:hover:not(:disabled) {
+  background: #5C3D2E;
+  color: #FAF8F5;
+}
+
+.fav-move-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .fav-split-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .fav-map-col {
+    position: static;
+    order: -1;
+  }
+}
+
 .favorites-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));

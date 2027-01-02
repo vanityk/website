@@ -71,16 +71,66 @@ router.post('/', requireAdmin, async (req, res) => {
 
 // 更新景點（僅限管理員）
 router.put('/:id', requireAdmin, async (req, res) => {
-  const { name, city, address, description, rating } = req.body;
+  const {
+    name,
+    city,
+    address,
+    description,
+    rating,
+    category,
+    price_info,
+    hours,
+    phone,
+    parking_name,
+    parking_tip,
+    parking_lat,
+    parking_lng,
+    team_review,
+    signature,
+    image,
+  } = req.body;
   if (!name) {
     return res.status(400).json({ error: '景點名稱 (name) 為必填' });
   }
   try {
     const [result] = await pool.query(
       `UPDATE attractions
-       SET name = ?, city = ?, address = ?, description = ?, rating = ?
+       SET name = ?,
+           city = COALESCE(?, city),
+           address = COALESCE(?, address),
+           description = COALESCE(?, description),
+           rating = COALESCE(?, rating),
+           category = COALESCE(?, category),
+           price_info = COALESCE(?, price_info),
+           hours = COALESCE(?, hours),
+           phone = COALESCE(?, phone),
+           parking_name = COALESCE(?, parking_name),
+           parking_tip = COALESCE(?, parking_tip),
+           parking_lat = COALESCE(?, parking_lat),
+           parking_lng = COALESCE(?, parking_lng),
+           team_review = COALESCE(?, team_review),
+           signature = COALESCE(?, signature),
+           image = COALESCE(?, image)
        WHERE id = ?`,
-      [name, city || null, address || null, description || null, rating || 0, req.params.id]
+      [
+        name,
+        city ?? null,
+        address ?? null,
+        description ?? null,
+        rating ?? null,
+        category ?? null,
+        price_info ?? null,
+        hours ?? null,
+        phone ?? null,
+        parking_name ?? null,
+        parking_tip ?? null,
+        parking_lat ?? null,
+        parking_lng ?? null,
+        team_review ?? null,
+        signature ?? null,
+        image ?? null,
+        req.params.id,
+      ]
     );
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: '找不到這個景點' });
@@ -88,7 +138,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
     res.json({ message: '景點更新成功' });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: '更新景點失敗' });
+    res.status(500).json({ error: '更新景點失敗（請確認已執行 migrate_full_data.sql 擴充欄位）' });
   }
 });
 

@@ -79,23 +79,64 @@ router.post('/', requireAdmin, async (req, res) => {
 
 // 更新店家（僅限管理員）
 router.put('/:id', requireAdmin, async (req, res) => {
-  const { name, city, address, cuisine_type, price_range, description, rating } = req.body;
+  const {
+    name,
+    city,
+    address,
+    cuisine_type,
+    price_range,
+    description,
+    rating,
+    hours,
+    phone,
+    parking_name,
+    parking_tip,
+    parking_lat,
+    parking_lng,
+    team_review,
+    signature,
+    image,
+  } = req.body;
   if (!name) {
     return res.status(400).json({ error: '店家名稱 (name) 為必填' });
   }
   try {
     const [result] = await pool.query(
       `UPDATE restaurants
-       SET name = ?, city = ?, address = ?, cuisine_type = ?, price_range = ?, description = ?, rating = ?
+       SET name = ?,
+           city = COALESCE(?, city),
+           address = COALESCE(?, address),
+           cuisine_type = COALESCE(?, cuisine_type),
+           price_range = COALESCE(?, price_range),
+           description = COALESCE(?, description),
+           rating = COALESCE(?, rating),
+           hours = COALESCE(?, hours),
+           phone = COALESCE(?, phone),
+           parking_name = COALESCE(?, parking_name),
+           parking_tip = COALESCE(?, parking_tip),
+           parking_lat = COALESCE(?, parking_lat),
+           parking_lng = COALESCE(?, parking_lng),
+           team_review = COALESCE(?, team_review),
+           signature = COALESCE(?, signature),
+           image = COALESCE(?, image)
        WHERE id = ?`,
       [
         name,
-        city || null,
-        address || null,
-        cuisine_type || null,
-        price_range || null,
-        description || null,
-        rating || 0,
+        city ?? null,
+        address ?? null,
+        cuisine_type ?? null,
+        price_range ?? null,
+        description ?? null,
+        rating ?? null,
+        hours ?? null,
+        phone ?? null,
+        parking_name ?? null,
+        parking_tip ?? null,
+        parking_lat ?? null,
+        parking_lng ?? null,
+        team_review ?? null,
+        signature ?? null,
+        image ?? null,
         req.params.id,
       ]
     );
@@ -105,7 +146,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
     res.json({ message: '店家更新成功' });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: '更新店家失敗' });
+    res.status(500).json({ error: '更新店家失敗（請確認已執行 migrate_full_data.sql 擴充欄位）' });
   }
 });
 

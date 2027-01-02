@@ -13,6 +13,8 @@
     comments: [],
     restaurants: [],
     attractions: [],
+    placeFilter: 'all',
+    placeQuery: '',
     activeTab: 'users',
     userQuery: '',
     commentQuery: ''
@@ -427,15 +429,45 @@
         document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
         document.getElementById('admin-users-panel').hidden = tab !== 'users';
         document.getElementById('admin-comments-panel').hidden = tab !== 'comments';
-        document.getElementById('admin-restaurants-panel').hidden = tab !== 'restaurants';
-        document.getElementById('admin-attractions-panel').hidden = tab !== 'attractions';
-        if (tab === 'restaurants' || tab === 'attractions') {
+        document.getElementById('admin-places-panel').hidden = tab !== 'places';
+        if (tab === 'places') {
           loadPlacesData();
         }
       });
     });
 
-    // 編輯餐廳／景點彈窗
+    // 景點管理篩選 / 搜尋 / 新增按鈕
+    document.querySelectorAll('[data-place-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.placeFilter = btn.getAttribute('data-place-filter') || 'all';
+        document.querySelectorAll('[data-place-filter]').forEach(b => b.classList.toggle('is-active', b === btn));
+        renderUnifiedPlacesList();
+      });
+    });
+
+    const placeSearch = document.getElementById('admin-place-search');
+    if (placeSearch) {
+      placeSearch.addEventListener('input', e => {
+        state.placeQuery = e.target.value;
+        renderUnifiedPlacesList();
+      });
+    }
+
+    const addPlaceBtn = document.getElementById('admin-add-place-btn');
+    if (addPlaceBtn) {
+      addPlaceBtn.addEventListener('click', () => openCreatePlaceModal());
+    }
+
+    const placeTypeSelect = document.getElementById('edit-place-type');
+    if (placeTypeSelect) {
+      placeTypeSelect.addEventListener('change', () => {
+        const isRest = placeTypeSelect.value === 'restaurant';
+        document.getElementById('edit-place-cuisine-wrap').hidden = !isRest;
+        document.getElementById('edit-place-price-wrap').hidden = !isRest;
+      });
+    }
+
+    // 新增／編輯餐廳或景點彈窗
     const placeOverlay = document.getElementById('admin-edit-place-overlay');
     const placeClose = document.getElementById('admin-edit-place-close');
     if (placeClose) placeClose.addEventListener('click', closeEditPlaceModal);
@@ -449,6 +481,7 @@
     if (placeForm) {
       placeForm.addEventListener('submit', async e => {
         e.preventDefault();
+        const mode = document.getElementById('edit-place-mode').value || 'edit';
         const type = document.getElementById('edit-place-type').value;
         const id = document.getElementById('edit-place-id').value;
         const uniqueKey = document.getElementById('edit-place-key').value;
@@ -473,32 +506,56 @@
         msgEl.textContent = '儲存中...';
 
         let savedDb = false;
+        const payload = type === 'restaurant'
+          ? {
+              name,
+              city,
+              address,
+              cuisine_type,
+              price_range,
+              description,
+              rating,
+              hours,
+              phone,
+              parking_name,
+              team_review: reviewText
+            }
+          : {
+              name,
+              city,
+              address,
+              description,
+              rating,
+              hours,
+              phone,
+              parking_name,
+              signature: reviewText
+            };
+
+        if (mode === 'create') {
+          if (!state.backendOnline || !state.currentUser || state.currentUser.mode !== 'server') {
+            msgEl.textContent = '目前無法連線至 MariaDB 後端，請確認後端服務已啟動且以管理員登入。';
+            return;
+          }
+          try {
+            const endpoint = type === 'restaurant' ? 'restaurants' : 'attractions';
+            const res = await apiProxy(endpoint, { method: 'POST', body: payload });
+            if (!res.ok) {
+              msgEl.textContent = (res.data && res.data.error) || `新增失敗（HTTP ${res.status}）`;
+              return;
+            }
+            closeEditPlaceModal();
+            const statusMsg = document.getElementById('admin-places-msg');
+            if (statusMsg) statusMsg.textContent = `已新增「${name}」至 MariaDB 資料庫！`;
+            await loadPlacesData();
+            return;
+          } catch (_) {
+            msgEl.textContent = '無法連線至後端資料庫伺服器，請確認後端已啟動。';
+            return;
+          }
+        }
+
         if (source === 'db' && state.backendOnline && state.currentUser && state.currentUser.mode === 'server') {
-          const payload = type === 'restaurant'
-            ? {
-                name,
-                city,
-                address,
-                cuisine_type,
-                price_range,
-                description,
-                rating,
-                hours,
-                phone,
-                parking_name,
-                team_review: reviewText
-              }
-            : {
-                name,
-                city,
-                address,
-                description,
-                rating,
-                hours,
-                phone,
-                parking_name,
-                signature: reviewText
-              };
           try {
             const endpoint = type === 'restaurant' ? `restaurants/${id}` : `attractions/${id}`;
             const res = await apiProxy(endpoint, { method: 'PUT', body: payload });
@@ -637,9 +694,8 @@
   }
 
   async function loadPlacesData() {
-    const restListEl = document.getElementById('admin-restaurants-list');
-    const attrListEl = document.getElementById('admin-attractions-list');
-    if (!restListEl || !attrListEl) return;
+    const listEl = document.getElementById('admin-places-list');
+    if (!listEl) return;
 
     let dbRestaurants = [];
     let dbAttractions = [];
@@ -660,32 +716,50 @@
       state.restaurants = helper.mergeWithCurated(dbRestaurants, helper.CURATED_RESTAURANTS, 'restaurant');
       state.attractions = helper.mergeWithCurated(dbAttractions, helper.CURATED_ATTRACTIONS, 'attraction');
     } else {
-      state.restaurants = dbRestaurants;
-      state.attractions = dbAttractions;
+      state.restaurants = dbRestaurants.map(x => Object.assign({}, x, { itemType: 'restaurant', uniqueKey: `restaurant:${x.id}`, source: 'db' }));
+      state.attractions = dbAttractions.map(x => Object.assign({}, x, { itemType: 'attraction', uniqueKey: `attraction:${x.id}`, source: 'db' }));
     }
 
-    renderPlacesList(restListEl, state.restaurants, 'restaurant');
-    renderPlacesList(attrListEl, state.attractions, 'attraction');
+    renderUnifiedPlacesList();
   }
 
-  function renderPlacesList(container, list, type) {
+  function renderUnifiedPlacesList() {
+    const container = document.getElementById('admin-places-list');
+    if (!container) return;
+
+    const kw = (state.placeQuery || '').trim().toLowerCase();
+    let list = state.attractions.concat(state.restaurants);
+
+    if (state.placeFilter !== 'all') {
+      list = list.filter(x => x.itemType === state.placeFilter);
+    }
+    if (kw) {
+      list = list.filter(x => [x.name, x.address, x.city, x.cuisine_type, x.category, x.description]
+        .filter(Boolean).join(' ').toLowerCase().includes(kw));
+    }
+
     if (!list.length) {
-      container.innerHTML = '<p class="tf-status">目前沒有資料。</p>';
+      container.innerHTML = '<p class="tf-status">找不到符合條件的景點或店家。</p>';
       return;
     }
 
     container.innerHTML = list.map(item => {
+      const isRest = item.itemType === 'restaurant';
+      const typeBadge = isRest ? '在地美食' : '觀光景點';
       const sourceBadge = item.source === 'db' ? 'MariaDB' : '前端補充';
       const ovBadge = item.hasOverride ? ' · 已覆寫' : '';
-      const meta = type === 'restaurant'
+      const meta = isRest
         ? [item.city, item.cuisine_type, item.price_range].filter(Boolean).join(' · ')
         : [item.category || item.city].filter(Boolean).join(' · ');
-      const snippet = type === 'restaurant' ? item.team_review : item.signature;
+      const snippet = isRest ? item.team_review : item.signature;
+      const canDelete = item.source === 'db' && state.backendOnline;
+
       return `
         <div class="admin-row-card">
           <div class="admin-row-main">
             <div class="admin-row-title">
               <strong>${escapeHTML(item.name)}</strong>
+              <span class="admin-role-badge">${typeBadge}</span>
               <span class="admin-role-badge">★ ${escapeHTML(item.rating ?? '0.0')}</span>
               <span class="admin-role-badge ${item.source === 'db' ? 'is-admin' : ''}">${sourceBadge}${ovBadge}</span>
             </div>
@@ -694,6 +768,7 @@
           </div>
           <div class="admin-row-actions">
             <button type="button" class="tf-action-link" data-edit-place="${escapeHTML(item.uniqueKey)}">編輯</button>
+            ${canDelete ? `<button type="button" class="fav-remove-btn" data-delete-place="${escapeHTML(item.uniqueKey)}">刪除</button>` : ''}
           </div>
         </div>
       `;
@@ -702,14 +777,76 @@
     container.querySelectorAll('[data-edit-place]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-edit-place');
-        const all = state.restaurants.concat(state.attractions);
+        const all = state.attractions.concat(state.restaurants);
         const found = all.find(x => x.uniqueKey === key);
         if (found) openEditPlaceModal(found, found.itemType);
       });
     });
+
+    container.querySelectorAll('[data-delete-place]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const key = btn.getAttribute('data-delete-place');
+        const all = state.attractions.concat(state.restaurants);
+        const found = all.find(x => x.uniqueKey === key);
+        if (!found) return;
+        if (!confirm(`確定要從 MariaDB 永久刪除「${found.name}」嗎？此動作無法復原。`)) return;
+
+        const statusMsg = document.getElementById('admin-places-msg');
+        try {
+          const endpoint = found.itemType === 'restaurant' ? `restaurants/${found.id}` : `attractions/${found.id}`;
+          const res = await apiProxy(endpoint, { method: 'DELETE' });
+          if (!res.ok) {
+            if (statusMsg) statusMsg.textContent = (res.data && res.data.error) || '刪除失敗';
+            return;
+          }
+          if (window.LIUJIAO_DATA && typeof window.LIUJIAO_DATA.clearOverride === 'function') {
+            window.LIUJIAO_DATA.clearOverride(found.uniqueKey);
+          }
+          if (statusMsg) statusMsg.textContent = `已刪除「${found.name}」。`;
+          await loadPlacesData();
+        } catch (_) {
+          if (statusMsg) statusMsg.textContent = '無法連線至後端資料庫伺服器，刪除失敗。';
+        }
+      });
+    });
+  }
+
+  function openCreatePlaceModal() {
+    document.getElementById('edit-place-mode').value = 'create';
+    document.getElementById('edit-place-type').disabled = false;
+    document.getElementById('edit-place-type').value = state.placeFilter === 'attraction' ? 'attraction' : 'restaurant';
+    document.getElementById('edit-place-id').value = '';
+    document.getElementById('edit-place-key').value = '';
+    document.getElementById('edit-place-source').value = 'db';
+    document.getElementById('edit-place-name').value = '';
+    document.getElementById('edit-place-city').value = '嘉義縣六腳鄉';
+    document.getElementById('edit-place-cuisine').value = '';
+    document.getElementById('edit-place-price').value = '';
+    document.getElementById('edit-place-address').value = '';
+    document.getElementById('edit-place-rating').value = '4.5';
+    document.getElementById('edit-place-desc').value = '';
+    document.getElementById('edit-place-parking').value = '';
+    document.getElementById('edit-place-review').value = '';
+    document.getElementById('edit-place-hours').value = '';
+    document.getElementById('edit-place-phone').value = '';
+
+    const isRest = document.getElementById('edit-place-type').value === 'restaurant';
+    document.getElementById('edit-place-cuisine-wrap').hidden = !isRest;
+    document.getElementById('edit-place-price-wrap').hidden = !isRest;
+    document.getElementById('admin-edit-place-title').textContent = '新增景點／店家';
+    document.getElementById('admin-edit-place-sub').textContent = '儲存後將直接寫入 MariaDB 資料庫';
+    document.getElementById('admin-edit-place-msg').textContent = '';
+    const resetBtn = document.getElementById('edit-place-reset-btn');
+    if (resetBtn) resetBtn.hidden = true;
+
+    const overlay = document.getElementById('admin-edit-place-overlay');
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
   }
 
   function openEditPlaceModal(item, type) {
+    document.getElementById('edit-place-mode').value = 'edit';
+    document.getElementById('edit-place-type').disabled = true;
     document.getElementById('edit-place-type').value = type;
     document.getElementById('edit-place-id').value = item.id;
     document.getElementById('edit-place-key').value = item.uniqueKey;

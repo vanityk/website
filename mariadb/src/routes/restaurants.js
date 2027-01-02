@@ -52,14 +52,35 @@ router.get('/:id', async (req, res) => {
 
 // 新增店家（僅限管理員）
 router.post('/', requireAdmin, async (req, res) => {
-  const { name, city, address, cuisine_type, price_range, description, rating } = req.body;
+  const {
+    name,
+    city,
+    address,
+    cuisine_type,
+    price_range,
+    description,
+    rating,
+    hours,
+    phone,
+    parking_name,
+    parking_tip,
+    parking_lat,
+    parking_lng,
+    team_review,
+    signature,
+    image,
+  } = req.body;
   if (!name) {
     return res.status(400).json({ error: '店家名稱 (name) 為必填' });
   }
   try {
     const [result] = await pool.query(
-      `INSERT INTO restaurants (name, city, address, cuisine_type, price_range, description, rating)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO restaurants (
+         name, city, address, cuisine_type, price_range, description, rating,
+         hours, phone, parking_name, parking_tip, parking_lat, parking_lng,
+         team_review, signature, image
+       )
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         name,
         city || null,
@@ -68,12 +89,21 @@ router.post('/', requireAdmin, async (req, res) => {
         price_range || null,
         description || null,
         rating || 0,
+        hours || null,
+        phone || null,
+        parking_name || null,
+        parking_tip || null,
+        parking_lat || null,
+        parking_lng || null,
+        team_review || null,
+        signature || null,
+        image || null,
       ]
     );
     res.status(201).json({ id: result.insertId, message: '店家新增成功' });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: '新增店家失敗' });
+    res.status(500).json({ error: '新增店家失敗（請確認已執行 migrate_full_data.sql 擴充欄位）' });
   }
 });
 

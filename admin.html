@@ -75,8 +75,7 @@
             <div class="admin-tab-bar">
                 <button type="button" class="tf-filter-tab is-active" data-admin-tab="users">會員帳號管理</button>
                 <button type="button" class="tf-filter-tab" data-admin-tab="comments">全站留言管理</button>
-                <button type="button" class="tf-filter-tab" data-admin-tab="restaurants">餐廳清單</button>
-                <button type="button" class="tf-filter-tab" data-admin-tab="attractions">景點清單</button>
+                <button type="button" class="tf-filter-tab" data-admin-tab="places">景點管理</button>
             </div>
 
             <!-- 分頁 1：會員帳號管理 -->
@@ -95,40 +94,49 @@
                 <div id="admin-comments-list" class="admin-list"></div>
             </div>
 
-            <!-- 分頁 3：餐廳清單管理 -->
-            <div id="admin-restaurants-panel" class="admin-panel" hidden>
-                <p class="section-sub" style="margin: 0 0 12px;">已整合 MariaDB 與前端 JS 補充清單；基本欄位同步寫入 MariaDB，停車／短評／補充項目則儲存於前端覆寫層。</p>
+            <!-- 分頁 3：整合「景點管理」（景點 + 店家 新增 / 編輯 / 刪除） -->
+            <div id="admin-places-panel" class="admin-panel" hidden>
+                <div class="admin-toolbar" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <button type="button" class="tf-filter-tab is-active" data-place-filter="all">全部</button>
+                        <button type="button" class="tf-filter-tab" data-place-filter="attraction">觀光景點</button>
+                        <button type="button" class="tf-filter-tab" data-place-filter="restaurant">在地美食</button>
+                        <input type="search" id="admin-place-search" class="tf-search-input" placeholder="搜尋名稱、地址或分類...">
+                    </div>
+                    <button type="button" class="wheel-primary-btn" id="admin-add-place-btn">+ 新增景點／店家</button>
+                </div>
                 <p class="auth-msg" id="admin-places-msg"></p>
-                <div id="admin-restaurants-list" class="admin-list"></div>
-            </div>
-
-            <!-- 分頁 4：景點清單管理 -->
-            <div id="admin-attractions-panel" class="admin-panel" hidden>
-                <p class="section-sub" style="margin: 0 0 12px;">已整合 MariaDB 與前端 JS 補充清單；基本欄位同步寫入 MariaDB，停車／亮點／補充項目則儲存於前端覆寫層。</p>
-                <div id="admin-attractions-list" class="admin-list"></div>
+                <div id="admin-places-list" class="admin-list"></div>
             </div>
         </section>
     </main>
 
-    <!-- 編輯餐廳／景點彈窗 -->
+    <!-- 新增／編輯景點或店家彈窗 -->
     <div id="admin-edit-place-overlay" class="site-modal-overlay" aria-hidden="true">
         <div class="site-modal-card auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-edit-place-title">
             <button type="button" class="site-modal-close" id="admin-edit-place-close" aria-label="關閉">&times;</button>
-            <h2 id="admin-edit-place-title" class="auth-heading">編輯資料</h2>
+            <h2 id="admin-edit-place-title" class="auth-heading">新增／編輯資料</h2>
             <p class="auth-sub" id="admin-edit-place-sub"></p>
 
             <form id="admin-edit-place-form" class="auth-form">
-                <input type="hidden" id="edit-place-type">
+                <input type="hidden" id="edit-place-mode" value="edit">
                 <input type="hidden" id="edit-place-id">
                 <input type="hidden" id="edit-place-key">
                 <input type="hidden" id="edit-place-source">
                 <label class="auth-field">
+                    <span>資料類型</span>
+                    <select id="edit-place-type" class="admin-modal-select">
+                        <option value="restaurant">在地美食（餐廳／小吃）</option>
+                        <option value="attraction">觀光景點</option>
+                    </select>
+                </label>
+                <label class="auth-field">
                     <span>名稱</span>
-                    <input type="text" id="edit-place-name" required maxlength="150">
+                    <input type="text" id="edit-place-name" required maxlength="150" placeholder="例如：六腳老街花生攤">
                 </label>
                 <label class="auth-field">
                     <span>地區 / 鄉鎮</span>
-                    <input type="text" id="edit-place-city" maxlength="100">
+                    <input type="text" id="edit-place-city" maxlength="100" value="嘉義縣六腳鄉">
                 </label>
                 <label class="auth-field" id="edit-place-cuisine-wrap">
                     <span>分類 / 料理類型</span>
@@ -140,36 +148,36 @@
                 </label>
                 <label class="auth-field">
                     <span>地址</span>
-                    <input type="text" id="edit-place-address" maxlength="255">
+                    <input type="text" id="edit-place-address" maxlength="255" placeholder="嘉義縣六腳鄉...">
                 </label>
                 <label class="auth-field">
                     <span>評分（0.0 ~ 5.0）</span>
-                    <input type="number" id="edit-place-rating" min="0" max="5" step="0.1">
+                    <input type="number" id="edit-place-rating" min="0" max="5" step="0.1" value="4.5">
                 </label>
                 <label class="auth-field">
                     <span>介紹描述</span>
                     <textarea id="edit-place-desc" rows="2" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(92,61,46,0.25);background:#FAF8F5;color:#2C2623;font-family:inherit;font-size:14px;resize:vertical;"></textarea>
                 </label>
                 <label class="auth-field">
-                    <span>停車資訊（JS 覆寫欄位）</span>
+                    <span>停車資訊</span>
                     <input type="text" id="edit-place-parking" maxlength="255" placeholder="例如：蒜頭糖廠免費大型停車場">
                 </label>
                 <label class="auth-field">
-                    <span>團隊短評 / 特色亮點（JS 覆寫欄位）</span>
+                    <span>團隊短評 / 特色亮點</span>
                     <textarea id="edit-place-review" rows="2" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(92,61,46,0.25);background:#FAF8F5;color:#2C2623;font-family:inherit;font-size:14px;resize:vertical;"></textarea>
                 </label>
                 <label class="auth-field">
                     <span>營業時間（選填）</span>
-                    <input type="text" id="edit-place-hours" maxlength="150">
+                    <input type="text" id="edit-place-hours" maxlength="150" placeholder="例如：每日 09:00 - 17:00">
                 </label>
                 <label class="auth-field">
                     <span>電話（選填）</span>
-                    <input type="text" id="edit-place-phone" maxlength="100">
+                    <input type="text" id="edit-place-phone" maxlength="100" placeholder="例如：05-380-XXXX">
                 </label>
                 <p class="auth-msg" id="admin-edit-place-msg"></p>
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
                     <button type="submit" class="wheel-primary-btn auth-submit-btn" style="flex:1;">儲存變更</button>
-                    <button type="button" class="fav-remove-btn" id="edit-place-reset-btn">清除此筆前端覆寫</button>
+                    <button type="button" class="fav-remove-btn" id="edit-place-reset-btn" hidden>清除此筆前端覆寫</button>
                 </div>
             </form>
         </div>
@@ -222,6 +230,6 @@
 
     <script src="js/auth-hash.js?v=20270102-1"></script>
     <script src="js/app-data.js?v=20270102-1"></script>
-    <script src="js/admin.js?v=20270102-1" defer></script>
+    <script src="js/admin.js?v=20270102-2" defer></script>
 </body>
 </html>
